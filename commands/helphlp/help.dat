@@ -383,7 +383,7 @@
     CHKCPMFS CHKDOSFS DIR DREDIX DSKMAINT DFORM DSP ED EDITMENU
     ERA ERAQ FM FUNCTION
     GENCCPM GENCMD GENLDR GET HDMAINT HELP HEXCOM INITDIR MKDIR N PIP
-    PRINT PRINTMGR PUT RDR REN REST RMDIR RUN80 SDIR SET SETENV SETPORT
+    PRINT PRINTMGR PUT RDR REN REST RMDIR RUN80 RUNZ80 SDIR SET SETENV SETPORT
     SETUP SHOW PATH SPL STOP SUBMIT SYSDISK SYSTAT WINDOW WMENU
 
     DOS executables: COPY.EXE DATE.EXE ERASE.EXE REN.EXE TIME.EXE.
@@ -2040,6 +2040,20 @@
     RUNMENU to access.  Replace menuname with the name of a specific menu within
     that menu file.   RUNMENU then runs the specified menu.   The menu file  you
     specify must be in your current directory.
+
+///1RUNZ80
+    Syntax:
+
+    RUNZ80 [d:]name[.COM] [arguments]
+
+    Explanation:
+
+    Run a CP/M 2.2 COM program using a software Z80 on the 8086 or 8088.
+    The program has a 62 KiB TPA and uses the host OS for file and console I/O.
+
+    Examples:
+
+    B:RUNZ80 A:ASM HELLO
 
 ///1SDIR
     Syntax:

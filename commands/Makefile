@@ -3,7 +3,7 @@ SUBDIRS=genccpm pip asm86 gencmd submit batch chdir \
     mkdir rmdir sysdisk chset initdir help helphlp ddt86 \
     function dredix copymenu editmenu printmgr dsp dskmaint dform \
     genldr loadccpm redos copy datetime erase path rename setenv \
-    asm80 era ren systat window date sdir show hexcom print set type dir ed disk putget setport hdmaint stop setup n spl chkcpmfs chkdosfs tree echo fm run80
+    asm80 era ren systat window date sdir show hexcom print set type dir ed disk putget setport hdmaint stop setup n spl chkcpmfs chkdosfs tree echo fm run80 runz80
 
 CMDS=genccpm/genccpm.cmd asm86/asm86.cmd ddt86/ddt86.cmd gencmd/gencmd.cmd submit/submit.cmd batch/batch.cmd \
     chdir/chdir.cmd mkdir/mkdir.cmd rmdir/rmdir.cmd sysdisk/sysdisk.cmd chset/chset.cmd \
@@ -14,7 +14,7 @@ CMDS=genccpm/genccpm.cmd asm86/asm86.cmd ddt86/ddt86.cmd gencmd/gencmd.cmd submi
     window/window.cmd window/wmenu.cmd date/date.cmd sdir/sdir.cmd show/show.cmd \
     hexcom/hexcom.cmd print/print.cmd set/set.cmd type/type.cmd dir/dir.cmd ed/ed.cmd \
     disk/dcopy.cmd disk/dcomp.cmd putget/put.cmd putget/get.cmd putget/rdr.cmd setport/setport.cmd hdmaint/hdmaint.cmd stop/stop.cmd setup/setup.cmd n/n.cmd spl/spl.cmd chkcpmfs/chkcpmfs.cmd chkdosfs/chkdosfs.cmd tree/tree.cmd echo/echo.cmd setenv/setenv.cmd path/path.cmd \
-    fm/fm.cmd run80/run80.cmd
+    fm/fm.cmd run80/run80.cmd runz80/runz80.cmd
 DOS_EXES=copy/copy.exe datetime/date.exe datetime/time.exe erase/erase.exe rename/ren.exe
 
 .PHONY: all check clean

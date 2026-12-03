@@ -9,6 +9,12 @@ classic 16-bit software. It is also the last mainly CP/M-ish system produced. Th
 
 To keep compatibility with CCP/M-86 and CCP/M-816, on NEC V20/V30 systems, `RUN80` runs CP/M 2.2 8080 programs **concurrently** with native CMD and DOS applications. For example, with the tools disk in B:, use `B:RUN80 B:HELLO.COM`. Bare `.COM` names still launch DOS programs.
 
+On an 8086 or 8088, or for programs that use Z80 instructions, `RUNZ80 NAME.COM`
+runs CP/M 2.2 software with a 62 KiB TPA. Software emulation is slower than
+V20/V30 hardware execution through RUN80. File and console calls use native
+Concurrent DOS services. RUNZ80 ships on the 320 KiB tools disk and the
+1.44 MB system disk. [RUNZ80](commands/runz80/README.md)
+
 Runnable disks, development tools and patch notes accompany the sources, with CP/M-Plus-style usability improvements. 
 
 The assembly is based on partial 4.1 OEM sources corrected to align with European 4.11 and a lot of fixes and enhancements.
@@ -193,7 +199,7 @@ The internal-interface count uses the nine services identified in [api.md](api.m
 | Image | Bootable | Contents |
 | --- | --- | --- |
 | `cdos86.img` | Yes | Kernel, core file commands, ED, DATE, SDIR, SET, SHOW, SUBMIT, BATCH, ERA/ERAQ, PIP and shell alias targets |
-| `cdostools.img` | No | SUBMIT, TREE, ECHO.CMD, HELP, SYSTAT, CHSET, WINDOW/WMENU, PUT/GET/RDR, ERA and PIP |
+| `cdostools.img` | No | RUN80, RUNZ80, SUBMIT, TREE, ECHO.CMD, HELP, SYSTAT, CHSET, WINDOW/WMENU, PUT/GET/RDR, ERA and PIP |
 | `cdosdev.img` | No | ASM80/ASM86, DDT86, GENCMD, HEXCOM, GENCCPM, GENLDR, ED, SUBMIT and PIP |
 | `cdosmaint.img` | Yes | Kernel, INITDIR, DSKMAINT, DFORM, HDMAINT, SYSDISK, ERA and PIP |
 | `cdosmenu.img` | No | SPL, PRINT, DREDIX, COPYMENU, EDITMENU, PRINTMGR, DSP, menu/terminal data, BAT examples and PIP |
@@ -366,6 +372,7 @@ case handling.
 
 | Tool | Purpose | Original reference | Source (`commands/`) | Parity | Tail |
 | --- | --- | --- | --- | --- | --- |
+| `runz80` | Run CP/M 2.2 COM programs with a software Z80 | — | Shared Aztec C source | Additional tool | — |
 | `run80` | Launch an 8080 CP/M 2.2 COM on NEC V20/V30 | — | CCP/M-816 launcher | Additional tool | — |
 | `asm80` | 8080 assembler | - | Translated using XLT86 from CP/M-80 2.2 and adapted | Additional tool | — |
 | `asm86` | 8086 assembler | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |

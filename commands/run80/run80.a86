@@ -1,6 +1,6 @@
 ;*****************************************************************************
 ;
-;	RUN80 - launch an 8080 CP/M 2.2 program under Concurrent DOS 4.1
+;	RUN80 - launch an 8080 CP/M 2.2 program under Concurrent CP/M-86 or Concurrent DOS
 ;
 ;	Syntax: RUN80 [d:]name[.COM] [arguments]
 ;	Build:  make -C commands/run80
@@ -13,7 +13,7 @@
 ;*****************************************************************************
 	title	'RUN80 - launch a CP/M-80 program'
 
-os_interrupt	equ	0e0h		; Concurrent DOS native entry
+os_interrupt	equ	0e0h		; native system entry
 c_writebuf	equ	9
 s_version	equ	12
 p_retcode	equ	108

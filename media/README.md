@@ -9,7 +9,7 @@ All disks include PIP.CMD. System, maintenance and consolidated disks boot.
 | Image | Bootable | Contents |
 | --- | --- | --- |
 | cdos86.img | Yes | Kernel, BATCH, ERA/ERAQ, CHDIR/MKDIR/RMDIR, REN, DATE, SDIR, SHOW, SET, TYPE, DIR, ED, STOP and PIP. |
-| cdostools.img | No | RUN80, SUBMIT, TREE, ECHO.CMD, HELP/HLP, SYSTAT, CHSET, WINDOW/WMENU, PUT/GET/RDR, ERA and PIP. |
+| cdostools.img | No | RUN80, RUNZ80, SUBMIT, TREE, ECHO.CMD, HELP/HLP, SYSTAT, CHSET, WINDOW/WMENU, PUT/GET/RDR, ERA and PIP. |
 | cdosdev.img | No | ASM80/ASM86, DDT86, GENCMD, GENCCPM, GENLDR, HEXCOM, ED, SUBMIT and PIP. |
 | cdosmaint.img | Yes | Kernel, SYSDISK, ERA, DSKMAINT, HDMAINT and INITDIR, plus PIP. |
 | cdosmenu.img | No | SPL, PRINT, DREDIX, COPYMENU, EDITMENU, PRINTMGR, DSP, menu/terminal data, window BAT examples, sample text and PIP. |
