@@ -372,7 +372,7 @@ case handling.
 
 | Tool | Purpose | Original reference | Source (`commands/`) | Parity | Tail |
 | --- | --- | --- | --- | --- | --- |
-| `runz80` | Run CP/M 2.2 COM programs with a software Z80 | — | Shared Aztec C source | Additional tool | — |
+| `runz80` | Run CP/M 2.2 COM programs with a software Z80 | — | Aztec C and 8086 assembly | Additional tool | — |
 | `run80` | Launch an 8080 CP/M 2.2 COM on NEC V20/V30 | — | CCP/M-816 launcher | Additional tool | — |
 | `asm80` | 8080 assembler | - | Translated using XLT86 from CP/M-80 2.2 and adapted | Additional tool | — |
 | `asm86` | 8086 assembler | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
