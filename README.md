@@ -13,7 +13,7 @@ On an 8086 or 8088, or for programs that use Z80 instructions, `RUNZ80 NAME.COM`
 runs CP/M 2.2 software with a 62 KiB TPA. Software emulation is slower than
 V20/V30 hardware execution through RUN80. File and console calls use native
 Concurrent DOS services. RUNZ80 ships on the 320 KiB tools disk and the
-1.44 MB system disk. [RUNZ80](commands/runz80/README.md)
+1.44 MB development disk. [RUNZ80](commands/runz80/README.md)
 
 Runnable disks, development tools and patch notes accompany the sources, with CP/M-Plus-style usability improvements. 
 
@@ -207,7 +207,7 @@ The internal-interface count uses the nine services identified in [api.md](api.m
 | `cdosextras.img` | No | BACKREST, CARDFILE, DRTALK, their support files and PIP |
 | `cdosadmin.img` | No | FUNCTION, DCOPY/DCOMP, SETPORT, SETUP, STOP, CHKCPMFS, N with NATIONAL.MSG, FM with FM.CFG and TERM.DAT and PIP |
 | `cdos86-1440.img` | Yes | 1.44MB consolidated system, tools, development, maintenance, DOS and administration contents; EDITMENU and legacy extras remain on their 320K disks |
-| `cdosdev-1440.img` | No | 1.44MB development companion: native assembler/linker/librarian/debugger and BASIC compiler tools, DOS Microsoft assembler/linker/librarian, source-built development commands and PIP; no MBASIC |
+| `cdosdev-1440.img` | No | 1.44MB development companion: RUNZ80, native assembler/linker/librarian/debugger and BASIC compiler tools, DOS Microsoft assembler/linker/librarian, source-built development commands and PIP; no MBASIC |
 
 The consolidated 1.44MB images are included in `disks.zip` by root `make dist`.
 They use the native FEAT-compatible CP/M layout (`cpm86-1440` in diskdefs),

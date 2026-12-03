@@ -23,9 +23,9 @@ DEV_COMMANDS = ../commands/asm80/asm80.cmd ../commands/asm86/asm86.cmd \
     ../commands/hexcom/hexcom.cmd ../commands/genccpm/genccpm.cmd \
     ../commands/genldr/genldr.cmd ../commands/ed/ed.cmd ../commands/submit/submit.cmd
 
-RUNZ80_FILES = ../commands/runz80/runz80.cmd ../commands/runz80/LICENSE.md
+RUNZ80 = ../commands/runz80/runz80.cmd
 
-TOOLS_COMMANDS = $(RUNZ80_FILES) ../commands/run80/run80.cmd ../commands/submit/submit.cmd ../commands/tree/tree.cmd ../commands/echo/echo.cmd \
+TOOLS_COMMANDS = $(RUNZ80) ../commands/run80/run80.cmd ../commands/submit/submit.cmd ../commands/tree/tree.cmd ../commands/echo/echo.cmd \
     ../commands/putget/put.cmd ../commands/putget/get.cmd ../commands/putget/rdr.cmd \
     ../commands/era/era.cmd \
     ../commands/help/help.cmd ../commands/helphlp/help.hlp ../commands/systat/systat.cmd \
@@ -181,7 +181,7 @@ LARGE_COMMANDS = ../commands/batch/batch.cmd ../commands/era/era.cmd ../commands
     ../commands/chkdosfs/chkdosfs.cmd ../commands/function/function.cmd ../commands/disk/dcopy.cmd \
     ../commands/disk/dcomp.cmd ../commands/n/n.cmd ../base/national.msg \
     ../commands/setport/setport.cmd ../commands/setup/setup.cmd ../commands/chkcpmfs/chkcpmfs.cmd \
-    $(RUNZ80_FILES) ../commands/run80/run80.cmd ../commands/fm/fm.cmd ../extra/fm.cfg ../base/term.dat \
+    ../commands/run80/run80.cmd ../commands/fm/fm.cmd ../extra/fm.cfg ../base/term.dat \
     ../commands/spl/spl.cmd ../commands/print/print.cmd ../commands/dredix/dredix.cmd \
     ../commands/copymenu/copymenu.cmd ../commands/printmgr/printmgr.cmd ../commands/dsp/dsp.cmd \
     ../base/menu.dat ../base/fdmenu.dat ../base/hdmenu.dat \
@@ -205,7 +205,7 @@ cdos86-1440.img: ../kernel/sysgen/ccpm.sys $(LARGE_COMMANDS) ../commands/pip/pip
 
 
 # Development companion: native and DOS toolchains, deliberately no MBASIC.
-DEV1440_COMMANDS = ../dev/rasm86.cmd ../dev/link86.cmd ../dev/lib86.cmd \
+DEV1440_COMMANDS = $(RUNZ80) ../dev/rasm86.cmd ../dev/link86.cmd ../dev/lib86.cmd \
     ../dev/xref86.cmd ../dev/sid86.cmd ../dev/cbas86.cmd ../dev/crun86.cmd \
     ../dev/pbasic.cmd ../dev/exe2bin.exe ../dev/mslib.exe ../dev/mslink.exe \
     ../dev/msmasm.exe ../commands/asm80/asm80.cmd ../commands/asm86/asm86.cmd \
