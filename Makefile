@@ -190,7 +190,11 @@ check-release-commands: all
 check-dskmaint-live: all
 	@set -e; for size in 360 720 1200 1440; do python3 tools/dskmaint_live_check.py --format $$size; done
 
-.PHONY: check-retcode check-chain retcode-media
+.PHONY: check-run80 check-retcode check-chain retcode-media
+PCE ?= pce-ibmpc
+check-run80: retcode-media
+	@set -e; for cpu in 8088 v20 v30; do python3 tools/816/check.py --pce "$(PCE)" --cpu $$cpu; done
+
 retcode-media: media
 	$(MAKE) -C media cdos86base.img
 

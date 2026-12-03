@@ -5662,16 +5662,20 @@ ms_set_int:
 	shl ax,1
 	shl ax,1	;MULT BY 4	;ax=ADDRESS
 	mov di,ax
-	xor ax,ax
-	mov es,ax	;es:di=ADDRESS
 	push ds
-	lds	ax,ms_ds_dx
-	pushf
-	cli		;SO NO INTS HERE
+	pushf ! cli
+	cmp di,0e8h*4 ! jb ms_vec_write
+	cmp di,0e9h*4 ! ja ms_vec_write
+	mov es,cs:sysdat
+	cmp es:word ptr .0098h,0 ! jne ms_vec_done  ; active 816 guests own E8h/E9h
+ms_vec_write:
+	xor ax,ax ! mov es,ax
+	lds ax,ms_ds_dx
 	cld
 	stos ax	;offset
 	mov ax,ds
 	stos ax	;SEG
+ms_vec_done:
 
 if IAPX286
 	popf286 b286

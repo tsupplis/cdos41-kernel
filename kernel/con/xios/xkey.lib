@@ -943,6 +943,8 @@ controltable:
                         db      '123'                            ;1,2,3
                         db      '0',fullkey + 80h                ;0,.
 
+xcode                   cseg    byte public 'CODE'
+; Keep the editable national tables within release N.CMD's 16-bit file offsets.
 ; National keyboard configuration. Index zero preserves the OEM US default.
 ; DATA-relative slot directory consumed by the release N.CMD.
 nationaldirectory:

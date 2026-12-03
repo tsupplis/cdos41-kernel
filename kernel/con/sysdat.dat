@@ -146,8 +146,9 @@ err_intercept	dw	0,0		; BDOS does a callf here
 					; if second word is <> 0
 slr		dw	offset mem_spb	; Sync List Root
 ;		dw	0,0,0		; RESERVED		*3.2*14*
-		dw	0,0		;			*3.2*14*
-		db	0		;			*3.2*14*
+guest_count	dw	0		; 0098h: active CP/M-80 guests
+guest_cpu	db	0		; 009Ah: NEC 8080 mode available
+		dw	0		; 009Bh-009Ch: reserved
 dsrchdisk	db	1		; default system disk	*3.2*14*
 burst_cnt       db      01h		; 			*3.2*5*
 

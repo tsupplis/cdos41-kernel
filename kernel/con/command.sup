@@ -5,6 +5,14 @@
 ;*
 ;*****************************************************
 ;=========
+; Explicit CP/M-80 launch with a normal CLI control block. Never chain:
+; the caller must remain able to report a failed allocation or read.
+run80_ent:
+        or dx,dx ! jz run80_bad
+        cmp dx,0ff7eh ! ja run80_bad
+        mov al,1 ! jmps cli_mode
+run80_bad:
+        mov bx,0ffffh ! mov cx,e_badfname ! ret
 chain_ent:
 ;=========
 
@@ -51,6 +59,9 @@ cli_ent:
 ;		   = 0ffffh if failure has occured
 ;		CX = error code
 
+	xor al,al
+cli_mode:
+	push ax			; launch mode is private until CLI sync
 	mov bx,rlr ! mov ax,p_flag[bx]
 	push ax				;save flags on stack
 if netversion
@@ -69,6 +80,7 @@ endif
 	pop dx				;we can save the flags
 	pop cli_pflag			;and other variables in the CLI
 					;data area
+	pop ax ! mov cs:cli_run80,al
 		; we have CLI SYNC
 		; Check for Chain
 
@@ -133,10 +145,35 @@ cli_cpy:
 
 		;parse the command
 cli_parse:
+	cmp cs:cli_run80,0 ! je cli_parse_ready
+	mov byte ptr cli_cmdtail+127,0
+cli_parse_ready:
 	call pfn ! jcxz cli_gprs
 	    mov clierr,cx
 	    jmp cli_exit
 cli_gprs:
+    cmp cs:cli_run80,0 ! je ordinary_cli
+    cmp byte ptr cli_fcb+1,' ' ! je cp_run_bad
+    mov si,offset cli_fcb+1 ! mov cx,11
+cp_exact:
+    cmp byte ptr [si],'?' ! je cp_run_bad
+    inc si ! loop cp_exact
+    cmp word ptr cli_fcb+9,02020h ! jne cp_run_ext
+    cmp byte ptr cli_fcb+11,' ' ! je cp_run_com
+cp_run_ext:
+    cmp word ptr cli_fcb+9,04f43h ! jne cp_run_bad
+    cmp byte ptr cli_fcb+11,'M' ! jne cp_run_bad
+cp_run_com:
+    ; Conditional attach reserves the console before publishing a guest.
+    push ax ! mov cx,f_cconattch ! call osif ! pop ax
+    jcxz cp_run_attached
+    mov clierr,e_not_owner ! jmp cli_exit
+cp_run_attached:
+    call shtal
+    jmp cli_fload                  ; explicit COM bypasses resident queues
+cp_run_bad:
+    mov clierr,e_badftype ! jmp cli_exit
+ordinary_cli:
 
 	call shtal
 
@@ -269,10 +306,16 @@ cli_gpd:
 
 	mov si,offset cli_fcb
 	mov byte ptr fcb_type[si],'C'
-	mov byte ptr fcb_type+1[si],'M'
+	cmp cs:cli_run80,0 ! je cli_cmdtype
+    mov word ptr fcb_type+1[si],04d4fh     ; OM
+    mov bx,cli_pd ! or p_sflag[bx],psf_com80
+    jmps cli_opentype
+cli_cmdtype:
+    mov byte ptr fcb_type+1[si],'M'
 	mov byte ptr fcb_type+2[si],'D'
 
-		; Open the CMD file
+cli_opentype:
+		; Open the selected file
 
 	mov u_error_mode,0feh
 	call flopn
@@ -614,6 +657,8 @@ cli_nctl:
 cli_gexit:
 	ret
 
+cli_run80 db 0			; protected by CLI sync
+
 shtal:
 ;---------
 ; setup command tail to be parsed
@@ -625,10 +670,10 @@ shtal:
 		;of command buffer
 
 	    push ax ! sub ax,offset cli_cmdtail
-	    mov cx,128 ! sub cx,ax ! shr cx,1
+	    mov cx,128 ! sub cx,ax
 	    pop si ! mov di,offset cli_cmdtail
 	    push es ! push ds ! pop es
-	    rep movsw ! pop es
+	    rep movsb ! pop es	; include NUL even for an odd remainder
 	    ret
 ntail:
 	mov cli_cmdtail,0

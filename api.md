@@ -423,7 +423,9 @@ Sources: [console sources](kernel/con/xios/README.md), ,
 | AC / AD | 172 / 173 | AUX block input / output | CIO | Implemented | — |
 | AE–E5 | 174–229 | Unassigned | SUP | Illegal; error 2 | — |
 | E6 | 230 | FAT file attributes | BDOS | Implemented; versioned capabilities, GET and masked SET; ordinary FAT files only | NEW (project-local) |
-| E7–FF | 231–255 | Unassigned (including F0h) | SUP | Illegal; error 2; no CCP/M project SETDEF extension | — |
+| E7–F0 | 231–240 | Unassigned | SUP | Error 2 | — |
+| F1 | 241 | Launch a CP/M-80 COM | SUP | Explicit launch through RUN80 | Project-local |
+| F2–FF | 242–255 | Unassigned | SUP | Error 2 | — |
 
 ## INT E0h / CL=E6h (230 decimal) — FAT file attributes
 
@@ -455,6 +457,26 @@ drive, user number or caller DMA. SET follows normal disk RO/cache/lock checks.
 Capabilities performs no disk access. Before use, require a successful
 capabilities call, signature 4146h and the required supported mask bits;
 older kernels reject 230 (FFFFh/error 2). BDOS 30 and F5′–F8′ are unchanged.
+
+## INT E0h / CL=F1h — CP/M-80 launch
+
+`RUN80 [d:]name[.COM] [arguments]` uses the CCP/M-816 launch ABI. Set CH to zero.
+DS:DX addresses a 130-byte packet entirely within the segment, with nonzero DX.
+Byte zero is zero. The remaining bytes contain a NUL-terminated command of up to
+127 characters. Use an exact filename. CDOS uses its native drive and system-disk
+lookup rules. On success AX=BX=0 and the guest owns the console. On failure
+AX=BX=FFFFh and CX holds the error, including 3 (memory), 25 (file type),
+30 (file missing), 32 (console busy), 45 (NEC V20/V30 required), or 46 (file size).
+
+Each guest has a 64 KiB segment and a separate 512-byte native stack. SUP loads
+1–496 records at 0100h, prepares the command tail and default FCBs, and bridges
+CP/M 2.2 BDOS calls through CALL 5. The guest BIOS supplies console and list
+services. Applications should use BDOS for disk access. Bare COM names and DOS
+EXEC keep their normal DOS semantics.
+
+SUP sets the internal CPU flag at SYSDAT:009Ah during boot. The word at
+SYSDAT:0098h counts active guests. While nonzero, SUP owns E8h/E9h and DOS
+AH=25h preserves those vectors. The last guest to terminate restores them.
 
 ## INT E0h / CL=32h (50 decimal) — direct BIOS gateway
 

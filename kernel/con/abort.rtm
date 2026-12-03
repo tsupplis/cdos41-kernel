@@ -223,7 +223,7 @@ abt_ok:				; this process will be aborted
 				; TERMINATE: will be executed when
 				; terminating process comes back into
 	  			; context
-	  xor ax,ax		; on exit from dispatcher interrupts
+	  pushf ! pop ax ! and ax,8000h	; resume termination in native mode
 	  mov u_flag_sav,ax	; will be off
 	  mov u_inint,false	; return into context with a RET and
 				; not an IRET

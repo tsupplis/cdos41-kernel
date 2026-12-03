@@ -23,7 +23,7 @@ DEV_COMMANDS = ../commands/asm80/asm80.cmd ../commands/asm86/asm86.cmd \
     ../commands/hexcom/hexcom.cmd ../commands/genccpm/genccpm.cmd \
     ../commands/genldr/genldr.cmd ../commands/ed/ed.cmd ../commands/submit/submit.cmd
 
-TOOLS_COMMANDS = ../commands/submit/submit.cmd ../commands/tree/tree.cmd ../commands/echo/echo.cmd \
+TOOLS_COMMANDS = ../commands/run80/run80.cmd ../commands/submit/submit.cmd ../commands/tree/tree.cmd ../commands/echo/echo.cmd \
     ../commands/putget/put.cmd ../commands/putget/get.cmd ../commands/putget/rdr.cmd \
     ../commands/era/era.cmd \
     ../commands/help/help.cmd ../commands/helphlp/help.hlp ../commands/systat/systat.cmd \
@@ -179,7 +179,7 @@ LARGE_COMMANDS = ../commands/batch/batch.cmd ../commands/era/era.cmd ../commands
     ../commands/chkdosfs/chkdosfs.cmd ../commands/function/function.cmd ../commands/disk/dcopy.cmd \
     ../commands/disk/dcomp.cmd ../commands/n/n.cmd ../base/national.msg \
     ../commands/setport/setport.cmd ../commands/setup/setup.cmd ../commands/chkcpmfs/chkcpmfs.cmd \
-    ../commands/fm/fm.cmd ../extra/fm.cfg ../base/term.dat \
+    ../commands/run80/run80.cmd ../commands/fm/fm.cmd ../extra/fm.cfg ../base/term.dat \
     ../commands/spl/spl.cmd ../commands/print/print.cmd ../commands/dredix/dredix.cmd \
     ../commands/copymenu/copymenu.cmd ../commands/printmgr/printmgr.cmd ../commands/dsp/dsp.cmd \
     ../base/menu.dat ../base/fdmenu.dat ../base/hdmenu.dat \

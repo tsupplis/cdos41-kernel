@@ -7,6 +7,8 @@ This project preserves Digital Research's Concurrent DOS 4.11, multitasking OS (
 including PC-MODE DOS 2.0 Compatibility, as a usable, rebuildable system for running and exploring
 classic 16-bit software. It is also the last mainly CP/M-ish system produced. The successors will switch closer to DOS. 
 
+To keep compatibility with CCP/M-86 and CCP/M-816, on NEC V20/V30 systems, `RUN80` runs CP/M 2.2 8080 programs **concurrently** with native CMD and DOS applications. For example, with the tools disk in B:, use `B:RUN80 B:HELLO.COM`. Bare `.COM` names still launch DOS programs.
+
 Runnable disks, development tools and patch notes accompany the sources, with CP/M-Plus-style usability improvements. 
 
 The assembly is based on partial 4.1 OEM sources corrected to align with European 4.11 and a lot of fixes and enhancements.
@@ -364,6 +366,7 @@ case handling.
 
 | Tool | Purpose | Original reference | Source (`commands/`) | Parity | Tail |
 | --- | --- | --- | --- | --- | --- |
+| `run80` | Launch an 8080 CP/M 2.2 COM on NEC V20/V30 | — | CCP/M-816 launcher | Additional tool | — |
 | `asm80` | 8080 assembler | - | Translated using XLT86 from CP/M-80 2.2 and adapted | Additional tool | — |
 | `asm86` | 8086 assembler | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
 | `batch` | Run BAT command files | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Equivalent | KEEP |

@@ -146,6 +146,9 @@ illfunc:				;illegal function number
 	jmp i_ent
 
 netchk:
+	cmp cl,0f1h ! jne check230
+	jmp run80_ent
+check230:
 ; Project-local BDOS 230 bypasses the compact historical function table.
 ; It remains a native BDOS service, serialized by the disk mutex.
         cmp cl,230 ! jne native_historical_ranges
@@ -227,6 +230,9 @@ if not netversion
 endif
 
 localfunc:					;not over the network
+	cmp ax,f_bdosterm ! jne localdispatch
+	call guest_retire
+localdispatch:
 	cmp ah,sup ! je insup			;AH=module, AL=function	
 	    mov cl,ah
 	    mov ch,module_map ! shr ch,cl	;does module exist ?
