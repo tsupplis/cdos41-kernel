@@ -15,6 +15,10 @@
 
 os_interrupt	equ	0e0h		; Concurrent DOS native entry
 c_writebuf	equ	9
+s_version	equ	12
+p_retcode	equ	108
+cdos41		equ	1441h
+e_badfname	equ	24
 f_run80		equ	0f1h		; project-local supervisor function
 
 tail_length	equ	080h		; base-page count, excludes length byte
@@ -80,9 +84,18 @@ unknown_error:
 	mov	dx,offset failed
 	jmps	print_message
 show_usage:
+	mov	cx,e_badfname
 	mov	dx,offset syntax
 print_message:
+	push	cx		; keep the launch error across console output
 	mov	cl,c_writebuf
+	int	byte ptr os_interrupt
+	mov	cl,s_version
+	int	byte ptr os_interrupt
+	pop	dx
+	cmp	ax,cdos41	; CCP/M-86 also accepts F1h but lacks function 108
+	jne	finish
+	mov	cl,p_retcode
 	int	byte ptr os_interrupt
 
 finish:

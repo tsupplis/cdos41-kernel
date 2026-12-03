@@ -468,6 +468,10 @@ lookup rules. On success AX=BX=0 and the guest owns the console. On failure
 AX=BX=FFFFh and CX holds the error, including 3 (memory), 25 (file type),
 30 (file missing), 32 (console busy), 45 (NEC V20/V30 required), or 46 (file size).
 
+RUN80 reports immediate launch failures to a native parent through BDOS 108.
+It returns the F1h error, or 24 for a missing filename. Zero means the guest
+was launched. The guest runs independently.
+
 Each guest has a 64 KiB segment and a separate 512-byte native stack. SUP loads
 1–496 records at 0100h, prepares the command tail and default FCBs, and bridges
 CP/M 2.2 BDOS calls through CALL 5. The guest BIOS supplies console and list

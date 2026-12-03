@@ -20,6 +20,7 @@ todmin                  equ     ds:byte ptr .081h
 todsec                  equ     ds:byte ptr .082h
 openvec                 equ     ds:word ptr .088h
 owner8087               equ     ds:word ptr .08Ch
+guestcap                equ     ds:byte ptr .09Ah                ; SUP detected NEC 8080 mode
 ndpintoff               equ     ds:word ptr .0A0h
 ndpintseg               equ     ds:word ptr .0A2h
 ndpvecoff               equ     ds:word ptr .0A4h

@@ -1157,6 +1157,12 @@ intsetuploop:
 signon:
                         mov     si,offset banner
                         call    printmsg                         ; name, copyright, etc.
+                        cmp     guestcap,0
+                        je      signonloop
+                        push    si                               ; next equipment record
+                        mov     si,offset cpu816
+                        call    printmsg
+                        pop     si
 signonloop:
                         cmp     word ptr [si],0                  ; if next equip ptr = 0
                         jz      signondone                       ;   then we're done
@@ -1255,6 +1261,8 @@ initvideomode           rb      1                                ; which crt to 
 picmaskimage            rb      1                                ; set at the top of init
 pcptbootable            db      0                                ; 80h if pc partition bootable
 bootdrive               rb      1                                ; ROS code for the boot drive
+
+cpu816                  db      cr,lf,'                8080 Emulation : V20/V30',0
 
 banner                  db      '---------------------------------------------------',cr,lf
                         db      'Concurrent DOS for the IBM PC and XT        11/2026',cr,lf

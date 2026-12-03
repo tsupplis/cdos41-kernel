@@ -1,0 +1,45 @@
+; Check RUN80's immediate launch errors as observed by a native parent.
+        cseg
+        org     0
+        mov     dx,100                  ; regain the console before the waiting shell
+        mov     cl,145
+        int     0e0h
+        mov     dx,offset missing
+        call    launch
+        cmp     ax,30                   ; F1h file-not-found error
+        jne     failed
+        mov     dx,offset empty
+        call    launch
+        cmp     ax,24                   ; missing filename, rejected by RUN80
+        jne     failed
+        mov     dx,offset ok
+        jmps    report
+failed: mov     dx,offset error
+report: mov     cl,9
+        int     0e0h
+        xor     dx,dx
+        xor     cx,cx
+        int     0e0h
+
+launch: mov     cl,150                  ; P_CLI gives the child our console
+        int     0e0h
+        or      cx,cx
+        jnz     clierr
+        mov     cl,146                  ; C_ATTACH waits for the child's exit
+        int     0e0h
+        mov     dx,0ffffh
+        mov     cl,108
+        int     0e0h
+        ret
+clierr: mov     ax,0ffffh
+        ret
+
+        dseg
+        org     100h
+missing db      0,'B:RUN80 B:MISSING',0
+        rb      112
+empty   db      0,'B:RUN80',0
+        rb      121
+ok      db      'RUN80 STATUS OK',13,10,'$'
+error   db      'RUN80 STATUS ERROR',13,10,'$'
+        end

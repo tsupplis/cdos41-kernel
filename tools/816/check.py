@@ -29,8 +29,9 @@ def prepare(work, cpu):
     shutil.copy(MEDIA / "cdos86.img", work)
     (work / "rom").symlink_to(MEDIA / "rom", target_is_directory=True)
     config = (MEDIA / "cdos86.cfg").read_text()
-    assert config.count('model = "8088"') == 1
-    config = config.replace('model = "8088"', f'model = "{cpu}"')
+    # Override only the CPU in this disposable copy of the user's PCE config.
+    config, count = re.subn(r'(?m)(^cpu\s*\{\s*model\s*=\s*)"[^"]+"', rf'\g<1>"{cpu}"', config)
+    assert count == 1, "expected one CPU model in the PCE configuration"
     (work / "test.cfg").write_text(config.replace('"sdl"', '"null"').replace('"sdl:lowpass=5000"', '"null"'))
     twist(work, "untwist", MEDIA / "cdostools.img", "tools.raw")
     run(work, "cpmcp", "-f", "ccpm86-320", "tools.raw", "0:run80.cmd", "run80.cmd")
@@ -125,7 +126,11 @@ class Console:
 
 def verify(c, cpu):
     c.wait("A>", prompt="A>")
+    boot = c.screen()
+    hardware = boot.split("Hardware Supported :", 1)[1].split("Diskette Drive(s)", 1)[0]
+    assert ("8080 Emulation : V20/V30" in hardware) == (cpu != "8088"), boot
     c.guests(0, cpu != "8088")
+    c.command("b:runstat", "RUN80 STATUS OK")
     c.command("b:run80", "Usage: RUN80")
     c.command("b:dosok", "DOS OK")
     c.command("b:run80 b:missing", "program not found")
