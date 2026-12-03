@@ -494,39 +494,12 @@ initpd		dw	0		;link
 inituda		rb	ulen
 init_tos	rw	0
 	org	offset inituda + ud_insys
-		db	1		;keep the SUP from doing stack
-	org	offset init_tos		;switches
-
-
-	; RTM data
-	; is word aligned from init uda
-
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-		dw	0cccch,0cccch,0cccch
-
-dsptchtos	rw	0
-
+		db	1		;INIT is already on its kernel stack
+	org	offset init_tos
+		; CHAIN reuses INIT's UDA under CLI sync. Reserve the largest
+		; coprocessor extension before the fixed RTM/MEM variables.
+		rb	u8087len - ulen
+	org	offset init_tos + 57 * 2	; historical INDISP offset
 indisp	   	db	false	;?currently in dispatch?
 intflag		db	0	;if 0, interrupts not enabled -
 				;not implemented
@@ -593,7 +566,7 @@ q_spb		dw	cli_spb	;link	Queue Sync Parameter Block
 ;	The CLI uses the CLI_SPB for mutual exclusion
 
 cli_spb		dw	thrd_spb;link	CLI Sync Parameter Block
-		dw	0	;owner
+		dw	initpd	;RTM releases the boot UDA when INIT exits
 		dw	0	;wait
 		dw	0	;next
 
@@ -608,4 +581,33 @@ cli_spb		dw	thrd_spb;link	CLI Sync Parameter Block
 ; The SYNCs must be released in reverse order
 ; MSG_SPB is used by the BDOS to protect the BDOS error message
 ; buffer.  MSG_SPB is in DATA.BDO
+
+	; Dispatcher stack in the free SYSDAT space before BDOS at 0800h.
+	org	((offset $) + 1) and 0fffeh
+dispstkbase	rw	0
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+		dw	0cccch,0cccch,0cccch
+
+dsptchtos	rw	0
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          

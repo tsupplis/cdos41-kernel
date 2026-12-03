@@ -190,8 +190,14 @@ check-release-commands: all
 check-dskmaint-live: all
 	@set -e; for size in 360 720 1200 1440; do python3 tools/dskmaint_live_check.py --format $$size; done
 
-.PHONY: check-retcode
-check-retcode: media
+.PHONY: check-retcode check-chain retcode-media
+retcode-media: media
+	$(MAKE) -C media cdos86base.img
+
+check-chain: retcode-media
+	python3 tools/retcode108/chain.py
+
+check-retcode: retcode-media
 	python3 tools/retcode108/check.py
 
 # Same independent loader fixtures in CCP/M and CDOS; disposable PCE disks only.

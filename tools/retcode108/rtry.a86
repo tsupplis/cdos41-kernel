@@ -1,0 +1,36 @@
+; CHAIN a test CMD whose header either cannot be read or requests too
+; much memory. Only the header error may return to this process.
+        cseg
+        mov     dx,1234h        ; distinguish loader status from an old result
+        mov     cl,108
+        int     224
+        mov     dx,offset target
+        mov     cl,26
+        int     224
+        mov     cl,47
+        int     224
+        mov     dx,offset failed
+        cmp     ax,0ffffh
+        jne     report
+        cmp     cx,28           ; e_bad_load
+        jne     report
+        mov     dx,0ffffh
+        mov     cl,108
+        int     224
+        mov     dx,offset failed
+        cmp     ax,1234h        ; an early refusal leaves status with the caller
+        jne     report
+        mov     dx,offset refused
+report: mov     cl,9
+        int     224
+        xor     cx,cx
+        xor     dx,dx
+        int     224
+
+        dseg
+        org     100h
+target  db      'B:RBAD',0
+        rb      121
+refused db      'HEADER REFUSED',13,10,'$'
+failed  db      'UNEXPECTED RETURN',13,10,'$'
+        end

@@ -8,26 +8,34 @@ HERE = Path(__file__).resolve().parent
 MEDIA = HERE.parents[1] / "media"
 
 
-def check(folder):
-    def run(args, cwd):
-        subprocess.run(args, cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+def run(args, cwd):
+    subprocess.run(args, cwd=cwd, check=True, stdout=subprocess.DEVNULL)
 
+
+def build_probes(folder):
     probes = []
     for source in sorted(HERE.glob("*.a86")):
         shutil.copy(source, folder)
         run(["cpm86_asm86", source.name], folder)
         run(["cpm86_gencmd", source.stem + ".h86"], folder)
         probes.append(folder / (source.stem + ".cmd"))
+    return probes
 
+
+def prepare_disks(folder, probes):
     shutil.copy(MEDIA / "cdos86.img", folder)
     twist = ["python3", HERE.parent / "cpm86twist.py"]
     logical = folder / "probes.img"
     run(twist + ["untwist", MEDIA / "cdos86base.img", logical], MEDIA)
     run(["cpmcp", "-f", "ccpm86-320", logical, *probes, "0:"], MEDIA)
     run(twist + ["twist", logical, folder / "cdostools.img"], MEDIA)
+    (folder / "rom").symlink_to(MEDIA / "rom", target_is_directory=True)
     config = (MEDIA / "cdos86.cfg").read_text().replace('"sdl"', '"null"')
     (folder / "cdos86.cfg").write_text(config.replace('"sdl:lowpass=5000"', '"null"'))
 
+
+def check(folder):
+    prepare_disks(folder, build_probes(folder))
     commands = ["c f000000"]
 
     def key(name):

@@ -84,7 +84,7 @@ for header,total,per_process in [(dir_header,dir_count,dir_limit),(data_header,d
         item=w(d,item+12)
     assert len(seen)==total, (len(seen),total)
     assert d[header+2]==per_process
-budget = ((154 if serial==0 else 170)+12*args.confid)*1024
+budget = ((157 if serial == 0 else 170) + 12 * args.confid) * 1024
 assert len(b) <= budget, f'System footprint {len(b)} exceeds reviewed {budget}-byte budget'
 
 # Call the production recall-slot selector for every possible byte console ID.

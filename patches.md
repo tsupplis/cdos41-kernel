@@ -603,6 +603,22 @@ keyboard maps, printer records, translation data and saved selections.
 The status line uses the release Prn= field to leave space for the
 two-character country code and the seven/eight-bit indicator.
 
+### Native program replacement (BDOS 47)
+
+An unreadable CMD header or a missing required 8087 returns an error to the
+caller. After CHAIN releases caller memory, a load failure terminates the
+caller and its parent receives the loader error through BDOS 108. Examples
+include insufficient memory (3) and a missing code group (33). A pending
+Ctrl-C or fatal disk termination keeps its own status.
+
+During replacement, SUP copies the caller's 256-, 320- or 352-byte UDA,
+including any 8087 state, into the boot UDA. CLI sync protects it from
+boot through each subsequent handoff. The RTM dispatcher stack occupies
+a separate 114 bytes in existing SYSDAT space. Run `make check-chain` to
+test header rejection, late load failures, Ctrl-C and replacement under PCE.
+With an 8087-capable PCE, run `python3 tools/retcode108/chain.py --8087 --case replace`
+to exercise the hardware save area.
+
 ### Native program return code (BDOS 108)
 
 A native CMD can read its 16-bit return code with CL=108 and DX=FFFFh, or
@@ -1644,7 +1660,7 @@ directly; the former low-linked fixture is no longer required.
 
 Checks validate explicit resident selections, identical CODE between images,
 response-file parity and the expected size difference. Profile budgets are
-154/166 KiB for the standard/FIDD images, or 170/182 KiB with serial terminals.
+157/169 KiB for the standard/FIDD images, or 170/182 KiB with serial terminals.
 Parallel builds, incremental no-op rebuilds and stray-RSP exclusion pass.
 
 ### DFORM command-line formatting

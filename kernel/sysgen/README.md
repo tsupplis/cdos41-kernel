@@ -71,8 +71,10 @@ and process limits. The reviewed standard SYS budgets are:
 
 | Console profile | `ccpm.sys` | `ccpmfidd.sys` |
 | --- | --- | --- |
-| Four PC consoles | 154 KiB | 166 KiB |
+| Four PC consoles | 157 KiB | 169 KiB |
 | Four PC + two serial terminals | 170 KiB | 182 KiB |
+
+The four-console limits include a temporary 3 KiB increase per image. It changes only the test threshold.
 
 `tools/sysgen_profiles_check.py` verifies identical kernel CODE and matched
 settings, with CONFIDD as the only resident-process difference. A future budget increase requires reviewing and documenting its

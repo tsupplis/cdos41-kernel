@@ -533,7 +533,7 @@ callers must manage launch selection, console reacquisition and cleanup.
 
 | Area | Current limit |
 | --- | --- |
-| Native return status | INT E0h, CL=108. New processes start at zero. P_CHAIN transfers the word to the replacement CMD. Termination publishes the result to the surviving parent. Reads are repeatable. Fatal BDOS disk termination sets FFFDh and keyboard Ctrl-C termination sets FFFEh. |
+| Native return status | INT E0h, CL=108. New processes start at zero. P_CHAIN transfers the word to the replacement CMD. Termination publishes the result to the surviving parent. Reads are repeatable. A load failure after CHAIN releases caller memory publishes the loader error. A pending fatal BDOS disk termination (FFFDh) or keyboard Ctrl-C termination (FFFEh) takes precedence. |
 | Serial | Native AUX and DOS 03h/04h are present; INT 14h remains firmware-owned. Hardware protocol/ownership tests are separate from this source inventory |
 | DOS control calls | IOCTL supports 00h/01h/06h/07h, with 01h limited to CON. Country information uses DOS 2.x US defaults. Extended errors classify locally translated errors; unsupported services continue to report AX=1 |
 | Residency | INT 27h is an IRET stub; AH=31h has a limited keep-memory path, not full TSR semantics |

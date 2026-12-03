@@ -6,6 +6,11 @@
  mov cl,108
  int 224
  mov dx,offset child
+ cmp byte ptr .080h,0
+ je launch
+ ; With an argument, report RTRY's exit status to the host check.
+ mov dx,offset trychild
+launch:
  mov cl,150
  int 224
  or cx,cx
@@ -13,9 +18,32 @@
  mov cl,146
  int 224
  call getcode
+ cmp byte ptr .080h,0
+ jne status
  cmp ax,0fedch
  jnz bad
  mov dx,offset good
+ jmp report
+status:
+ ; Format the BDOS 108 result before invoking another BDOS service.
+ mov bx,offset digits+4
+ mov cx,4
+digit:
+ mov dl,al
+ and dl,0fh
+ add dl,'0'
+ cmp dl,'9'
+ jbe store
+ add dl,7
+store:
+ dec bx
+ mov [bx],dl
+ shr ax,1
+ shr ax,1
+ shr ax,1
+ shr ax,1
+ loop digit
+ mov dx,offset message
  jmp report
 bad:
  mov dx,offset fail
@@ -34,6 +62,10 @@ getcode:
  org 100h
 good db ' PASS rparent',13,10,'$'
 fail db ' FAIL rparent',13,10,'$'
+message db 'PARENT STATUS '
+digits db '0000',13,10,'$'
+trychild db 0,'B:RTRY',0
+ rb 122
 child db 0,'B:RCHAIN',0
  rb 120
  end
