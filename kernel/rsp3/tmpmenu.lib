@@ -2033,9 +2033,22 @@ IF TMP
 
 	mov	batchflag,FALSE
 	mov	read_maxcmd,128		;get line from the console
-	mov     cl,C_READSTR            ;read a line into clicb_cmd
-	mov     dx,offset read_buf	;point to beginning of buffer
-	call	ccpm			;int 224
+	; Request explicit Return for this prompt only. Function 109 owns
+	; the per-process console mode. Preserve all other mode bits.
+	mov dx,0ffffh
+	mov cl,109
+	call ccpm
+	push ax
+	mov dx,ax
+	or dx,0800h
+	mov cl,109
+	call ccpm
+	mov dx,offset read_buf
+	mov cl,10
+	call ccpm
+	pop dx
+	mov cl,109
+	call ccpm
 
 	push	ds
 	mov	ds,sysdatseg

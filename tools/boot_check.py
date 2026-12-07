@@ -26,6 +26,7 @@ def check(video):
     assert emulator, 'pce-ibmpc is required for check-pce'
     with tempfile.TemporaryDirectory(prefix='cdos-boot-') as td:
         folder = Path(td)
+        (folder / "rom").symlink_to((MEDIA / "rom").resolve(), target_is_directory=True)
         for name in ['cdos86.img', 'cdostools.img']:
             shutil.copyfile(MEDIA / name, folder / name)
         logical = folder / 'fixture.logical'
