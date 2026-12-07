@@ -1,8 +1,10 @@
 destdrive=a:
 sysparams
-sysdrive=a: tmpdrive=a: cmdlogging=n osstart=6000
+sysdrive=a: tmpdrive=a: cmdlogging=n osstart=0400
 
 memory
+delete=1
+add=400,a000,400
 
 diskbuffers
 a:

@@ -33,11 +33,13 @@ def check():
         assert shutil.which(tool), f'{tool} is required'
     with disposable_workspace() as td:
         folder = Path(td)
+        (folder / 'rom').symlink_to(MEDIA / 'rom', target_is_directory=True)
         def command(*args):
             return run(*args, cwd=folder)
         shutil.copyfile(MEDIA / 'diskdefs', folder / 'diskdefs')
         shutil.copyfile(MEDIA / 'cdos86.img', folder / 'cdos86.img')
         command('mformat', '-C', '-i', 'fat.img', '-t', '40', '-h', '2', '-n', '8', '-c', '2', '::')
+        command('mcopy', '-i', 'fat.img', str(ROOT / 'commands/putget/put.cmd'), '::put.cmd')
         for src, name in [(ROOT / 'base/sdir.cmd', 'OSDIR.CMD'),
                           (ROOT / 'commands/sdir/sdir.cmd', 'NSDIR.CMD')]:
             command('mcopy', '-i', 'fat.img', str(src), '::' + name)
@@ -55,7 +57,7 @@ def check():
         for name in ('FDIR1', 'FDIR2'):
             command('mmd', '-i', 'fat.img', '::' + name)
         command('mcopy', '-i', 'fat.img', 'FONE.TXT', '::FDIR1/CHILD.TXT')
-        for name in ('OSDIR', 'NSDIR'):
+        for name in ('OSDIR', 'NSDIR', 'PUT'):
             command('mcopy', '-i', 'fat.img', '::'+name+'.CMD', str(folder/(name+'.CMD')))
             command('mcopy', '-i', 'fat.img', str(folder/(name+'.CMD')), '::FDIR1/'+name+'.CMD')
         cfg = (MEDIA / 'cdos86.cfg').read_text().replace('driver = "sdl"', 'driver = "null"')
@@ -80,7 +82,7 @@ def check():
                 type_command('chdir b:\\fdir1', 'chdir')
             tail = f' [{option}]' if option else ''
             for variant in ('O', 'N'):
-                type_command(f'put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
+                type_command(f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
         commands.append('q')
         with (folder / 'pce.log').open('wb') as log:
             result = subprocess.run(['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],

@@ -21,8 +21,8 @@ and available in the optional image, while the default distribution supplies
 no FIDD configuration or drivers. Normal serial AUX/printer support belongs
 to XIOS and remains in both images.
 The response file sets system/temp drives to A:, disables command logging,
-uses the initial memory partition list and places the kernel at 6000h.
-This leaves room for this larger 4.1 kernel below the 640 KB boundary.
+places the kernel at segment 0400h and defines 16 KiB partitions up to
+segment A000h (640 KiB). GENCCPM trims the resident system from that pool.
 
 `diskbuffers` creates one shared pool: 16 directory buffers and eight data
 buffers, with per-process limits of four and two. A: owns the pool; the
@@ -55,10 +55,10 @@ The supported settings are 0 and 2; the default is 0.
 
 CIO reserves one 256-byte recall slot per configured console, rather than
 sixteen slots for the entire console-number range. With current sources the
-standard four-console `ccpm.sys` is 155,520 bytes; `ccpmfidd.sys` is 168,064
+standard four-console `ccpm.sys` is 159,872 bytes; `ccpmfidd.sys` is 172,544
 bytes. The original current build was 197,120 bytes. Console/recall allocation
 recovers 18,304 bytes; shared disk buffers recover another 10,752 stored bytes.
-Omitting CONFIDD from the default recovers a further 12,544 stored bytes
+Omitting CONFIDD from the default recovers 12,672 stored bytes
 (12,560 resident bytes, with file-size rounding).
 
 `tools/console_footprint_check.py`, included in root `make check`, checks the

@@ -202,6 +202,18 @@ The internal-interface count uses the nine services identified in [api.md](api.m
 
 ## Distributions
 
+Both four-console kernel editions require **640 KiB of conventional RAM**. They
+load at segment `0400h`, with the application pool above the resident system.
+
+| Kernel edition | Conventional RAM required | Application memory available | `memmax` per native process |
+| --- | ---: | ---: | ---: |
+| Standard PCTMP | 640 KiB | 446.5 KiB | 256 KiB |
+| PCTMP with CONFIDD | 640 KiB | 434.3 KiB | 256 KiB |
+
+Available memory is the initial pool reported by GENCCPM. Running programs
+share it. A native process may receive less than `memmax` depending on free
+memory and its load requirements.
+
 | Image | Bootable | Contents |
 | --- | --- | --- |
 | `cdos86.img` | Yes | Kernel, core file commands, ED, DATE, SDIR, SET, SHOW, SUBMIT, BATCH, ERA/ERAQ, PIP and shell alias targets |
@@ -258,7 +270,8 @@ DFORM verifies by default; `[Q]` skips verification.
 DCOPY/DCOMP copy and compare these formats; use `[8]` for legacy CP/M
 160K/320K and `[1]` for single-sided media. Larger formats are detected.
 To make a system floppy, format it and copy the normal `CCPM.SYS` first,
-before adding other files. CP/M 160K and DOS 180K cannot hold this kernel.
+before adding other files. The standard kernel boots from a DOS 180K floppy.
+A CP/M 160K floppy has insufficient space for the system file.
 
 ### Hard disks
 

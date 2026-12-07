@@ -176,7 +176,16 @@ def verify(c, cpu):
     c.command("b:memhold", "MEMORY HELD", prompt=None)
     c.switch(3)
     c.wait("A>", prompt="A>")
+    # Each holder is limited by MEMMAX. Fill the remaining guest-sized
+    # regions from a second process before exercising allocation failure.
+    c.switch(4)
+    c.command("b:memhold", "MEMORY HELD", prompt=None)
+    c.switch(3)
     c.command(args, "Not enough memory")
+    c.switch(4)
+    c.send("key x")
+    c.wait("MEMORY HELD", prompt="A>")
+    c.switch(3)
     c.switch(2)
     c.send("key x")
     c.wait("MEMORY HELD", prompt="A>")

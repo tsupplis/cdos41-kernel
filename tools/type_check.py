@@ -32,6 +32,7 @@ def check(passwords=False, large=False):
         shutil.copyfile(MEDIA / 'diskdefs', folder / 'diskdefs')
         shutil.copyfile(MEDIA / 'cdos86.img', folder / 'cdos86.img')
         command('mformat', '-C', '-i', 'fat.img', '-t', '40', '-h', '2', '-n', '8', '-c', '2', '::')
+        command('mcopy', '-i', 'fat.img', str(ROOT / 'commands/putget/rdr.cmd'), '::rdr.cmd')
         for source, name in [(ROOT / 'base/type.cmd', 'OTYPE.CMD'),
                               (ROOT / 'commands/type/type.cmd', 'NTYPE.CMD')]:
             command('mcopy', '-i', 'fat.img', str(source), '::'+name)
@@ -93,7 +94,7 @@ def check(passwords=False, large=False):
         for i, (tail, _) in enumerate(cases):
             for variant in ('O', 'N'):
                 keysfile = (['keys', 'pass', 'edit', 'kill', 'wrong', 'pass', 'cancel'][i] if passwords else 'keys')
-                type_command(f'rdr [b:{keysfile}.dat,b:{variant}{i}.txt] b:{variant.lower()}type.cmd {tail}', f'{variant}{i}')
+                type_command(f'b:rdr [b:{keysfile}.dat,b:{variant}{i}.txt] b:{variant.lower()}type.cmd {tail}', f'{variant}{i}')
         extras = [('page', 'b:long.txt [page]', 'keys'),
                   ('exact', 'b:exact.txt [page]', 'keys'),
                   ('wrap', 'b:wrap.txt [page]', 'keys'),
@@ -107,7 +108,7 @@ def check(passwords=False, large=False):
                   ('badp', 'b:short.txt [p]', 'keys')]
         if passwords or large: extras = []
         for label, tail, keys in extras:
-            type_command(f'rdr [b:{keys}.dat,b:x{label}.txt] b:ntype.cmd {tail}', label)
+            type_command(f'b:rdr [b:{keys}.dat,b:x{label}.txt] b:ntype.cmd {tail}', label)
         commands.append('q')
         with (folder / 'pce.log').open('wb') as log:
             result = subprocess.run(['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],

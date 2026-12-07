@@ -42,13 +42,11 @@ def session(v):
         "2",
         "::",
     )
-    for tool in ["systat", "ren", "era"]:
-        src = (
-            R / "base" / f"{tool}.cmd"
-            if v == "o"
-            else R / "commands" / tool / f"{tool}.cmd"
-        )
-        run("mcopy", "-i", "fat.img", str(src), "::" + tool + ".cmd")
+    src = R / "commands" / mode / (mode + ".cmd")
+    if v == "o":
+        # Native REN uses the CCP/M reference preserved before 4.11 switched to REN.EXE.
+        src = R / ("commands/ren/tests/ren.ref" if mode == "ren" else f"base/{mode}.cmd")
+    run("mcopy", "-i", "fat.img", str(src), "::" + mode + ".cmd")
     run("mcopy", "-i", "fat.img", str(R / "commands/era/eraq.cmd"), "::eraq.cmd")
     for name, data in [
         ("one.txt", b"ONE\r\n\x1a"),

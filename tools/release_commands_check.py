@@ -47,6 +47,7 @@ CASES = {
 def session(work, group, variant):
     folder = work / (group + '-' + variant)
     folder.mkdir()
+    (folder / 'rom').symlink_to(ROOT / 'media/rom', target_is_directory=True)
 
     def run(*args):
         return subprocess.run(args, cwd=folder, capture_output=True, check=True)
@@ -114,7 +115,12 @@ def session(work, group, variant):
         assert (folder/'result-out.txt').read_bytes().split(b'\x1a')[0] == keep
         assert (folder/'result-joined.txt').read_bytes().split(b'\x1a')[0] == keep * 2
         assert 'Duplicate field' in screens[3] and 'SHARED=ON' in screens[4]
-        assert 'PATH=B:\\ALPHA;B:\\BETA' in screens[18] and 'PATH=' in screens[20]
+        # PATH.EXE folds the value to uppercase; PATH.CMD preserves its input.
+        expected = r'b:\alpha;b:\beta'
+        if variant == 'original':
+            expected = expected.upper()
+        assert ('PATH=' + expected) in screens[18].splitlines()
+        assert 'PATH=' in screens[20].splitlines()
     return screens
 
 
@@ -129,6 +135,15 @@ def compare(work, group):
                 assert 'User Number = 0' in screen and 'KEEP     TXT' in screen
                 assert screen.count('Directory of Drive B') == 1 and screen.endswith('B>')
             assert 'Note:' in a and 'Note:' not in b
+        elif group == 'cli' and index in (0, 4):
+            # CHSET adds the TAIL field to its settings line, which wraps at column 80.
+            echo, settings, prompt = a.splitlines()[0], a.splitlines()[1], a.splitlines()[-1]
+            assert settings.endswith('MPMLOCK=OFF]'), a
+            settings = settings[:-1] + ',TAIL=UPPER]'
+            assert b == f'{echo}\n{settings[:80]}\n{settings[80:]}\n\n{prompt}', b
+        elif group == 'cli' and index in (18, 20):
+            # Each session checked its exact value. Compare echo, spacing and prompt.
+            assert a.replace('\n\nPATH=', '\nPATH=').replace(r'B:\ALPHA;B:\BETA', r'b:\alpha;b:\beta') == b
         elif group == 'cli' and index in (23, 24):
             assert 'CONCURRENT PIP VERSION 4.1N' in b
             assert a == b.replace('CONCURRENT PIP VERSION 4.1N', 'CONCURRENT PIP VERSION 4.1')

@@ -138,7 +138,7 @@ than changing a clock. It rejects the original unmodified DATE.EXE at
 ## Initial system and media
 
 The local sysgen Makefile builds CCPM.SYS from SUP/RTM/CIO/MEM/BDOS/SYSDAT/
-XIOS and PIN/CLOCK/PCTMP/CONFID. The response file uses OS start 6000h and
+XIOS and PIN/CLOCK/PCTMP/CONFID. The response file uses OS start 0400h and
 the 4.1 wildcard disk-buffer dialog. The IBM PC boot-sector and loader
 sources and cpm86twist.py are unchanged copies from the CCP/M project.
 The SQUID 320 KB DPB and reversed head-1 ordering match that boot chain.

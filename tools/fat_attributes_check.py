@@ -178,7 +178,7 @@ def patch_kernel(d, mode):
         b[b.index(signature)] = 0xC3  # return zero without writing capability packet
     else:
         code = payload("sup")
-        at = symbols("sup")["NETCHK"]
+        at = symbols("sup")["CHECK230"]
         signature = code[at : at + 24]
         assert b.count(signature) == 1, signature.hex()
         pos = b.index(signature)

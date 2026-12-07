@@ -33,24 +33,27 @@ def check():
         assert shutil.which(tool), f'{tool} is required'
     with disposable_workspace() as td:
         folder = Path(td)
+        (folder / 'rom').symlink_to(MEDIA / 'rom', target_is_directory=True)
         def command(*args):
             return run(*args, cwd=folder)
         shutil.copyfile(MEDIA / 'diskdefs', folder / 'diskdefs')
         shutil.copyfile(MEDIA / 'cdos86.img', folder / 'cdos86.img')
         command('mformat', '-C', '-i', 'fat.img', '-t', '40', '-h', '2', '-n', '8', '-c', '2', '::')
+        command('mcopy', '-i', 'fat.img', str(ROOT / 'commands/putget/put.cmd'), '::put.cmd')
+        command('mcopy', '-i', 'fat.img', str(ROOT / 'commands/putget/rdr.cmd'), '::rdr.cmd')
         for src, name in [(ROOT / 'base/sdir.cmd', 'OSDIR.CMD'),
                           (ROOT / 'commands/sdir/sdir.cmd', 'NSDIR.CMD')]:
             command('mcopy', '-i', 'fat.img', str(src), '::' + name)
         fixtures = {'FZERO.TXT': b'', 'FONE.TXT': b'hello\r\n\x1a',
-                    'FRO.TXT': b'read only\r\n', 'FSYS.TXT': b'system\r\n',
-                    'FHIDDEN.TXT': b'hidden\r\n',
+                    'FRO.TXT': b'read only\r\n', 'XSYS.TXT': b'system\r\n',
+                    'XPLAIN.TXT': b'plain', 'XHIDDEN.TXT': b'hidden\r\n',
                     'KEYS.DAT': b'\r' * 32, 'STOP.DAT': b'\x03'}
         for i in range(30):
             fixtures[f'P{i:02}.TXT'] = b'paging fixture\r\n'
         for name, data in fixtures.items():
             (folder / name).write_bytes(data)
             command('mcopy', '-i', 'fat.img', name, '::' + name)
-        for flag, name in [('+r', 'FRO.TXT'), ('+s', 'FSYS.TXT'), ('+h', 'FHIDDEN.TXT')]:
+        for flag, name in [('+r', 'FRO.TXT'), ('+s', 'XSYS.TXT'), ('+h', 'XHIDDEN.TXT')]:
             command('mattrib', '-i', 'fat.img', flag, '::' + name)
         for name in ('FDIR1', 'FDIR2'):
             command('mmd', '-i', 'fat.img', '::' + name)
@@ -75,7 +78,7 @@ def check():
         cfg = cfg.replace('file     = "cdostools.img"', 'file     = "fat.img"')
         (folder / 'cdos86.cfg').write_text(cfg)
         cases = [('', 'b:f*.*'), ('full', 'b:f*.*'), ('size', 'b:f*.*'),
-                 ('date', 'b:f*.*'), ('dir', 'b:f*.*'), ('sys', 'b:f*.*'),
+                 ('date', 'b:f*.*'), ('dir', 'b:f*.*'), ('sys', 'b:x*.*'),
                  ('ro', 'b:f*.*'), ('rw', 'b:f*.*'), ('attrib', 'b:f*.*'),
                  ('nosort', 'b:f*.*'), ('sort', 'b:f*.*'), ('xfcb', 'b:f*.*'),
                  ('nonxfcb', 'b:f*.*'), ('user=0', 'b:f*.*'),
@@ -84,7 +87,7 @@ def check():
                  ('length=5,ff', 'b:f*.*'), ('exclude', 'b:*.*'),
                  ('nonsense', 'b:f*.*'), ('length=4', 'b:f*.*'),
                  ('short', 'b:f*.*'), ('help', 'b:f*.*'),
-                 ('', 'a:f*.*'), ('ro', 'a:f*.*')]
+                 ('', 'a:f*.*'), ('ro', 'a:f*.*'), ('', 'b:x*.*'), ('dir sys', 'b:x*.*')]
         commands = ['c f000000']
         keys = {' ': 'Space', '\n': 'Return', '.': 'Period', '[': 'LeftBracket',
                 ']': 'RightBracket', ',': 'Comma', '=': 'Equal',
@@ -98,11 +101,11 @@ def check():
         for i, (option, spec) in enumerate(cases):
             tail = f' [{option}]' if option else ''
             for variant in ('O', 'N'):
-                type_command(f'put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
+                type_command(f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
         for label, options, keysfile in [('page', 'page', 'keys'),
                                           ('nopage', 'page,nopage', 'keys'),
                                           ('stop', 'page', 'stop')]:
-            type_command(f'rdr [b:{keysfile}.dat,b:{label}.txt] b:nsdir.cmd b:p*.* [{options}]', label)
+            type_command(f'b:rdr [b:{keysfile}.dat,b:{label}.txt] b:nsdir.cmd b:p*.* [{options}]', label)
         commands.append('q')
         with (folder / 'pce.log').open('wb') as log:
             result = subprocess.run(['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],
@@ -130,18 +133,32 @@ def check():
             return re.sub(r'(Used/Max Dir Entries For Drive .:)\s*\d+/', r'\1 #/', text)
         for i, (option, spec) in enumerate(cases):
             old, new = capture('O'+str(i)), capture('N'+str(i))
-            if option == 'short':
+            # The OEM treats FAT HIDDEN as ordinary. Check each selection
+            # against the fixture, including its totals, on both versions.
+            if spec == 'b:x*.*':
+                names = {'XPLAIN', 'XHIDDEN', 'XSYS'}
+                expected = {
+                    '': (names, {'XPLAIN'}),
+                    'sys': ({'XSYS'}, {'XHIDDEN', 'XSYS'}),
+                    'dir sys': (names, names),
+                }
+                for listing, wanted in zip((old, new), expected[option]):
+                    assert set(re.findall(r'^(X\w+) +TXT +', listing, re.M)) == wanted, listing
+                    assert re.search(rf'Files Found = +{len(wanted)}\b', listing), listing
+                if 'XHIDDEN' in new:
+                    assert re.search(r'XHIDDEN +TXT +1k +1 Hid ', new), new
+            elif option == 'short':
                 assert 'Illegal Option' in old and 'Illegal Option' not in new, new
                 assert ':\\FDIR1' in new and ':\\FDIR2' in new, new
-                for name in ('FZERO', 'FONE', 'FRO', 'FSYS', 'FHIDDEN'):
+                for name in ('FZERO', 'FONE', 'FRO'):
                     assert name in new, new
             elif option == 'help':
                 assert 'Illegal Option' in old and 'SDIR [options]' in new, new
                 assert 'SHORT' in new and 'PAGE NOPAGE HELP' in new, new
             elif option == 'size':
-                assert new.count('<DIR>') == 2 and 'Files Found =    5' in new, new
+                assert new.count('<DIR>') == 2 and 'Files Found =    3' in new, new
                 assert 'Directories Found =    2' in new, new
-                for name in ('FZERO', 'FONE', 'FRO', 'FSYS', 'FHIDDEN'):
+                for name in ('FZERO', 'FONE', 'FRO'):
                     assert name in new, new
             else:
                 assert normalize(old, legacy=True) == normalize(new), (option, spec, old, new)
