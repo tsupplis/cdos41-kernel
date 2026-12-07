@@ -13,7 +13,11 @@ On an 8086 or 8088, or for programs that use Z80 instructions, `RUNZ80 NAME.COM`
 runs CP/M 2.2 software with a 62 KiB TPA. Software emulation is slower than
 V20/V30 hardware execution through RUN80. File and console calls use native
 Concurrent DOS services. RUNZ80 ships on the 320 KiB tools disk and the
-1.44 MB development disk. [RUNZ80](commands/runz80/README.md)
+1.44 MB development disk.
+
+Use `.zpm` to distinguish a Z80 program from a `.com` with the same base name.
+`RUNZ80 NAME` tries `NAME.ZPM` first and falls back to `NAME.COM` if absent.
+An explicit extension, as in `RUNZ80 NAME.COM`, selects only that file. [RUNZ80](commands/runz80/README.md)
 
 Runnable disks, development tools and patch notes accompany the sources, with CP/M-Plus-style usability improvements. 
 
