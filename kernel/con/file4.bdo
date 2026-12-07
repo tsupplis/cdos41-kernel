@@ -1425,6 +1425,10 @@ flush1b:
 	    JNE FLUSH4			;NO
 	    JMPS FLUSH35		;YES - DISCARD PROCESS'S DATA BUFFERS
 flush2:
+; A child may have written through its parent's open FCB (PUT/RDR).
+; Commit its dirty sectors while RLR still owns them: after DEACTIVATE,
+; a close by the parent cannot flush these buffers by process ID.
+	  call flushx
 
 if BMPM
 	  mov ch,1

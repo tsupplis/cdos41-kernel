@@ -9,8 +9,8 @@ from pathlib import Path
 import re
 import contextlib
 import shutil
-import subprocess
 import tempfile
+from sdir_check import run_commands
 from alias_check import ROOT, MEDIA, run
 
 PROMPT = 'Press any key to continue...'
@@ -67,28 +67,14 @@ def check():
         cases = [('', 'b:\\fdir1\\child.txt'), ('', 'b:fdir1\\child.txt'),
                  ('', 'b:\\missing\\*.txt'), ('', 'b:child.txt'),
                  ('size', 'b:child.txt'), ('', 'b:c*.txt'), ('', 'b:..\\fone.txt')]
-        commands = ['c f000000']
-        keys = {' ': 'Space', '\n': 'Return', '.': 'Period', '[': 'LeftBracket',
-                ']': 'RightBracket', ',': 'Comma', '=': 'Equal',
-                '*': '+Shift 8 -Shift', '?': '+Shift Slash -Shift',
-                '\\': 'Backslash', '(': '+Shift 9 -Shift', ')': '+Shift 0 -Shift'}
-        def type_command(text, label):
-            for char in text + '\n':
-                key = '+Shift Semicolon -Shift' if char == ':' else keys.get(char, char)
-                commands.extend(['key ' + key, 'c 200000'])
-            commands.extend(['c 4000000', f'save "{label}.bin" bin b800:0000 fa0'])
+        commands = []
         for i, (option, spec) in enumerate(cases):
             if i == 3:
-                type_command('chdir b:\\fdir1', 'chdir')
+                commands.append(('chdir', 'chdir b:\\fdir1'))
             tail = f' [{option}]' if option else ''
             for variant in ('O', 'N'):
-                type_command(f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
-        commands.append('q')
-        with (folder / 'pce.log').open('wb') as log:
-            result = subprocess.run(['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],
-                                    cwd=folder, input=('\n'.join(commands)+'\n').encode(),
-                                    stdout=log, stderr=subprocess.STDOUT, timeout=600)
-        assert result.returncode == 0, (folder / 'pce.log').read_text(errors='replace')[-2000:]
+                commands.append((f'{variant}{i}', f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}'))
+        run_commands(folder, commands)
         def capture(label):
             screen = (folder / (label + '.bin')).read_bytes()
             lines = [''.join(chr(c) if 32 <= c < 127 else ' ' for c in screen[i:i+160:2]).strip()

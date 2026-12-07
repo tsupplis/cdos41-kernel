@@ -1819,3 +1819,16 @@ CON file; PCTMP's padded RSP size is unchanged. ASM86 use factor rises from
 Validation passed: assembled graphics guards; native and DOS Hercules;
 plain-MDA rejection; VGA, colour/monochrome EGA and CGA graphics; and
 40-column CGA text, including DOS-exit restoration.
+
+## Flush buffered writes at process exit
+
+CDOS tracks the owner of each deblocking buffer. When RDR intercepts a
+child's console output, the child writes full records to a file opened by
+the parent. Previously BDOS could release the child's buffer ownership
+while sectors were still dirty. Closing the file in the parent then missed
+those sectors. In the 65,537-byte TYPE test this left 512 bytes unwritten.
+
+The process termination branch in `kernel/con/file4.bdo` calls `flushx`
+for each logged drive while the exiting process still owns its buffers.
+The existing XIOS flush follows. `make check-type` verifies the captured
+bytes across the 64 KiB boundary.

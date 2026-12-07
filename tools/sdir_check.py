@@ -11,9 +11,59 @@ import contextlib
 import shutil
 import subprocess
 import tempfile
+import time
 from alias_check import ROOT, MEDIA, run
 
 PROMPT = 'Press any key to continue...'
+
+
+def run_commands(folder, cases):
+    """Advance PCE until each submitted command has echoed and returned to A>."""
+    keys = {' ': 'Space', ':': '+Shift Semicolon -Shift', '.': 'Period',
+            '[': 'LeftBracket', ']': 'RightBracket', ',': 'Comma', '=': 'Equal',
+            '*': '+Shift 8 -Shift', '?': '+Shift Slash -Shift', '\\': 'Backslash',
+            '(': '+Shift 9 -Shift', ')': '+Shift 0 -Shift'}
+    with (folder/'pce.log').open('wb') as log, subprocess.Popen(
+            ['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],
+            cwd=folder, stdin=subprocess.PIPE, stdout=log, stderr=log, text=True) as pce:
+        def send(text):
+            pce.stdin.write(text + '\n')
+            pce.stdin.flush()
+
+        def wait_prompt(label, echo):
+            snap = folder/(label + '.bin')
+            deadline = time.monotonic() + 30
+            screen = ''
+            while time.monotonic() < deadline:
+                snap.unlink(missing_ok=True)
+                send(f'c 40000\nsave "{snap.name}" bin b800:0000 fa0')
+                while not snap.exists() or snap.stat().st_size != 4000:
+                    if pce.poll() is not None or time.monotonic() >= deadline:
+                        raise AssertionError(f'PCE stopped responding at {label}: {screen}')
+                    time.sleep(.002)
+                chars = snap.read_bytes()[:3840:2].decode('cp437')
+                screen = '\n'.join(chars[i:i+80].rstrip() for i in range(0, 1920, 80)).rstrip()
+                if (not echo or 'a>' + echo.lower() + '\n' in screen.lower()) and screen.endswith('A>'):
+                    return
+            raise AssertionError(f'Missing shell prompt after {echo!r}: {screen}')
+
+        try:
+            wait_prompt('boot', '')
+            times = {}
+            for label, text in cases:
+                start = time.monotonic()
+                send('\n'.join(f'key {keys.get(char, char)}\nc 18000' for char in text)
+                     + '\nkey Return')
+                wait_prompt(label, text)
+                times[label] = time.monotonic() - start
+            send('q')
+            assert pce.wait(timeout=10) == 0
+        finally:
+            if pce.poll() is None:
+                pce.kill()
+    pairs = [times[key] + times['N'+key[1:]] for key in times if key.startswith('O')]
+    print(f'{len(pairs)} SDIR pairs: {sum(pairs):.1f}s in guest sessions, '
+          f'slowest pair {max(pairs):.2f}s', flush=True)
 
 
 @contextlib.contextmanager
@@ -88,30 +138,16 @@ def check():
                  ('nonsense', 'b:f*.*'), ('length=4', 'b:f*.*'),
                  ('short', 'b:f*.*'), ('help', 'b:f*.*'),
                  ('', 'a:f*.*'), ('ro', 'a:f*.*'), ('', 'b:x*.*'), ('dir sys', 'b:x*.*')]
-        commands = ['c f000000']
-        keys = {' ': 'Space', '\n': 'Return', '.': 'Period', '[': 'LeftBracket',
-                ']': 'RightBracket', ',': 'Comma', '=': 'Equal',
-                '*': '+Shift 8 -Shift', '?': '+Shift Slash -Shift',
-                '(': '+Shift 9 -Shift', ')': '+Shift 0 -Shift'}
-        def type_command(text, label):
-            for char in text + '\n':
-                key = '+Shift Semicolon -Shift' if char == ':' else keys.get(char, char)
-                commands.extend(['key ' + key, 'c 200000'])
-            commands.extend(['c 4000000', f'save "{label}.bin" bin b800:0000 fa0'])
+        commands = []
         for i, (option, spec) in enumerate(cases):
             tail = f' [{option}]' if option else ''
             for variant in ('O', 'N'):
-                type_command(f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}', f'{variant}{i}')
+                commands.append((f'{variant}{i}', f'b:put [b:{variant}{i}.txt] b:{variant.lower()}sdir.cmd {spec}{tail}'))
         for label, options, keysfile in [('page', 'page', 'keys'),
                                           ('nopage', 'page,nopage', 'keys'),
                                           ('stop', 'page', 'stop')]:
-            type_command(f'b:rdr [b:{keysfile}.dat,b:{label}.txt] b:nsdir.cmd b:p*.* [{options}]', label)
-        commands.append('q')
-        with (folder / 'pce.log').open('wb') as log:
-            result = subprocess.run(['pce-ibmpc', '-c', 'cdos86.cfg', '-t', 'null', '-g', 'vga'],
-                                    cwd=folder, input=('\n'.join(commands)+'\n').encode(),
-                                    stdout=log, stderr=subprocess.STDOUT, timeout=600)
-        assert result.returncode == 0, (folder / 'pce.log').read_text(errors='replace')[-2000:]
+            commands.append((label, f'b:rdr [b:{keysfile}.dat,b:{label}.txt] b:nsdir.cmd b:p*.* [{options}]'))
+        run_commands(folder, commands)
         def capture(label):
             screen = (folder / (label + '.bin')).read_bytes()
             lines = [''.join(chr(c) if 32 <= c < 127 else ' ' for c in screen[i:i+160:2]).strip()

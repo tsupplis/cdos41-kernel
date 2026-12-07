@@ -478,7 +478,9 @@
     },
     {
       "source": "41SRC_02.IMG.DIR/FILE4.BDO",
-      "sha256": "16c71a4767c01f5c032d7d3d970657add1a3872f8d58477f5dfbfbc094c0fe1b",
+      "sha256": "acfa7488946d4b4406a87a6e0853c934add4b087a19067cef4f83be57ab55b22",
+      "original_sha256": "16c71a4767c01f5c032d7d3d970657add1a3872f8d58477f5dfbfbc094c0fe1b",
+      "modifications": "Includes flushing the terminating process's dirty data buffers before releasing ownership.",
       "bytes": 44032
     },
     {
@@ -2158,7 +2160,9 @@
     {
       "path": "kernel/con/file4.bdo",
       "origin": "41SRC_02.IMG.DIR/FILE4.BDO",
-      "sha256": "16c71a4767c01f5c032d7d3d970657add1a3872f8d58477f5dfbfbc094c0fe1b"
+      "sha256": "acfa7488946d4b4406a87a6e0853c934add4b087a19067cef4f83be57ab55b22",
+      "original_sha256": "16c71a4767c01f5c032d7d3d970657add1a3872f8d58477f5dfbfbc094c0fe1b",
+      "modifications": "Includes flushing the terminating process's dirty data buffers before releasing ownership."
     },
     {
       "path": "kernel/con/file3.bdo",
