@@ -81,57 +81,6 @@ terminator is followed by stale linker-buffer bytes, which resemble older
 protocol code but lie outside every loaded group and are never executed.
 They are preserved explicitly as file-format data. No payload patching occurs.
 
-## Encoding exceptions
-
-Offsets below are relative to CODE (add 0080h for the file offset). MOV and
-XOR reverse the opcode direction bit and the register fields; both forms have
-identical operands. CMP uses the accumulator immediate form instead of the
-sign-extended byte-immediate form; each occupies three bytes here. These are
-the only permitted differences, recorded in `encodings.json` and checked
-individually. Source comments mark every occurrence.
-
-| CODE offset | Instruction | Original bytes | ASM86 bytes |
-| --- | --- | --- | --- |
-| 0EA4h | `mov al,ah` | `88E0` | `8AC4` |
-| 0F0Eh | `mov si,cx` | `89CE` | `8BF1` |
-| 0FECh | `cmp ax,0x3f` | `83F83F` | `3D3F00` |
-| 1034h | `xor dx,dx` | `31D2` | `33D2` |
-| 103Ah | `mov bx,ax` | `89C3` | `8BD8` |
-| 1176h | `mov bx,ax` | `89C3` | `8BD8` |
-| 11F9h | `mov cx,ax` | `89C1` | `8BC8` |
-| 1200h | `mov bx,ax` | `89C3` | `8BD8` |
-| 12C9h | `mov bx,ax` | `89C3` | `8BD8` |
-| 12CDh | `mov si,dx` | `89D6` | `8BF2` |
-| 130Eh | `mov bx,ax` | `89C3` | `8BD8` |
-| 1326h | `mov bx,ax` | `89C3` | `8BD8` |
-| 136Bh | `mov bx,ax` | `89C3` | `8BD8` |
-| 1389h | `mov bx,ax` | `89C3` | `8BD8` |
-| 13A5h | `mov bx,ax` | `89C3` | `8BD8` |
-| 13B5h | `mov bx,ax` | `89C3` | `8BD8` |
-| 13D1h | `mov bx,ax` | `89C3` | `8BD8` |
-| 145Eh | `mov bx,ax` | `89C3` | `8BD8` |
-| 1474h | `mov bx,ax` | `89C3` | `8BD8` |
-| 14EEh | `mov bx,ax` | `89C3` | `8BD8` |
-| 1536h | `xor dx,dx` | `31D2` | `33D2` |
-| 157Ch | `mov bx,ax` | `89C3` | `8BD8` |
-| 159Fh | `mov bx,ax` | `89C3` | `8BD8` |
-| 1616h | `mov bx,ax` | `89C3` | `8BD8` |
-| 1634h | `mov bx,ax` | `89C3` | `8BD8` |
-| 1640h | `mov bx,ax` | `89C3` | `8BD8` |
-| 1654h | `mov bx,ax` | `89C3` | `8BD8` |
-| 167Ch | `mov bx,ax` | `89C3` | `8BD8` |
-| 169Fh | `mov bx,ax` | `89C3` | `8BD8` |
-| 16C0h | `mov si,ax` | `89C6` | `8BF0` |
-| 16E7h | `mov bx,ax` | `89C3` | `8BD8` |
-| 16F5h | `mov bx,ax` | `89C3` | `8BD8` |
-| 1726h | `mov bx,ax` | `89C3` | `8BD8` |
-| 1763h | `mov bx,ax` | `89C3` | `8BD8` |
-| 179Dh | `mov bx,ax` | `89C3` | `8BD8` |
-| 17B6h | `mov bx,ax` | `89C3` | `8BD8` |
-| 17D2h | `mov bx,ax` | `89C3` | `8BD8` |
-| 17F1h | `mov bx,ax` | `89C3` | `8BD8` |
-| 185Bh | `mov bx,ax` | `89C3` | `8BD8` |
-
 ## Source organization
 
 The source follows execution from startup and OS/console checks through
