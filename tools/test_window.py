@@ -84,6 +84,7 @@ def session(v):
         .replace('driver      = "sdl:lowpass=5000"', 'driver      = "null"')
         .replace('file     = "cdostools.img"', 'file     = "fat.img"')
     )
+    (D / "rom").symlink_to(R / "media/rom", target_is_directory=True)
     (D / "cdos86.cfg").write_text(cfg)
     c = ["c f000000"]
     names = {

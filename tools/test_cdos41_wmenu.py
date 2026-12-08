@@ -46,6 +46,7 @@ cfg = (
         'file     = "fat.img"',
     )
 )
+(F / "rom").symlink_to(R / "media/rom", target_is_directory=True)
 (F / (stem + ".cfg")).write_text(cfg)
 c = ["c f000000"]
 
