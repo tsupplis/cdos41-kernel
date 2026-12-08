@@ -26,12 +26,6 @@ and the DSP sources identify the message fields and request numbers used in
 this disassembly. The CODE patch area containing A–D records and the XDOS
 wrappers correspond to UTLASM.A86.
 
-Run `make check-asm` to assemble [splorg.a86](splorg.a86) into `splorg.cmd`
-and compare the whole 12,160-byte CMD
-against the retained copy from CDOS 4.11 disk 3. All instructions are ASM86
-mnemonics. The packaging step restores the release DATA growth limit and
-seven equivalent register MOV encodings selected differently by ASM86.
-
 ## Reconstructed C server
 
 [splc.c](splc.c) is a behavioral reconstruction, not recovered original source.
@@ -44,15 +38,13 @@ The reconstructed C server is the default build and distribution payload:
 
 ```sh
 make            # DRC 1.11 + RASM86 + LINK86 -> splc.cmd -> spl.cmd
-make check      # C behavior checks, deployed-binary identity and ASM86 reference
-make check-asm  # separate byte-identical assembly reconstruction -> splorg.cmd
+make check      # C behavior checks
 make cbuild     # build the C intermediate splc.cmd only
-make check-c     # paired machine-code behavioral tests under emu2
-make check-live  # paired PRINTMGR/DSP workflows under CDOS in PCE
+make check-c     # machine-code behavioral tests under emu2
+make check-live  # PRINTMGR/DSP workflows under CDOS in PCE
 ```
 
-`all` and distribution images use the C-built `spl.cmd`; the assembly reference
-build never writes that filename. The C command does not need encoding patches and is not expected to
+`all` and distribution images use the C-built `spl.cmd`. The C command does not need encoding patches and is not expected to
 match the original bytes. Its DATA allocation is capped at 5 KB, including
 stack space, rather than the linker's default 64 KB.
 

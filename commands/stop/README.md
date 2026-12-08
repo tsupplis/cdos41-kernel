@@ -24,19 +24,9 @@ from relocated addresses and the serial number. The compiled command is not
 byte-identical: its CODE group is 2,144 bytes versus 3,600 in the release,
 and its DATA group is 3,392 bytes versus 3,408.
 
-[stoporg.a86](stoporg.a86) builds `stoporg.cmd`, which matches the complete
-7,168-byte file from cdos-4.11-2.img. ASM86 chooses different encodings for
-51 instructions; `encodings.py` checks and restores those same-length
-encodings without moving offsets.
+`make check` exercises the maintained command with synthetic kernel structures and intercepted BDOS calls.
 
-`make check` compares `stoporg.cmd` byte-for-byte with the release and runs
-`check-plm`. The latter checks the startup and compares the release and
-default PL/M binary with synthetic kernel lists and intercepted BDOS calls
-under emu2. It checks exact reports, memory accounting, version checks, input
-parsing, and P_ABORT parameters. This requires the Intel crossdev tools, NASM,
-emu2 and Python 3.
-
-`make check-live` runs the same keystroke script with each binary under
+`make check-live` exercises the maintained command under
 Concurrent DOS in PCE and requires every captured VGA text frame, including
 attributes, to match exactly; only the status line with its clock is excluded.
 The script covers the report, entry 99, a non-numeric entry, a command tail,
@@ -59,5 +49,4 @@ Two exceptional cases intentionally differ in the PL/M build:
   block and fills its termination word with the PD offset. The PL/M snapshot
   has enough space and sends a zero termination word instead.
 
-Both differences are tested explicitly; `stoporg.cmd` retains the original
-behavior.
+Both safety cases are tested.

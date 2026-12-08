@@ -148,17 +148,9 @@ image against the exact expected FAT and directory changes. Intentional safety d
 | `fat.c` | Cached FAT12/FAT16 reads and guarded mirrored writes |
 | `native.c`, `os.a86` | CDOS locking, physical I/O and state restoration |
 | `test/` | Synthetic image/parameter tests and disposable native checks |
-| `reference/chkdsk.cmd` | Frozen input, checked against `../../dosplus/chkdsk.cmd` |
-| `chkdosorg.dis`, `symbols.json` | Annotated original instruction/data listing and routine map |
-| `disassemble.py`, `analysis.md` | Reference validation and recovered design |
 
 `make` builds `chkdosfs.cmd` with DRI C and RASM-86, following the existing
-command build pattern. `make check` runs the synthetic FAT12/FAT16 checks and
-verifies the frozen original against `../../dosplus/chkdsk.cmd`, its SHA-256,
-complete disassembly byte coverage and direct branch targets. The C executable
-is not intended to be byte-identical to the original.
-
-The disassembly remains a reference, rather than a second maintained executable.
+command build pattern. `make check` runs the synthetic FAT12/FAT16 checks.
 
 `make check-live` runs the bounded headless PCE FAT12 and FAT16 checks on
 disposable images.

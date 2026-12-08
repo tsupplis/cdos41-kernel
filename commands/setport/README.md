@@ -1,8 +1,7 @@
 # SETPORT
 
 Annotated assembly reconstruction of Concurrent DOS 4.1 `base/setport.cmd`
-(26 August 1984). `setport.a86` is maintained; `setporg.a86` is the frozen
-initial reconstruction. Both use ASM86. No NASM dependency is introduced.
+(26 August 1984). `setport.a86` is maintained; it builds with ASM86.
 
 ## Build and verification
 
@@ -17,17 +16,7 @@ SETPORT and SETUP share the reconstructed HELP code, initialized data and
 workspace in `../function/shared/`; the Makefile maps that directory to
 the assembler's E: drive. Every one of the 2,950 loaded instructions is
 written as assembly. Data directives contain copyrights, strings, tables,
-workspace and padding only. `test/check.py` expands and checks the shared
-includes as well as the local source.
-
-The rebuilt command is **not strictly byte-identical**: ASM86 chooses 39
-semantically identical, same-length encodings in the embedded HELP module.
-RASM86 and Intel ASM86 were also tried and select the same alternative forms.
-All instruction addresses, branches, data and file size remain unchanged.
-`test/check.py` validates the original's SHA-256, verifies the equivalence of every
-listed encoding, then compares the entire output against the expected image.
-It never modifies a built file or masks a range. Both maintained and frozen
-sources must pass, including the no-raw-code check.
+workspace and padding only.
 
 ## Usage
 
@@ -157,8 +146,3 @@ pointers and typed workspace fields. Comments before DATA define the menu,
 positioned-string, key-box and nine-byte command-token records. EQU aliases
 identify mutable characters within strings without duplicating storage.
 The loader base page and private stacks are distinguished from XIOS offsets.
-
-The final annotation pass changes labels, comments and data presentation;
-it does not change the instruction stream or the accepted 39 encoding
-exceptions. Both sources are checked independently. `setporg.a86` remains
-the frozen reference after this completed annotation pass.

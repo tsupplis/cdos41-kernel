@@ -44,7 +44,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 # Remove generated outputs only; preserve sources and reference files.
 clean:
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
-	rm -f *.mp? *.lnk *.map *.exe *.com dosboot.raw dosboot.bin dosbootx.raw dosbootx.bin dosbootx.inc dskmaint.raw dskraw.inp
+	rm -f *.mp? *.lnk *.map *.exe *.com dosbootx.raw dosbootx.bin dosbootx.inc dskmaint.raw dskraw.inp
 	rm -f bootsect.bin loader.bin boottrack.bin boottrack.bin.tmp bootsect.inc loader.inc
 
 help1.obj: help1.a86 Makefile
@@ -52,11 +52,11 @@ help1.obj: help1.a86 Makefile
 
 # GENCMD supplies the CODE group header. Keep its temporary image distinct
 # from runnable commands and extract the same 512 bytes the OEM SID step used.
-dosboot.raw dosbootx.raw: %.raw: %.h86 Makefile
+dosbootx.raw: %.raw: %.h86 Makefile
 	$(GENCMD) $<
 	mv $*.cmd $@
 
-dosboot.bin dosbootx.bin: %.bin: %.raw Makefile
+dosbootx.bin: %.bin: %.raw Makefile
 	python3 -c "from pathlib import Path; b=Path('$<').read_bytes(); assert b[0]==1 and int.from_bytes(b[1:3],'little')==32; Path('$@').write_bytes(b[128:640])"
 
 # LINK86's input file avoids the 128-byte DOS command-tail limit.
@@ -69,7 +69,7 @@ dskmaint.raw: $(OBJECTS) dskraw.inp Makefile
 	mv dskraw.cmd $@
 	$(CMDINFO) $@
 
-dskmaint.cmd: dskmaint.raw dosboot.bin dosbootx.bin embed_boot.py Makefile
+dskmaint.cmd: dskmaint.raw dosbootx.bin embed_boot.py Makefile
 	python3 embed_boot.py
 	$(CMDINFO) $@
 

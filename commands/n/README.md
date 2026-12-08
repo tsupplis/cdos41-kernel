@@ -26,11 +26,7 @@ and per-port printer selections, and ask whether to save or discard them.
 nsave.c implements the directory-based writes and nvers.a86 returns the
 complete BDOS version word to C. The menu uses a compact text layout.
 
-norg.a86 freezes the release disassembly, including the linked C runtime.
-ASM86 and GENCMD rebuild NORG.CMD. encodings.py restores the release DATA
-growth limit and 21 equivalent register encodings. Run `make check` to
-compare NORG.CMD with the entire 8,704-byte release command and validate
-the C executable.
+`make check` validates the built command.
 
 ## Read-only C probe
 
@@ -70,13 +66,6 @@ language 0–8 (the NATIONAL.MSG directory index). Omitting language
 preserves the kernel's current selection. NKEY prepares the complete save
 across slots 0–20, keeping the existing printer selections. It stages the
 original and replacement data before writing.
-
-Run `python3 test/check_save.py /path/to/release/CCPM.SYS` after building NKEY.
-The test scripts the menu choices and save confirmation in a temporary
-copy of the release command. Its file readers, save instructions and BDOS
-writes execute under cpm86. Both programs operate on temporary kernel
-copies. The test compares all resulting bytes for nine languages, five
-keyboard choices and both values of the alternate-table switch.
 
 ## Keyboard consumers in the IBM PC XIOS
 

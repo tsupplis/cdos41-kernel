@@ -1,6 +1,6 @@
 # Original CHKDSK versus CHKDOSFS logic review
 
-The reference is `chkdosorg.dis`, decoded from the frozen DOS Plus CHKDSK
+This review describes the DOS Plus CHKDSK
 binary; there is no maintained `chkdsk.a86` rebuild. CODE addresses below
 are segment-relative. This compares application logic, not the C runtimes.
 
