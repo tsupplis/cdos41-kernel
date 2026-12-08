@@ -64,6 +64,7 @@ def check(passwords=False, large=False):
         cfg = (MEDIA / 'cdos86.cfg').read_text().replace('driver = "sdl"', 'driver = "null"')
         cfg = cfg.replace('driver      = "sdl:lowpass=5000"', 'driver      = "null"')
         cfg = cfg.replace('file     = "cdostools.img"', 'file     = "fat.img"')
+        (folder / 'rom').symlink_to(MEDIA / 'rom', target_is_directory=True)
         (folder / 'cdos86.cfg').write_text(cfg)
         cases = [('b:'+name.lower(), name) for name in
                  ('EMPTY.TXT', 'SHORT.TXT', 'CR.TXT', 'LF.TXT', 'EOF.TXT', 'RAW.TXT',
