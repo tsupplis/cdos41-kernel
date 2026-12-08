@@ -9,4 +9,4 @@ BOOT_SLOT = "cdos86.img"
 DATA_SLOT = "cdostools.img"
 HELP_DRIVE = "B"
 HELP_PROMPT = 'HELP (Enter topic, ESC to exit)>'
-HELP_EXIT = 'Esc'
+HELP_EXIT = 'Return'
