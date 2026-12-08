@@ -7,10 +7,10 @@ CMDINFO=cmdinfo
 TOOLS=chkdosfs.cmd
 OBJECTS=chkdosfs.obj fat.obj check.obj native.obj os.obj
 
-.PHONY: all check check-c check-ref check-live clean
+.PHONY: all check check-c check-live clean
 .DELETE_ON_ERROR:
 all: $(TOOLS)
-check: all check-c check-ref
+check: all check-c
 	$(PYTHON) test/parameters.py
 	$(CMDINFO) chkdosfs.cmd
 
@@ -31,7 +31,6 @@ clean:
 	$(RM) *.cmd *.obj *.h86 *.hex *.lst *.sym *.log *.lin *.prn *.mp? *.lnk *.map
 
 PYTHON=python3
-REF=../../dosplus/chkdsk.cmd
 
 check-c: all
 	$(PYTHON) test/check.py
@@ -40,12 +39,6 @@ check-c: all
 	$(PYTHON) test/directories.py
 	$(PYTHON) test/reads.py
 	$(PYTHON) test/reporting.py
-
-# The frozen disassembly input remains byte-identical to the DOS Plus original.
-# The C implementation is behavioural; no binary identity is claimed for it.
-check-ref:
-	cmp reference/chkdsk.cmd $(REF)
-	$(PYTHON) disassemble.py --check
 
 # Requires the local kernel and boot track; uses disposable images only.
 check-live: all

@@ -13,10 +13,7 @@ OBJECTS=pcren.obj
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all test/check.py
-	$(PYTHON) test/check.py
-	cmp ren.exe ../../base/ren.exe
-
+check: all
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 

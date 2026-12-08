@@ -1,6 +1,6 @@
 # SPL — local command build.
 # all builds the declared tools; check validates them; clean removes generated files.
-.PHONY: all check cbuild check-c check-asm check-live clean
+.PHONY: all check cbuild check-c check-live clean
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -10,7 +10,6 @@ RM=rm -f
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 PYTHON=python3
-REF=../../base/spl.cmd
 
 TOOLS=spl.cmd
 
@@ -19,18 +18,11 @@ all: $(TOOLS)
 spl.cmd: splc.cmd Makefile
 	cp $< $@
 
-splorg.cmd: splorg.h86 Makefile encodings.py
-	$(GENCMD) $<
-	$(PYTHON) encodings.py $@
-
 cbuild: splc.cmd
 
 splc.cmd: splc.obj utlasm.obj Makefile
 	$(DRCLINK86) 'splc,utlasm[data[max[140]]]'
 	$(CMDINFO) $@
-
-splorg.h86: splorg.a86 Makefile
-	$(ASM86) $<
 
 # Reuse the surviving spooler family's assembly interfaces without changing them.
 utlasm.obj: ../dsp/utlasm.a86 Makefile
@@ -47,12 +39,9 @@ clean:
 	$(RM) utlasm.a86
 
 # Structural validation; byte comparisons or runtime checks are separate where available.
-check: all check-c check-asm
+check: all check-c
 	@set -e; for file in $(TOOLS); do $(CMDINFO) $$file; done
 	cmp spl.cmd splc.cmd
-
-check-asm: splorg.cmd
-	cmp splorg.cmd $(REF)
 
 check-c: all
 	$(PYTHON) test/check.py

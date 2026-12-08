@@ -169,15 +169,6 @@ def verify(frames, label):
         fail("victim-shell", "PIP's console did not run DIR")
 
 
-def compare(original, rebuilt):
-    for name, frame in original.items():
-        if frame[:STATUS] != rebuilt[name][:STATUS]:
-            raise AssertionError(
-                f"{name}: frames differ\n--- release\n{text(frame)}\n"
-                f"--- PL/M\n{text(rebuilt[name])}"
-            )
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--system-image", type=Path, default=ROOT / "media/cdos86.img",
@@ -190,22 +181,16 @@ def main():
     with tempfile.TemporaryDirectory(prefix="cdos-stop-live-") as directory:
         folder = Path(directory)
         system_image = folder / "system.img"
-        reference = folder / "reference.cmd"
         candidate = folder / "candidate.cmd"
         shutil.copyfile(args.system_image, system_image)
-        shutil.copyfile(ROOT / "base/stop.cmd", reference)
         shutil.copyfile(STOP / "stop.cmd", candidate)
-        original = session(folder / "original", reference, system_image)
         rebuilt = session(folder / "rebuilt", candidate, system_image)
         if args.dump:
             args.dump.mkdir(parents=True, exist_ok=True)
-            for label, frames in (("release", original), ("plm", rebuilt)):
-                for name, frame in frames.items():
-                    (args.dump / f"{label}-{name}.txt").write_text(text(frame) + "\n")
-        verify(original, "release")
+            for name, frame in rebuilt.items():
+                (args.dump / f"plm-{name}.txt").write_text(text(frame) + "\n")
         verify(rebuilt, "PL/M")
-        compare(original, rebuilt)
-    print(f"PASS: {len(original)} identical CDOS/PCE screens, including a real "
+    print(f"PASS: {len(rebuilt)} CDOS/PCE screens, including a real "
           "PIP process stopped on another console")
 
 

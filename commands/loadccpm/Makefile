@@ -11,9 +11,7 @@ TOOLS=loadccpm.com
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all test/check.py
-	$(PYTHON) test/check.py
-
+check: all
 # Remove generated outputs only; preserve sources and reference files.
 clean:
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log

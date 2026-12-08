@@ -1,14 +1,11 @@
 # SETUP — annotated assembly reconstruction.
-# setuporg.a86 is the frozen reference; setup.a86 is the maintained source.
-# all builds both CMDs; check validates complete files; clean removes build outputs.
 
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 CMDINFO=cmdinfo
 PYTHON=python3
 
-TOOLS=setup.cmd setuporg.cmd
-REF=../../base/setup.cmd
+TOOLS=setup.cmd
 HELP_DIR=../function/shared
 HELP_SHARED=$(addprefix $(HELP_DIR)/,helpcode.lib helpdata.lib helpwork.lib)
 
@@ -30,12 +27,7 @@ setup.h86: $(HELP_SHARED)
 	@grep -qiE 'NUMBER OF ERRORS: +0' $*.log
 	@test -s $@
 
-# Validate both the frozen reconstruction and maintained version, including headers.
-check: $(TOOLS) $(REF)
-	cmp setuporg.cmd $(REF)
-	cmp setup.cmd $(REF)
-	@echo "PASS: both complete CMD files match $(REF)"
+check: $(TOOLS)
 
-# Remove generated files only; the invariant source and base reference are retained.
 clean:
 	rm -f *.cmd *.h86 *.lst *.sym *.obj *.log

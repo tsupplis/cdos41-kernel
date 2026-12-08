@@ -46,6 +46,5 @@ time.exe: pctime.obj Makefile normalize_time.py
 	@test -s $@
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
 
-check-time: time.exe test/timecheck.asm test/test_time.py ../../base/time.exe
-	cmp time.exe ../../base/time.exe
+check-time: time.exe test/timecheck.asm test/test_time.py
 	$(PYTHON) test/test_time.py

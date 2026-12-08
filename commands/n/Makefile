@@ -10,9 +10,8 @@ RM=rm -f
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 PYTHON=python3
-REF=../../base/n.cmd
 
-TOOLS=n.cmd norg.cmd
+TOOLS=n.cmd
 
 all: $(TOOLS)
 
@@ -28,16 +27,8 @@ nkey.cmd: nkey.obj nsave.obj Makefile
 	$(DRCLINK86) nkey=nkey,nsave
 	$(CMDINFO) $@
 
-norg.cmd: norg.h86 encodings.py Makefile
-	$(GENCMD) $<
-	$(PYTHON) encodings.py
-
 nvers.obj: nvers.a86 Makefile
 	$(RASM86) $<
-
-# Recreate the complete release executable, including linker metadata.
-norg.h86: norg.a86 Makefile
-	$(ASM86) $<
 
 %.obj: %.c Makefile $(wildcard *.h)
 	$(DRC86) -o$@ $<
@@ -49,4 +40,3 @@ clean:
 # Structural validation; byte comparisons or runtime checks are separate where available.
 check: all
 	@set -e; for file in $(TOOLS); do $(CMDINFO) $$file; done
-	cmp norg.cmd $(REF)

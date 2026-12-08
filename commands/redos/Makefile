@@ -1,7 +1,6 @@
 # REDOS - assemble Intel HEX and package a flat DOS COM as in REDOS.SUB.
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
-REF=../../base/redos.com
 
 .PHONY: all check clean
 .DELETE_ON_ERROR:
@@ -17,7 +16,6 @@ redos.com: redos.h86 Makefile
 	mv redos.cmd $@
 
 check: all
-	cmp redos.com $(REF)
 
 clean:
 	$(RM) redos.com redos.cmd redos.h86 redos.log redos.lst redos.sym

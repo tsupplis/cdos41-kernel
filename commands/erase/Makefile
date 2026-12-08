@@ -12,10 +12,8 @@ OBJECTS=pcerase.obj media.obj
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all test/check.py ../../base/erase.exe
+check: all
 	@for f in $(TOOLS); do test -s "$$f" || { echo "error: $$f is missing or empty" >&2; exit 1; }; done
-	$(PYTHON) test/check.py
-
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 

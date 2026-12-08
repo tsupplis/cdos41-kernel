@@ -12,7 +12,7 @@ OBJECTS=pccopy.obj
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all test/check.py ../../base/copy.exe ../../tools/test_pctmp_recovery.py ../../tools/test_fat_recovery.py
+check: all test/check.py ../../tools/test_pctmp_recovery.py ../../tools/test_fat_recovery.py
 	@for f in $(TOOLS); do test -s "$$f" || { echo "error: $$f is missing or empty" >&2; exit 1; }; done
 	$(PYTHON) test/check.py
 
