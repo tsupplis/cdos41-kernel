@@ -27,6 +27,7 @@ def check(cpm=False, interrupt=False):
         cfg = cfg.replace('driver = "sdl"', 'driver = "null"')
         cfg = cfg.replace('driver      = "sdl:lowpass=5000"', 'driver      = "null"')
         cfg = cfg.replace('file     = "cdostools.img"', 'file     = "fat.img"')
+        (folder / "rom").symlink_to(ROOT / "media/rom", target_is_directory=True)
         (folder / 'cdos86.cfg').write_text(cfg)
         commands = ['c f000000']
         for char in 'b:apicheck\n':

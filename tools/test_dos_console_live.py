@@ -16,6 +16,7 @@ def check():
             run('mcopy','-i','fat.img',name+'.com','::')
         cfg=(ROOT/'media/cdos86.cfg').read_text().replace('driver = "sdl"','driver = "null"')
         cfg=cfg.replace('driver      = "sdl:lowpass=5000"','driver      = "null"').replace('cdostools.img','fat.img')
+        (folder / "rom").symlink_to(ROOT / "media/rom", target_is_directory=True)
         (folder/'cdos86.cfg').write_text(cfg)
         commands=['c f000000']
         def type_command(text):

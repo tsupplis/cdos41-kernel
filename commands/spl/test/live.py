@@ -55,6 +55,7 @@ def session(folder, binary, system):
     config = config.replace('driver = "sdl"', 'driver = "null"')
     config = config.replace("sdl:lowpass=5000", "null")
     config = config.replace("cdostools.img", "fat.img")
+    (folder / "rom").symlink_to(ROOT / "media/rom", target_is_directory=True)
     (folder / "cfg").write_text(config)
     run("mformat", "-C", "-i", "fat.img", "-t", "40", "-h", "2",
         "-n", "8", "-c", "2", "::")

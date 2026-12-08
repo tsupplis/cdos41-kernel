@@ -29,6 +29,7 @@ cfg = (
     .replace('driver      = "sdl:lowpass=5000"', 'driver      = "null"')
     .replace('file     = "cdostools.img"', 'file     = "fat.img"')
 )
+(F / "rom").symlink_to(R / "media/rom", target_is_directory=True)
 (F / "cdos86.cfg").write_text(cfg)
 c = ["c f000000"]
 keys = {
