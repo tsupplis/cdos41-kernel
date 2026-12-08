@@ -1,7 +1,7 @@
 # Concurrent DOS 4.1 media
 
 Eight 320 KB images and two 1.44MB images are built locally.
-The 320K recipes generate an empty filesystem with mk320.py, populate it,
+The 320K recipes generate an empty filesystem with pack_floppy_320.py, populate it,
 then twist to physical track order. The 1.44MB recipe uses mkfs.cpm and the
 same source-built boot sector/loader, without the 320K twist.
 All disks include PIP.CMD. System, maintenance and consolidated disks boot.
@@ -22,7 +22,7 @@ All disks include PIP.CMD. System, maintenance and consolidated disks boot.
 The consolidated 1.44MB images are included in `disks.zip` by root `make dist`.
 They use the native FEAT-compatible CP/M layout (`cpm86-1440` in diskdefs),
 not FAT. Use cpmtools with `-T raw -f cpm86-1440` directly; do not apply
-`cpm86twist.py`. All files are in user 0; system images mark BATCH SYS.
+`pack_floppy_order.py`. All files are in user 0; system images mark BATCH SYS.
 The development companion is a data disk: boot a system image in A: and
 mount it in B:. DOS tools require PC-MODE on CCP/M or CDOS. Neither
 MBASIC.CMD nor MBASIC.COM is included on the development companion.

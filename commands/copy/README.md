@@ -2,7 +2,7 @@
 
 Recompiled from CDOS 4.1 OEM PCCOPY.A86 and adapted for parity with 4.11.
 The independent reference is `../../base/copy.exe`, extracted from
-`cdos-4.11-1.img`; its checksum is pinned by `check.py`.
+`cdos-4.11-1.img`; its checksum is pinned by `test/check.py`.
 
 ## 4.11 alignment
 

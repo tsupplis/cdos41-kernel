@@ -75,4 +75,4 @@ pcboot3.bin: pcboot3.h86 Makefile
 	mv pcboot3.cmd $@
 
 check-fat: pcboot3.bin
-	python3 check_fat.py
+	python3 test/check_fat.py

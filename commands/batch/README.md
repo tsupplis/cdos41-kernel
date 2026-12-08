@@ -95,9 +95,9 @@ and shares NOT, syntax recovery and iterative dispatch with the other IF forms.
 The DOS query does not consume AH=4Dh, and root DOS handle initialization clears
 stale status before a new root program runs. No INT 21h call is added to BATCH.
 
-`python3 tools/batch_status_check.py` (from the project root) validates actual
+`python3 commands/batch/test/test_batch_status.py` (from the project root) validates actual
 native and DOS termination on disposable CP/M/FAT script media. The linked-byte
-`tools/batch_string_unit_check.py` also covers threshold boundaries and malformed
+`commands/batch/test/test_batch_string_unit.py` also covers threshold boundaries and malformed
 syntax. See the root `batch.md` for the complete language contract.
 
 FOR lives in `forcmd.lib`, with BATCH-only data appended in `tmpdir.lib`.
@@ -115,8 +115,8 @@ is bounded to 4096 bytes; failure prevents partial loop execution. This adds
 no DOS interrupt dependency, resident FOR parser or kernel API. GOTO and BAT
 replacement cancel the loop; nesting is diagnosed rather than overwriting it.
 
-`tools/batch_for_unit_check.py` executes the linked expansion/parser/renderer
-bytes; `tools/batch_for_check.py` validates real CP/M/FAT enumeration, IF/child
+`commands/batch/test/test_batch_for_unit.py` executes the linked expansion/parser/renderer
+bytes; `commands/batch/test/test_batch_for.py` validates real CP/M/FAT enumeration, IF/child
 search isolation, native/DOS bodies, status and loop termination on copied
 images. Run both through the root `make check-batch-for` target.
 

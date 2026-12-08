@@ -79,9 +79,9 @@ out-of-bounds memory accesses are not reproduced.
 
 ### Validation
 
-[tests/check.py](tests/check.py) loads the retained release and default `spl.cmd`,
+[test/check.py](test/check.py) loads the retained release and default `spl.cmd`,
 including
-their startup runtimes, into [the emu2 harness](tests/splcheck.asm). It compares
+their startup runtimes, into [the emu2 harness](test/splcheck.asm). It compares
 queue payloads, spool-record writes, index writes, deletions and retry delays.
 Twenty paired scenarios cover submission, defaults, length clamping, capacity,
 priority/FIFO scheduling, two devices, cancellation, DSP reports, recovery,
@@ -89,7 +89,7 @@ job-number wrap, truncated indexes, shutdown and injected errors.
 Additional C-only cases check malformed-message guards. This requires Python 3,
 NASM and emu2; no Python packages are needed.
 
-[tests/live.py](tests/live.py) additionally compares eleven screens from real
+[test/live.py](test/live.py) additionally compares eleven screens from real
 PRINTMGR/DSP startup, submission, status, reset, restart and termination in PCE.
 It requires the normal built system components, GENCCPM, PRINTMGR, DSP, the
 system image, PCE/ROMs, mtools and cpmtools. All disk writes are to temporary

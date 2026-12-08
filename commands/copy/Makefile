@@ -12,9 +12,9 @@ OBJECTS=pccopy.obj
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all check.py ../../base/copy.exe ../../tools/pctmp_recovery_check.py ../../tools/fat_recovery_check.py
+check: all test/check.py ../../base/copy.exe ../../tools/test_pctmp_recovery.py ../../tools/test_fat_recovery.py
 	@for f in $(TOOLS); do test -s "$$f" || { echo "error: $$f is missing or empty" >&2; exit 1; }; done
-	$(PYTHON) check.py
+	$(PYTHON) test/check.py
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile

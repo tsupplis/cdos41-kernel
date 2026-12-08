@@ -16,9 +16,9 @@ TOOLS=initdir.cmd
 all: $(TOOLS)
 
 # Compare the entire 4.11 reference, allowing only the documented runtime word.
-check: all check.py
+check: all test/check.py
 	$(CMDINFO) $(TOOLS)
-	$(PYTHON) check.py
+	$(PYTHON) test/check.py
 
 initdir.cmd: initdir.obj initdira.obj diomod.obj Makefile
 	$(PLILINK86) initdir [locals],initdira,diomod

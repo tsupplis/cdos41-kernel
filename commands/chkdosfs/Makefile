@@ -11,7 +11,7 @@ OBJECTS=chkdosfs.obj fat.obj check.obj native.obj os.obj
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 check: all check-c check-ref
-	$(PYTHON) tests/parameters.py
+	$(PYTHON) test/parameters.py
 	$(CMDINFO) chkdosfs.cmd
 
 chkdosfs.cmd: $(OBJECTS) Makefile
@@ -34,12 +34,12 @@ PYTHON=python3
 REF=../../dosplus/chkdsk.cmd
 
 check-c: all
-	$(PYTHON) tests/check.py
-	$(PYTHON) tests/safety.py
-	$(PYTHON) tests/contiguous.py
-	$(PYTHON) tests/directories.py
-	$(PYTHON) tests/reads.py
-	$(PYTHON) tests/reporting.py
+	$(PYTHON) test/check.py
+	$(PYTHON) test/safety.py
+	$(PYTHON) test/contiguous.py
+	$(PYTHON) test/directories.py
+	$(PYTHON) test/reads.py
+	$(PYTHON) test/reporting.py
 
 # The frozen disassembly input remains byte-identical to the DOS Plus original.
 # The C implementation is behavioural; no binary identity is claimed for it.
@@ -49,17 +49,17 @@ check-ref:
 
 # Requires the local kernel and boot track; uses disposable images only.
 check-live: all
-	$(PYTHON) tests/live.py
-	$(PYTHON) tests/live.py --fat16
-	$(PYTHON) tests/live.py --repair
-	$(PYTHON) tests/live.py --fat16 --repair
-	$(PYTHON) tests/live.py --recover
-	$(PYTHON) tests/live.py --fat16 --recover
-	$(PYTHON) tests/live.py --deleted
-	$(PYTHON) tests/live.py --contiguous
-	$(PYTHON) tests/live.py --fat16 --contiguous
-	$(PYTHON) tests/live.py --directories
-	$(PYTHON) tests/live.py --fat16 --directories
-	$(PYTHON) tests/live.py --recover --read-test
-	$(PYTHON) tests/live.py --fat16 --read-test
-	$(PYTHON) tests/live.py --fat16 --directories --read-test
+	$(PYTHON) test/live.py
+	$(PYTHON) test/live.py --fat16
+	$(PYTHON) test/live.py --repair
+	$(PYTHON) test/live.py --fat16 --repair
+	$(PYTHON) test/live.py --recover
+	$(PYTHON) test/live.py --fat16 --recover
+	$(PYTHON) test/live.py --deleted
+	$(PYTHON) test/live.py --contiguous
+	$(PYTHON) test/live.py --fat16 --contiguous
+	$(PYTHON) test/live.py --directories
+	$(PYTHON) test/live.py --fat16 --directories
+	$(PYTHON) test/live.py --recover --read-test
+	$(PYTHON) test/live.py --fat16 --read-test
+	$(PYTHON) test/live.py --fat16 --directories --read-test

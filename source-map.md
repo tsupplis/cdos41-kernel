@@ -100,7 +100,7 @@ its historical recipe needs, following the existing per-command layout.
   preserve the C symbol spelling. Their serial-terminal mode also needs
   TERM.DAT or TERMx.DAT at runtime; these data files are not supplied here.
 - DSKMAINT uses the original link input via a generated input file to avoid
-  DOS command-tail truncation. `embed_boot.py` reproduces the original SID
+  DOS command-tail truncation. `commands/dskmaint/embed_boot.py` reproduces the original SID
   insertion of DOSBOOT.CMD bytes 80h..27Fh and verifies that all other bytes
   remain unchanged. Extra zero padding in DOSBOOT is deliberately excluded.
 - LOADCCPM retains the original `$fi` assembler option, `NHEAD 8080 CODE[B10]`
@@ -140,7 +140,7 @@ than changing a clock. It rejects the original unmodified DATE.EXE at
 The local sysgen Makefile builds CCPM.SYS from SUP/RTM/CIO/MEM/BDOS/SYSDAT/
 XIOS and PIN/CLOCK/PCTMP/CONFID. The response file uses OS start 0400h and
 the 4.1 wildcard disk-buffer dialog. The IBM PC boot-sector and loader
-sources and cpm86twist.py are unchanged copies from the CCP/M project.
+sources and pack_floppy_order.py are unchanged copies from the CCP/M project.
 The SQUID 320 KB DPB and reversed head-1 ordering match that boot chain.
 
 The initial media follow the CCP/M base.img -> cdos86base.img -> untwist /
@@ -154,7 +154,7 @@ project. HDMAINT's missing loader is not on this floppy boot path.
 GENCCPM applies the existing CCP/M workaround for DRC 1.11's `char = -1`
 miscompilation. It emits each RTM flag as FF FF FF and uses literal FF for
 true byte settings. The old output was 00 FF FF, an invalid waiter pointer.
-`tools/sysgen_check.py` rejects that table before accepting CCPM.SYS and
+`tools/test_sysgen.py` rejects that table before accepting CCPM.SYS and
 also checks the resident-process chain and conventional-memory bounds.
 Original/current hashes for these source changes are retained in sources.json.
 

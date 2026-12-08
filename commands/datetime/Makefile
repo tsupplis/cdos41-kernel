@@ -36,8 +36,8 @@ date.exe: pcdate.obj Makefile
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
 
 # Exercise the linked DOS image with a synthetic clock interface.
-check-date: date.exe tests/datecheck.asm ../../tools/date_check.py
-	$(PYTHON) ../../tools/date_check.py
+check-date: date.exe test/datecheck.asm test/test_date.py
+	$(PYTHON) test/test_date.py
 
 time.exe: pctime.obj Makefile normalize_time.py
 	@$(LINK86) 'time=pctime[nop]' > time-link.log 2>&1; result=$$?; cat time-link.log; test $$result -eq 0
@@ -46,6 +46,6 @@ time.exe: pctime.obj Makefile normalize_time.py
 	@test -s $@
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
 
-check-time: time.exe tests/timecheck.asm ../../tools/time_check.py ../../base/time.exe
+check-time: time.exe test/timecheck.asm test/test_time.py ../../base/time.exe
 	cmp time.exe ../../base/time.exe
-	$(PYTHON) ../../tools/time_check.py
+	$(PYTHON) test/test_time.py

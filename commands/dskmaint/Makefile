@@ -76,8 +76,8 @@ dskmaint.cmd: dskmaint.raw dosboot.bin dosbootx.bin embed_boot.py Makefile
 check: check-boot
 check-boot: dskmaint.cmd
 	python3 embed_boot.py --check
-	python3 check_release.py
-	python3 check_formats.py
+	python3 test/check_release.py
+	python3 test/check_formats.py
 
 # CP/M bootstrap owner for DSKMAINT, DFORM and distribution images.
 bootsect.bin loader.bin: %.bin: %.h86

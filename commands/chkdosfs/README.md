@@ -147,7 +147,7 @@ image against the exact expected FAT and directory changes. Intentional safety d
 | `check.c` | Ownership scan, corrections and recovered root files |
 | `fat.c` | Cached FAT12/FAT16 reads and guarded mirrored writes |
 | `native.c`, `os.a86` | CDOS locking, physical I/O and state restoration |
-| `tests/` | Synthetic image/parameter tests and disposable native checks |
+| `test/` | Synthetic image/parameter tests and disposable native checks |
 | `reference/chkdsk.cmd` | Frozen input, checked against `../../dosplus/chkdsk.cmd` |
 | `chkdosorg.dis`, `symbols.json` | Annotated original instruction/data listing and routine map |
 | `disassemble.py`, `analysis.md` | Reference validation and recovered design |

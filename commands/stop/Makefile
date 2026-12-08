@@ -48,11 +48,11 @@ check: all check-asm check-plm
 check-asm: stoporg.cmd $(REF)
 	cmp stoporg.cmd $(REF)
 
-check-plm: stop.cmd tests/stopcheck.asm tests/stop_check.py $(REF)
-	$(PYTHON) tests/stop_check.py $(REF) stop.cmd
+check-plm: stop.cmd test/stopcheck.asm test/stop_check.py $(REF)
+	$(PYTHON) test/stop_check.py $(REF) stop.cmd
 
-check-live: stop.cmd tests/live.py $(REF)
-	$(PYTHON) tests/live.py
+check-live: stop.cmd test/live.py $(REF)
+	$(PYTHON) test/live.py
 
 clean:
 	$(RM) stop.cmd stop.obj stop.log stop.lst stop.lin stop.sym stop-link.log

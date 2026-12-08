@@ -25,35 +25,35 @@ xios-alt:
 	$(MAKE) -C kernel xios-alt
 
 check: all
-	python3 tools/graphics_unit_check.py
+	python3 tools/test_graphics_unit.py cdos41
 	@set -e; for f in kernel/con/*.con kernel/rsp?/*.rsp; do cmdinfo $$f; done
 	$(MAKE) -C commands check
 	$(MAKE) -C kernel/sysgen check
-	python3 tools/console_footprint_check.py
-	python3 tools/console_footprint_check.py kernel/sysgen/ccpmfidd.sys --confid 1
+	python3 tools/test_console_footprint.py
+	python3 tools/test_console_footprint.py kernel/sysgen/ccpmfidd.sys --confid 1
 	$(MAKE) -C kernel/rsp3 check
 	$(MAKE) -C kernel/con check-cursor check-rtc
-	python3 tools/historical_check.py
-	python3 tools/pctmp_recovery_check.py
-	python3 tools/pctmp_io_check.py
-	python3 tools/dos_stamp_check.py
-	python3 tools/dos_api_check.py
-	python3 tools/dos_console_check.py
-	python3 tools/dos_switch_check.py
-	python3 tools/dos_handles_check.py
-	python3 tools/dos_redirection_config_check.py
-	python3 tools/cmdtail_check.py
-	python3 tools/batch_expand_unit_check.py
-	python3 tools/batch_string_unit_check.py
-	python3 tools/batch_for_unit_check.py
-	python3 tools/batch_call_unit_check.py
-	python3 tools/fat_recovery_check.py
-	python3 tools/fat_label_unit_check.py
-	python3 tools/fat_label_write_unit_check.py
-	python3 tools/fat_attributes_unit_check.py
-	python3 tools/fat_delete_unit_check.py
-	python3 tools/pctmp_context_check.py
-	python3 tools/pctmp_critical_check.py
+	python3 tools/test_historical.py
+	python3 tools/test_pctmp_recovery.py
+	python3 tools/test_pctmp_io.py
+	python3 tools/test_dos_stamp.py
+	python3 tools/test_dos_api.py
+	python3 tools/test_dos_console.py
+	python3 tools/test_dos_switch.py
+	python3 tools/test_dos_handles.py
+	python3 tools/test_dos_redirection_config.py
+	python3 tools/test_cmdtail.py
+	python3 commands/batch/test/test_batch_expand_unit.py
+	python3 commands/batch/test/test_batch_string_unit.py
+	python3 commands/batch/test/test_batch_for_unit.py
+	python3 commands/batch/test/test_batch_call_unit.py
+	python3 tools/test_fat_recovery.py
+	python3 tools/test_fat_label_unit.py
+	python3 tools/test_fat_label_write_unit.py
+	python3 tools/test_fat_attributes_unit.py
+	python3 tools/test_fat_delete_unit.py
+	python3 tools/test_pctmp_context.py
+	python3 tools/test_pctmp_critical.py
 	$(MAKE) -C media check
 
 check-pce: all
@@ -70,7 +70,7 @@ clean:
 	$(RM) $(DISKSZIP) $(DIST_DISKS)
 
 check-aliases: all
-	python3 tools/alias_check.py
+	python3 tools/test_alias.py
 
 # Re-enter after recursive builds, as in CCP/M, to refresh image timestamps.
 dist: all
@@ -87,224 +87,224 @@ check-dist: dist
 	unzip -t $(DISKSZIP)
 
 check-redirection: all
-	python3 tools/redirection_check.py
-	python3 tools/dos_redirection_check.py
+	python3 commands/putget/test/test_redirection.py
+	python3 commands/putget/test/test_dos_redirection.py
 
 check-sdir: all
-	python3 tools/sdir_check.py
-	python3 tools/sdir_paths_check.py
+	python3 tools/test_sdir.py
+	python3 tools/test_sdir_paths.py
 
 check-type: all
-	python3 tools/type_check.py
-	python3 tools/type_check.py --passwords
-	python3 tools/type_check.py --large
+	python3 tools/test_type.py
+	python3 tools/test_type.py --passwords
+	python3 tools/test_type.py --large
 
 check-show: all
-	python3 tools/show_check.py
-	python3 tools/show_check.py --no-label
-	python3 tools/show_check.py --create
-	python3 tools/show_check.py --access
+	python3 tools/test_show.py
+	python3 tools/test_show.py --no-label
+	python3 tools/test_show.py --create
+	python3 tools/test_show.py --access
 
 check-set: all
-	python3 tools/set_check.py
-	python3 tools/set_check.py --stamps
-	python3 tools/set_check.py --passwords
+	python3 tools/test_set.py
+	python3 tools/test_set.py --stamps
+	python3 tools/test_set.py --passwords
 
 check-wmenu: all
-	python3 tools/wmenu_check.py
+	python3 tools/test_cdos41_wmenu.py
 
 check-era: all
-	python3 tools/import_check.py era
+	python3 tools/test_import.py era
 
 check-ren: all
-	python3 tools/import_check.py ren
+	python3 tools/test_import.py ren
 
 check-systat: all
-	python3 tools/import_check.py systat
+	python3 tools/test_import.py systat
 
 check-window: all
 	$(MAKE) -C commands/window check livetest.cmd
-	python3 tools/window_check.py
-	python3 tools/window_color_check.py
+	python3 tools/test_window.py
+	python3 tools/test_window_color.py
 
 check-help: all
-	python3 tools/help_check.py
+	python3 commands/helphlp/test/test_help.py
 
 check-dir-options: all
-	python3 tools/dir_options_check.py
+	python3 tools/test_dir_options.py
 
 check-batch-live: all
-	python3 tools/batch_check.py
+	python3 commands/batch/test/test_batch.py
 
 check-help-live: all
-	python3 tools/help_live_check.py
+	python3 commands/help/test/test_help_live.py
 
 check-fat-batch: all
-	python3 tools/fat_batch_check.py
+	python3 tools/test_fat_batch.py
 
 # Mixed-case FAT names, modern case flags, PIP open-list lifetime and ERA.
 check-fat-case: all
-	python3 tools/fat_case_check.py
+	python3 tools/test_fat_case.py
 
 check-rtc: kernel
 	$(MAKE) -C kernel/con check-rtc
 
 .PHONY: check-setenv
 check-setenv: all
-	python3 tools/setenv_check.py
+	python3 commands/setenv/test/test_setenv.py
 
 # Execute historical recovery regressions against the locally built components.
 .PHONY: check-historical
 check-historical: kernel
-	python3 tools/historical_check.py
-	python3 tools/pctmp_recovery_check.py
-	python3 tools/pctmp_io_check.py
-	python3 tools/dos_stamp_check.py
-	python3 tools/dos_api_check.py
-	python3 tools/dos_console_check.py
-	python3 tools/dos_switch_check.py
-	python3 tools/dos_handles_check.py
-	python3 tools/dos_redirection_config_check.py
-	python3 tools/fat_recovery_check.py
-	python3 tools/fat_label_unit_check.py
-	python3 tools/fat_label_write_unit_check.py
-	python3 tools/pctmp_context_check.py
-	python3 tools/pctmp_critical_check.py
+	python3 tools/test_historical.py
+	python3 tools/test_pctmp_recovery.py
+	python3 tools/test_pctmp_io.py
+	python3 tools/test_dos_stamp.py
+	python3 tools/test_dos_api.py
+	python3 tools/test_dos_console.py
+	python3 tools/test_dos_switch.py
+	python3 tools/test_dos_handles.py
+	python3 tools/test_dos_redirection_config.py
+	python3 tools/test_fat_recovery.py
+	python3 tools/test_fat_label_unit.py
+	python3 tools/test_fat_label_write_unit.py
+	python3 tools/test_pctmp_context.py
+	python3 tools/test_pctmp_critical.py
 
 # Real DOS loaders and PSP services in a disposable PCE boot.
 .PHONY: check-pctmp-live
 check-pctmp-live: all
-	python3 tools/pctmp_live_check.py
-	python3 tools/dos_stamp_live_check.py
-	python3 tools/dos_api_live_check.py
-	python3 tools/dos_console_live_check.py
-	python3 tools/dos_handles_live_check.py
+	python3 tools/test_pctmp_live.py
+	python3 tools/test_dos_stamp_live.py
+	python3 tools/test_dos_api_live.py
+	python3 tools/test_dos_console_live.py
+	python3 tools/test_dos_handles_live.py
 
 # Compare original and rebuilt commands on disposable CP/M and FAT media.
 .PHONY: check-release-commands
 check-release-commands: all
-	python3 tools/release_commands_check.py
-	python3 tools/date_check.py
+	python3 tools/test_release_commands.py
+	python3 commands/datetime/test/test_date.py
 
 .PHONY: check-dskmaint-live
 check-dskmaint-live: all
-	@set -e; for size in 360 720 1200 1440; do python3 tools/dskmaint_live_check.py --format $$size; done
+	@set -e; for size in 360 720 1200 1440; do python3 commands/dskmaint/test/test_dskmaint_live.py --format $$size; done
 
 .PHONY: check-run80 check-retcode check-chain retcode-media
 PCE ?= pce-ibmpc
 check-run80: retcode-media
-	@set -e; for cpu in 8088 v20 v30; do python3 tools/816/check.py --pce "$(PCE)" --cpu $$cpu; done
+	@set -e; for cpu in 8088 v20 v30; do python3 tools/816/test_816.py --pce "$(PCE)" --cpu $$cpu; done
 
 retcode-media: media
 	$(MAKE) -C media cdos86base.img
 
 check-chain: retcode-media
-	python3 tools/retcode108/chain.py
+	python3 tools/retcode108/test_retcode108_chain.py
 
 check-retcode: retcode-media
-	python3 tools/retcode108/check.py
+	python3 tools/retcode108/test_retcode108.py
 
 # Same independent loader fixtures in CCP/M and CDOS; disposable PCE disks only.
 .PHONY: check-exe
 check-exe: all
-	python3 tools/exe_header_check.py
+	python3 tools/test_exe_header.py
 
 # Version-query and CON raw/cooked handle semantics; disposable PCE media.
 .PHONY: check-dos-console
 check-dos-console: all
-	python3 tools/dos_console_check.py
-	python3 tools/dos_console_live_check.py
+	python3 tools/test_dos_console.py
+	python3 tools/test_dos_console_live.py
 
 # Enhanced EGA/VGA drawing; NASM fixtures and disposable PCE disks only.
 .PHONY: check-graphics
 check-graphics: all
-	python3 tools/graphics_unit_check.py
-	python3 tools/graphics_check.py
-	python3 tools/graphics_check.py ega
-	python3 tools/graphics_check.py cga
-	python3 tools/graphics_check.py egamono
-	python3 tools/graphics_check.py hgc
+	python3 tools/test_graphics_unit.py cdos41
+	python3 tools/test_cdos41_graphics.py
+	python3 tools/test_cdos41_graphics.py ega
+	python3 tools/test_cdos41_graphics.py cga
+	python3 tools/test_cdos41_graphics.py egamono
+	python3 tools/test_cdos41_graphics.py hgc
 
 # DOS option-prefix state, EXEC and launch persistence on disposable media.
 .PHONY: check-dos-switch
 check-dos-switch: all
-	python3 tools/dos_switch_check.py
-	python3 tools/dos_switch_live_check.py
+	python3 tools/test_dos_switch.py
+	python3 tools/test_dos_switch_live.py
 
 # Allocation-info and free-space drive validation; disposable PCE disks only.
 .PHONY: check-dos-allocation
 check-dos-allocation: all
-	python3 tools/pctmp_io_check.py
-	python3 tools/dos_alloc_live_check.py
+	python3 tools/test_pctmp_io.py
+	python3 tools/test_dos_alloc_live.py
 
 # TREE and the deliberately small shell/BATCH language; disposable disks only.
 .PHONY: check-tree check-batch-language
 check-tree: all
-	python3 tools/tree_check.py
+	python3 commands/tree/test/test_tree.py
 check-batch-language: all
-	python3 tools/batch_language_check.py
+	python3 commands/batch/test/test_batch_language.py
 
 .PHONY: check-cmdtail
 check-cmdtail: all
-	python3 tools/cmdtail_check.py
-	python3 tools/cmdtail_live_check.py
+	python3 tools/test_cmdtail.py
+	python3 tools/test_cmdtail_live.py
 
 # Native BATCH return status; parent observes actual BDOS 108 results.
 .PHONY: check-batch-exit
 check-batch-exit: all
-	python3 commands/batch/tests/exit_check.py
+	python3 commands/batch/test/exit_check.py
 
 .PHONY: check-batch-expand
 check-batch-expand: all
-	python3 tools/batch_expand_unit_check.py
-	python3 tools/batch_expand_check.py
+	python3 commands/batch/test/test_batch_expand_unit.py
+	python3 commands/batch/test/test_batch_expand.py
 
 .PHONY: check-native-shell
 check-native-shell: all
-	python3 tools/native_shell_check.py
+	python3 tools/test_native_shell.py
 
 .PHONY: check-batch-if
 check-batch-if: all
-	python3 tools/batch_if_check.py
+	python3 commands/batch/test/test_batch_if.py
 
 .PHONY: check-fat-labels
 check-fat-labels: all
-	python3 tools/fat_label_unit_check.py
-	python3 tools/fat_label_write_unit_check.py
-	python3 tools/fat_label_check.py
-	python3 tools/fat_label_edit_check.py
+	python3 tools/test_fat_label_unit.py
+	python3 tools/test_fat_label_write_unit.py
+	python3 tools/test_fat_label.py
+	python3 tools/test_fat_label_edit.py
 
 .PHONY: check-batch-strings
 check-batch-strings: all
-	python3 tools/batch_string_unit_check.py
-	python3 tools/batch_string_check.py
+	python3 commands/batch/test/test_batch_string_unit.py
+	python3 commands/batch/test/test_batch_string.py
 
 .PHONY: check-batch-status
 check-batch-status: all
-	python3 tools/batch_string_unit_check.py
-	python3 tools/batch_status_check.py
+	python3 commands/batch/test/test_batch_string_unit.py
+	python3 commands/batch/test/test_batch_status.py
 
 .PHONY: check-batch-for
 check-batch-for: all
-	python3 tools/batch_for_unit_check.py
-	python3 tools/batch_for_check.py
+	python3 commands/batch/test/test_batch_for_unit.py
+	python3 commands/batch/test/test_batch_for.py
 
 .PHONY: check-batch-call
 check-batch-call: all
-	python3 tools/batch_call_unit_check.py
-	python3 tools/batch_call_check.py
+	python3 commands/batch/test/test_batch_call_unit.py
+	python3 commands/batch/test/test_batch_call.py
 
 .PHONY: check-fat-attributes
 check-fat-attributes: all
-	python3 tools/fat_attributes_unit_check.py
-	python3 tools/fat_attributes_check.py
+	python3 tools/test_fat_attributes_unit.py
+	python3 tools/test_fat_attributes.py
 
 .PHONY: check-hidden-files
 check-hidden-files: all
-	python3 tools/hidden_files_check.py dos-attr
-	python3 tools/fat_delete_unit_check.py
-	python3 tools/hidden_files_check.py delete
-	python3 tools/hidden_files_check.py list
+	python3 tools/test_hidden_files.py dos-attr
+	python3 tools/test_fat_delete_unit.py
+	python3 tools/test_hidden_files.py delete
+	python3 tools/test_hidden_files.py list
 
 # Raw floppy maintenance checks; live tests use disposable images only.
 .PHONY: check-disk check-disk-live
@@ -312,34 +312,34 @@ check-disk:
 	$(MAKE) -C commands/disk check
 
 check-disk-live: all
-	@set -e; for size in 360 720 1200 1440; do python3 tools/disk_live_check.py --format $$size; done
+	@set -e; for size in 360 720 1200 1440; do python3 tools/test_cdos41_disk_commands_live.py --format $$size; done
 
 .PHONY: check-dform-live
 check-dform-live: all
-	@set -e; for size in 360 720 1200 1440; do python3 tools/dform_live_check.py --format $$size; done
+	@set -e; for size in 360 720 1200 1440; do python3 commands/dform/test/test_dform_live.py --format $$size; done
 
 .PHONY: check-floppy-bios
 check-floppy-bios: all
-	@set -e; for size in 360 720 1200 1440; do python3 tools/floppy_bios_check.py --format $$size; done
+	@set -e; for size in 360 720 1200 1440; do python3 tools/test_floppy_bios.py --format $$size; done
 
 .PHONY: check-floppy-boot
 check-floppy-boot: all
-	python3 tools/floppy_boot_check.py
+	python3 tools/test_cdos41_floppy_boot.py
 
 .PHONY: check-options
 check-options: all
-	python3 -B tools/option_combinations_check.py
+	python3 -B tools/test_option_combinations.py
 
 .PHONY: check-text40
 check-text40: all
-	python3 tools/graphics_check.py cga text40
-	python3 tools/graphics_check.py ega text40
-	python3 tools/graphics_check.py vga text40
+	python3 tools/test_cdos41_graphics.py cga text40
+	python3 tools/test_cdos41_graphics.py ega text40
+	python3 tools/test_cdos41_graphics.py vga text40
 
 .PHONY: check-hercules
 check-hercules: all
-	python3 tools/graphics_unit_check.py
-	python3 tools/graphics_check.py hgc hercules
-	python3 tools/graphics_check.py mda hercules
-	python3 tools/graphics_check.py hgc
-	python3 tools/graphics_check.py mda
+	python3 tools/test_graphics_unit.py cdos41
+	python3 tools/test_cdos41_graphics.py hgc hercules
+	python3 tools/test_cdos41_graphics.py mda hercules
+	python3 tools/test_cdos41_graphics.py hgc
+	python3 tools/test_cdos41_graphics.py mda

@@ -38,20 +38,20 @@ ccpmfidd.sys: genfidd.in
 
 # Stage only declared components. Each output has an isolated GENCCPM run:
 # no stale RSP can leak in, and parallel builds cannot overwrite each other.
-$(TOOLS): ../../commands/genccpm/genccpm.cmd Makefile ../../tools/sysgen_check.py $(CONS) $(RSPS)
+$(TOOLS): ../../commands/genccpm/genccpm.cmd Makefile ../../tools/test_sysgen.py $(CONS) $(RSPS)
 	@tmp=$$(mktemp -d ./sysgen.XXXXXX); \
 	trap 'rm -rf "$$tmp"' EXIT HUP INT TERM; \
 	cp $(CONS) $(RSPS) "$$tmp/"; \
 	(cd "$$tmp" && emu2 "$(GENCCPM)" < "$(abspath $(RESPONSE))") > $(LOG) 2>&1 && \
 	test -s "$$tmp/ccpm.sys" && \
-	python3 ../../tools/sysgen_check.py "$$tmp/ccpm.sys" --confid $(CONFID) && \
+	python3 ../../tools/test_sysgen.py "$$tmp/ccpm.sys" --confid $(CONFID) && \
 	cp "$$tmp/ccpm.sys" $@.tmp && \
 	cmdinfo $@.tmp && mv $@.tmp $@
 
 check: $(TOOLS)
-	python3 ../../tools/sysgen_check.py ccpm.sys --confid 0
-	python3 ../../tools/sysgen_check.py ccpmfidd.sys --confid 1
-	python3 ../../tools/sysgen_profiles_check.py
+	python3 ../../tools/test_sysgen.py ccpm.sys --confid 0
+	python3 ../../tools/test_sysgen.py ccpmfidd.sys --confid 1
+	python3 ../../tools/test_sysgen_profiles.py
 
 # Remove generated outputs only; preserve sources and response files.
 clean:

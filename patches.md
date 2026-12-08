@@ -8,7 +8,7 @@ Original archive hashes remain in sources.json alongside modified hashes.
 
 Native DATE.CMD and DOS DATE.EXE use the same 1980–2079 input window.
 Only the two-digit cutoff changes; the native 1978 day-count epoch and
-explicit four-digit DOS input remain unchanged. `tools/dateshrt.py` tests
+explicit four-digit DOS input remain unchanged. `tools/test_date_shortcuts.py` tests
 all 100 short years plus leap days against the linked native command.
 HELP.HLP is rebuilt from the updated help.dat.
 
@@ -27,7 +27,7 @@ DRC 1.11 emits zero for `char = -1`; a standalone compiler probe confirms
 this independently of structure layout. In genc3.c, RTM flags are written
 as three explicit FF bytes, using the existing CCP/M workaround. The old
 00 FF FF entries contain an invalid waiting-process pointer. In genc5.c,
-true byte settings likewise use literal FF. `tools/sysgen_check.py` checks
+true byte settings likewise use literal FF. `tools/test_sysgen.py` checks
 flag bytes, fixed system addresses and the numbered resident-process chain
 before a generated CCPM.SYS can become the build output.
 
@@ -373,7 +373,7 @@ The original's PC-MODE stamp is 24-Sep-1985. The current batch recovers:
   returning SP, SS, IP and CS at parameter-block offsets `0Eh` through `14h`.
   Retain the original's prepared-child state rather than starting execution.
 
-`tools/pctmp_recovery_check.py` executes the built routines: the PSP stub
+`tools/test_pctmp_recovery.py` executes the built routines: the PSP stub
 and adjacent bytes; 50h/51h dispatch and six get/set cases; and 20 EXEC
 control-flow cases covering COM/EXE, execute/load-only/overlay, invalid
 subfunctions and failure cleanup. EXEC file I/O, allocation and loaders
@@ -385,7 +385,7 @@ their returned entry-point bytes, frees their memory, restores the parent
 PSP/DTA and returns to the shell. This live test passes.
 
 `make check` and `make check-historical` run these tests and
-`tools/historical_check.py`. Like the RTC tests, NASM builds only disposable
+`tools/test_historical.py`. Like the RTC tests, NASM builds only disposable
 test drivers; production components retain ASM86/RASM86 and LINK86.
 
 DOS critical-error/temporary-state and FCB directory-context recovery are
@@ -408,7 +408,7 @@ input guard prevents underflow in the recovered decrement. Specified-drive alloc
 the historical binary reselected the queried drive instead. An explicit zero
 high word also makes division safe for a DPB returned outside SYSDAT.
 
-`tools/pctmp_io_check.py` executes the rebuilt routines with synthetic console
+`tools/test_pctmp_io.py` executes the rebuilt routines with synthetic console
 and disk dependencies: 13 console cases (capacities 0/1/2/5/255, CR bounds,
 Backspace/DEL, overflow and function 01h Ctrl-C), 14 volume-label cases
 (exact/wildcard/mismatch/empty/find-next, default/explicit drive), and 48
@@ -436,7 +436,7 @@ byte test without reading an unrelated adjacent byte.
 count when inserting a directory into an existing shared CAT. The other
 inheritance paths remain unchanged.
 
-`tools/fat_recovery_check.py` passes 79 assembled-code cases: 36 FAT12/16
+`tools/test_fat_recovery.py` passes 79 assembled-code cases: 36 FAT12/16
 boundary decisions, four forced-lookup flag cases, 30 extension cases and
 nine CAT/HDS inheritance cases. Extension tests use separate code/data
 segments and check fresh versus stale directory writes, CKS policies,
@@ -507,7 +507,7 @@ Backslashes in source/destination are rejected with “To use a path, map to a
 floating drive.” before any file operation. Rejection exits directly through
 CCPRET, avoiding ABORT's temporary-file deletion. Concatenation is preserved.
 
-`commands/copy/check.py` checks the whole executable against 4.11, allowing
+`commands/copy/test/check.py` checks the whole executable against 4.11, allowing
 only the exact serial text, stack-segment and checksum differences, and runs
 18 original/rebuilt tail-preparation cases with output/exit stubs. No live
 file-copy coverage is claimed by these routine tests. See the command README.
@@ -616,7 +616,7 @@ including any 8087 state, into the boot UDA. CLI sync protects it from
 boot through each subsequent handoff. The RTM dispatcher stack occupies
 a separate 114 bytes in existing SYSDAT space. Run `make check-chain` to
 test header rejection, late load failures, Ctrl-C and replacement under PCE.
-With an 8087-capable PCE, run `python3 tools/retcode108/chain.py --8087 --case replace`
+With an 8087-capable PCE, run `python3 tools/retcode108/test_retcode108_chain.py --8087 --case replace`
 to exercise the hardware save area.
 
 ### Native program return code (BDOS 108)
@@ -874,7 +874,7 @@ This is the root/private-function-1 PCTMP loader. DOS EXEC already uses
 paragraph-sized FCB records and is not rerouted through this reader. No BDOS,
 XIOS, command helper or sibling-project dependency is added.
 
-Both independent projects contain the same local `tools/exe_header_check.py`
+Both independent projects contain the same local `tools/test_exe_header.py`
 and `kernel/rsp3/tests/exe_header.asm` fixtures. `make check-exe` exercises
 32/48/64/80/96/112/128/144/256/512/528/65552-byte headers, a >64-KiB image,
 both full-final-page conventions, relocation, nonzero CS:IP, final image bytes,
@@ -927,10 +927,10 @@ checking enabled; other DOS calls retain their existing checks. No global
 console mode, BDOS change, XIOS change or helper command is required. Native
 console rendering still interprets its normal display controls.
 
-`tools/dos_console_check.py` executes the assembled routines with separate
+`tools/test_dos_console.py` executes the assembled routines with separate
 code/data segments: version registers, mode validation, complete device names,
 zero and bounded transfers, control/high bytes, buffer guards and BREAK routing.
-`tools/dos_console_live_check.py` drives disposable PCE media through real
+`tools/test_dos_console_live.py` drives disposable PCE media through real
 keys: raw Ctrl-C/Z/Backspace/CR, an extended arrow key, no echo, FDh-FFh output,
 cooked editing after reset, DUP/EXEC sharing, and cooked defaults in the next
 program. The source fixtures are in `kernel/rsp3/tests/dos_raw*.asm`.
@@ -1377,7 +1377,7 @@ the query with FFFFh; BATCH treats that unavailable result as status 1.
 
 Validation: linked production-byte IF tests cover >=/NOT, 0/255 boundaries,
 full native words, strict decimal parsing, expansion and nested dispatch.
-`tools/batch_status_check.py` exercises real CMD/COM/EXE termination, CP/M/FAT
+`commands/batch/test/test_batch_status.py` exercises real CMD/COM/EXE termination, CP/M/FAT
 scripts, repeated tests, status persistence, INT 20h reset and conditional
 EXIT 23 on disposable emulator media.
 

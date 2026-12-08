@@ -71,7 +71,7 @@ preserves the kernel's current selection. NKEY prepares the complete save
 across slots 0–20, keeping the existing printer selections. It stages the
 original and replacement data before writing.
 
-Run `python3 check_save.py /path/to/release/CCPM.SYS` after building NKEY.
+Run `python3 test/check_save.py /path/to/release/CCPM.SYS` after building NKEY.
 The test scripts the menu choices and save confirmation in a temporary
 copy of the release command. Its file readers, save instructions and BDOS
 writes execute under cpm86. Both programs operate on temporary kernel

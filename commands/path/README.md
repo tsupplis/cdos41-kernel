@@ -19,6 +19,6 @@ limit before modifying the block. A failed update leaves it unchanged.
 Explicit `PATH.CMD` can be launched through P_CLI and has TAIL=KEEP.
 PATH controls the DOS environment; SYSDISK controls native system searching.
 
-`pathx.a86` and `check.py` are retained as the legacy DOS PATH reconstruction
+`pathx.a86` and `test/check.py` are retained as the legacy DOS PATH reconstruction
 and comparison reference. They do not participate in the native default build.
 The historical `base/path.exe` remains available for interoperability tests.

@@ -29,7 +29,7 @@ check: all
 	@python3 -c "from pathlib import Path; assert Path('path.cmd').read_bytes()[127]&2"
 	cmp npath.lib ../../kernel/rsp3/npath.lib
 	cmp npath.lib ../batch/npath.lib
-	python3 ../../tools/path_unit_check.py
+	python3 test/test_path_unit.py
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:

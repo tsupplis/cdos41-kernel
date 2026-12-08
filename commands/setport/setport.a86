@@ -16,7 +16,7 @@
 ; CODE=1CC0h, DATA=2780h, STACK=0130h. Every loaded instruction is mnemonic
 ; assembly. DB/DW contain only strings, tables, workspace and padding.
 ; ASM86 chooses 39 equivalent same-length encodings inside embedded HELP.
-; check.py validates each exception and every other byte, including headers.
+; test/check.py validates each exception and every other byte, including headers.
 ; header.py compacts the empty EXTRA descriptor and restores loader metadata
 ; and the unloaded final record. It never patches instruction or data bytes.
 ;*****************************************************************************

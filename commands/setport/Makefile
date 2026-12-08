@@ -33,9 +33,9 @@ setport.h86: $(HELP_SHARED)
 
 # Compare every byte, allowing only the 39 verified same-length instruction
 # encodings in encodings.json. No ignored ranges and no instruction DBs.
-check: $(TOOLS) check.py tests/test_check.py encodings.json $(REF)
-	$(PYTHON) check.py $(REF)
-	$(PYTHON) -B -m unittest discover -s tests -p 'test_check.py'
+check: $(TOOLS) test/check.py test/test_check.py encodings.json $(REF)
+	$(PYTHON) test/check.py $(REF)
+	$(PYTHON) -B -m unittest discover -s test -p 'test_check.py'
 
 # Retain sources, the frozen invariant and documented original encodings.
 clean:

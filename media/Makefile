@@ -3,7 +3,7 @@
 
 PYTHON ?= python3
 FORMAT=ccpm86-320
-TWIST=$(PYTHON) ../tools/cpm86twist.py
+TWIST=$(PYTHON) ../tools/pack_floppy_order.py
 CPMCP=cpmcp -f $(FORMAT)
 SMALL_IMAGES = cdos86.img cdostools.img cdosdev.img cdosmaint.img cdosmenu.img cdosdos.img cdosextras.img cdosadmin.img
 LARGE_IMAGES = cdos86-1440.img cdosdev-1440.img
@@ -64,16 +64,16 @@ ADMIN_COMMANDS = ../commands/function/function.cmd ../commands/disk/dcopy.cmd ..
 all: $(IMAGES)
 
 # On-demand empty physical fixture for existing tests.
-cdos86base.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdos86base.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(TWIST) twist $@.logical.tmp $@
 	$(RM) $@.logical.tmp
 
 # Commands/kernel are built by the project root; these rules package outputs.
 
-cdos86.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs ../kernel/sysgen/ccpm.sys $(SYSTEM_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdos86.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs ../kernel/sysgen/ccpm.sys $(SYSTEM_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp ../kernel/sysgen/ccpm.sys $(SYSTEM_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -83,8 +83,8 @@ cdos86.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskm
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdostools.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(TOOLS_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdostools.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(TOOLS_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(TOOLS_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -93,8 +93,8 @@ cdostools.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/d
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosdev.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(DEV_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosdev.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(DEV_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(DEV_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -103,8 +103,8 @@ cdosdev.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dsk
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosmaint.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs ../kernel/sysgen/ccpm.sys $(MAINT_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosmaint.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs ../kernel/sysgen/ccpm.sys $(MAINT_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp ../kernel/sysgen/ccpm.sys $(MAINT_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -114,8 +114,8 @@ cdosmaint.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/d
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosmenu.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(MENU_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosmenu.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(MENU_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(MENU_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -124,8 +124,8 @@ cdosmenu.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/ds
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosdos.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(DOS_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosdos.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(DOS_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(DOS_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -135,8 +135,8 @@ cdosdos.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dsk
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosextras.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(EXTRAS_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosextras.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(EXTRAS_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(EXTRAS_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -145,8 +145,8 @@ cdosextras.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/
 	mv $@.tmp $@
 	$(RM) $@.logical.tmp
 
-cdosadmin.img: ../tools/mk320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(ADMIN_COMMANDS) $(PIP) Makefile
-	$(PYTHON) ../tools/mk320.py $@.logical.tmp --format ccpm86-320 \
+cdosadmin.img: ../tools/pack_floppy_320.py ../commands/dskmaint/bootsect.bin ../commands/dskmaint/loader.bin diskdefs $(ADMIN_COMMANDS) $(PIP) Makefile
+	$(PYTHON) ../tools/pack_floppy_320.py $@.logical.tmp --format ccpm86-320 \
 	    --boot ../commands/dskmaint/bootsect.bin --loader ../commands/dskmaint/loader.bin
 	$(CPMCP) $@.logical.tmp $(ADMIN_COMMANDS) 0:
 	$(CPMCP) $@.logical.tmp $(PIP) 0:PIP.CMD
@@ -277,7 +277,7 @@ check check-media: all check-large
 	done
 
 check-pce: check
-	$(PYTHON) ../tools/boot_check.py
+	$(PYTHON) ../tools/test_cdos41_boot.py
 
 # Same launcher/configuration convention as CCP/M: A=system, B=tools.
 test: cdos86.img cdostools.img cdos86 cdos86.cfg

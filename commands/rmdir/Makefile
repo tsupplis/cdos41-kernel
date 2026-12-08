@@ -29,9 +29,9 @@ derror.obj: derror.a86 Makefile
 	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
 	@grep -qiE 'Number of errors: +0\.' $*.log
 
-check: all check.py
+check: all test/check.py
 	$(CMDINFO) $(TOOLS)
-	$(PYTHON) check.py
+	$(PYTHON) test/check.py
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:

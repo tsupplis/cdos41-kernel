@@ -18,7 +18,7 @@ RASM86 does not support nested INCLUDE. Keep their order: it determines layout.
 Assembly uses consistent label, operation and operand columns and CRLF endings.
 Preserve spaces inside string operands.
 
-Run `make -C kernel/con xios.con`. tools/build_xios.py stages sources in
+Run `make -C kernel/con xios.con`. tools/build_cdos41_xios.py stages sources in
 kernel/con/.xios/xios and retains assembler/linker logs and result.json there.
 Published diagnostics remain squid.sym and squid.map for existing tools.
 

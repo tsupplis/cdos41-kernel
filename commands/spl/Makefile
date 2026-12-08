@@ -55,7 +55,7 @@ check-asm: splorg.cmd
 	cmp splorg.cmd $(REF)
 
 check-c: all
-	$(PYTHON) tests/check.py
+	$(PYTHON) test/check.py
 
 check-live: all
-	$(PYTHON) tests/live.py
+	$(PYTHON) test/live.py

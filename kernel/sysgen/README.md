@@ -40,7 +40,7 @@ not applicable here. Live boot validation belongs to the media check.
 GENCCPM applies the existing CCP/M workaround for DRC 1.11's `char = -1`
 miscompilation. It emits each RTM flag as FF FF FF and uses literal FF for
 true byte settings. The old output was 00 FF FF, an invalid waiter pointer.
-`tools/sysgen_check.py` rejects that table before accepting CCPM.SYS and
+`tools/test_sysgen.py` rejects that table before accepting CCPM.SYS and
 also checks the resident-process chain and conventional-memory bounds.
 Original/current hashes for these source changes are retained in sources.json.
 
@@ -61,7 +61,7 @@ recovers 18,304 bytes; shared disk buffers recover another 10,752 stored bytes.
 Omitting CONFIDD from the default recovers 12,672 stored bytes
 (12,560 resident bytes, with file-size rounding).
 
-`tools/console_footprint_check.py`, included in root `make check`, checks the
+`tools/test_console_footprint.py`, included in root `make check`, checks the
 assembled XIOS counts, UART AUX allocation, generated resident-process copies,
 recall storage and all 256 byte console IDs against the production selector.
 Eight assembled UART-startup cases also cover present/missing ports and
@@ -76,7 +76,7 @@ and process limits. The reviewed standard SYS budgets are:
 
 The four-console limits include a temporary 3 KiB increase per image. It changes only the test threshold.
 
-`tools/sysgen_profiles_check.py` verifies identical kernel CODE and matched
+`tools/test_sysgen_profiles.py` verifies identical kernel CODE and matched
 settings, with CONFIDD as the only resident-process difference. A future budget increase requires reviewing and documenting its
 resident cost. File bytes and the runtime memory boundary are distinct:
 GENCCPM also reserves XIOS disk buffers beyond the stored SYS image.
@@ -106,4 +106,4 @@ actual DPH/BCB chains. Directory buffers increase both stored SYS size and
 resident memory; data-buffer contents are reserved at runtime, outside the
 stored image. If a deliberate increase exceeds the reviewed SYS size budget,
 review the resulting footprint and update the budget in
-`tools/console_footprint_check.py` and this document together.
+`tools/test_console_footprint.py` and this document together.

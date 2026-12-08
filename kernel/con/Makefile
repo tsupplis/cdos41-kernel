@@ -38,12 +38,12 @@ bdos.con: pcbdos.obj black.obj Makefile
 
 # Three objects form one XIOS component in one loaded segment.
 XIOS_SOURCES=$(wildcard xios/*.a86 xios/*.inc xios/*.lib xios/*.json)
-xios.con: $(XIOS_SOURCES) consoles.def ../../tools/build_xios.py Makefile
-	python3 ../../tools/build_xios.py xios
+xios.con: $(XIOS_SOURCES) consoles.def ../../tools/build_cdos41_xios.py Makefile
+	python3 ../../tools/build_cdos41_xios.py xios
 	$(CMDINFO) $@
 
 check-cursor: xios.con
-	python3 ../../tools/cursor_check.py
+	python3 ../../tools/test_cursor.py
 
 # Validate the structure of each rebuilt command/component.
 check: all
@@ -51,4 +51,4 @@ check: all
 
 # Exercise actual assembled RTC code with synthetic INT 1Ah services.
 check-rtc: xios.con
-	python3 ../../tools/rtc_check.py
+	python3 ../../tools/test_cdos41_rtc_date.py

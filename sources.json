@@ -4671,8 +4671,8 @@
       "sha256": "285a6cc8bf19fcfb7fba68a9992948ca73ddc0e2abff191ae938b9750fc4eb96"
     },
     {
-      "path": "tools/cpm86twist.py",
-      "origin": "ccpm86-kernel/tools/cpm86twist.py",
+      "path": "tools/pack_floppy_order.py",
+      "origin": "ccpm86-kernel/tools/pack_floppy_order.py",
       "sha256": "192413c3d42fa031ac7a6a0ad0dbeb856e2ca099318097c4fafd4fc7d2605d03"
     },
     {
@@ -5481,8 +5481,8 @@
       "sha256": "9fb4bc31cf486e5b2bca41a1b5c2e0ad03d38b0e706898fe56dfb8901fcd6d8d"
     },
     {
-      "path": "commands/disk/tests/dsktest.asm",
-      "origin": "ccpm86-kernel/commands/disk/tests/dsktest.asm",
+      "path": "commands/disk/test/dsktest.asm",
+      "origin": "ccpm86-kernel/commands/disk/test/dsktest.asm",
       "sha256": "cae788a3a3c85de3d0b1756a6e7a7698290708b057d64070399b1c46f04ad2f7"
     },
     {
@@ -5505,8 +5505,8 @@
       "sha256": "bb63cabb547c7267bb5658025af42262bbf3b10fa2c6f9acae91de58b1f46d3c"
     },
     {
-      "path": "tools/dsktest.py",
-      "origin": "ccpm86-kernel/tools/dsktest.py",
+      "path": "commands/disk/test/test_disk_commands.py",
+      "origin": "ccpm86-kernel/commands/disk/test/test_disk_commands.py",
       "sha256": "fa1c7f19e71e74bcdc2fffbcefd6a2b94edbf68f4589bc934ee50f76cdf8c332"
     },
     {

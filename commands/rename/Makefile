@@ -13,8 +13,8 @@ OBJECTS=pcren.obj
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all check.py
-	$(PYTHON) check.py
+check: all test/check.py
+	$(PYTHON) test/check.py
 	cmp ren.exe ../../base/ren.exe
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)

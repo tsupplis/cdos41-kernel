@@ -44,7 +44,7 @@ Return, and a real stop: PIP is started on console 2, stopped as entry 1 from
 console 1, absent from the next report, and its console returns to a working
 shell. The test uses temporary copies of the system disk and requires PCE,
 mtools, the system image and its configured ROMs. To use another bootable
-system image, run `python3 tests/live.py --system-image /path/to/cdos86.img`;
+system image, run `python3 test/live.py --system-image /path/to/cdos86.img`;
 add `--dump DIR` to keep the screens as text.
 
 The release and PL/M binaries contain the same message strings. Their constant
