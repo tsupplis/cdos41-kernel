@@ -174,6 +174,8 @@ def main():
             if args.read_test:first+='b'
             command('a:chkdosfs '+('c:' if args.fat16 else 'b:')+(' /'+first if first else ''))
             if args.repair:
+                # The final repair summary scrolls the drive header off the screen.
+                commands.append('save "repair-start.bin" bin b800:0000 fa0')
                 commands.extend(['key '+('y' if args.recover else 'n'),
                                  'c '+('50000000' if args.recover and args.fat16 else '20000000' if args.recover else '1000000')])
                 commands.extend(['key y','c '+('50000000' if args.fat16 else '20000000')])
@@ -204,8 +206,9 @@ def main():
                 assert ('Recover validated first-level directories' if args.directories else 'Rebuild candidate contiguous file chains') in screen(folder/'prompt.bin')
             for capture in ('result.bin','repeat.bin'):
                 text=screen(folder/capture)
-                if ((args.contiguous or args.directories) and capture=='result.bin') or (not args.contiguous and not args.directories and (not args.recover or capture=='repeat.bin')):
-                    assert ('Drive C  FAT16' if args.fat16 else 'Drive B  FAT12') in text,text
+                header = screen(folder/'repair-start.bin') if args.repair and capture=='result.bin' else text
+                if ((args.contiguous or args.directories) and capture=='result.bin') or (not args.contiguous and not args.directories ):
+                    assert ('Drive C  FAT16' if args.fat16 else 'Drive B  FAT12') in header,header
                 assert ('Changes written.' if (args.repair and capture=='result.bin') or ((args.contiguous or args.directories) and capture=='repeat.bin') else 'No changes written.') in text,text
                 if args.deleted: assert 'Erased directory remnants: 1' in text,text
                 if args.read_test:
