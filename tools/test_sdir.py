@@ -171,7 +171,7 @@ def check():
             # by one. DOS directory markers/counts are deliberate improvements.
             lines = [s for s in text.splitlines() if 'FDIR1' not in s and 'FDIR2' not in s]
             text = '\n'.join(lines)
-            text = re.sub(r'Files Found =\s*\d+(\nDirectories Found =\s*\d+)?', 'Files Found = #', text)
+            text = re.sub(r'Files Found =\s*\d+(\nDirectories     =\s*\d+)?', 'Files Found = #', text)
             return re.sub(r'(Used/Max Dir Entries For Drive .:)\s*\d+/', r'\1 #/', text)
         for i, (option, spec) in enumerate(cases):
             old, new = capture('O'+str(i)), capture('N'+str(i))
@@ -199,14 +199,14 @@ def check():
                 assert 'SHORT' in new and 'PAGE NOPAGE HELP' in new, new
             elif option == 'size':
                 assert new.count('<DIR>') == 2 and 'Files Found =    3' in new, new
-                assert 'Directories Found =    2' in new.splitlines(), new
+                assert 'Directories     =      2' in new.splitlines(), new
                 for name in ('FZERO', 'FONE', 'FRO'):
                     assert name in new, new
             else:
                 assert normalize(old, legacy=True) == normalize(new), (option, spec, old, new)
                 if spec == 'b:f*.*' and option in ('', 'full', 'date', 'dir', 'rw', 'attrib', 'nosort', 'sort', 'user=0', 'user=all', 'g0', 'length=5,ff', 'xfcb'):
                     assert new.count('<DIR>') == 2, (option, new)
-                    assert 'Directories Found =    2' in new.splitlines(), (option, new)
+                    assert 'Directories     =      2' in new.splitlines(), (option, new)
                 if spec.startswith('a:'):
                     assert '<DIR>' not in new, new
         for i, (name, length, new_page) in enumerate(boundaries):
@@ -215,7 +215,11 @@ def check():
             tail = before.rsplit(name.split('.')[0], 1)
             assert len(tail) == 2 and ('\f' in tail[1]) == new_page, (name, length, listing)
             assert '\f' not in totals and 'Total 1k Blocks' in totals, listing
-            assert ('Directories Found =    1' in totals.splitlines()) == (name == 'FDIR1'), listing
+            assert ('Directories     =      1' in totals.splitlines()) == (name == 'FDIR1'), listing
+            if name == 'FDIR1':
+                rows = (listing[listing.index('Total Bytes'):]).splitlines()[:3]
+                fields = [re.search(r'= +(\d+)', row) for row in rows]
+                assert all(fields) and len({field.end(1) for field in fields}) == 1, rows
         page, nopage, stop = capture('page'), capture('nopage'), capture('stop')
         assert PROMPT in page and 'P29' in page, page
         assert PROMPT not in nopage and 'P29' in nopage, nopage

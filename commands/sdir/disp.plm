@@ -515,7 +515,7 @@ display$files: procedure public; /* MODULE ENTRY POINT         */
         call print(.('  Files Found = $'));
         call pdecimal(cur$file - directories$shown,1000,true);
         if directories$shown <> 0 then do;
-            call print(.(cr,lf,'Directories Found = $'));
+            call print(.(cr,lf,'Directories     =   $'));
             call pdecimal(directories$shown,1000,true);
         end;    /* 4 digit max */
         call print(.(cr,lf,'Total 1k Blocks = $'));
