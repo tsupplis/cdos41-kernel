@@ -52,6 +52,7 @@ def check(group):
         cfg = cfg.replace('driver = "sdl"', 'driver = "null"')
         cfg = cfg.replace('driver      = "sdl:lowpass=5000"', 'driver      = "null"')
         cfg = cfg.replace('file     = "cdostools.img"', 'file     = "fat.img"')
+        (folder/'rom').symlink_to(ROOT/'media/rom', target_is_directory=True)
         (folder/'cdos86.cfg').write_text(cfg)
         groups = {
             'streams': [('stream', 'rdr [b:stream.in,b:stream.out] b:child.com'),
