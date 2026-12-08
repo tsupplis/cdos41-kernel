@@ -93,7 +93,7 @@ def check():
             # by one. DOS directory markers/counts are deliberate improvements.
             lines = [s for s in text.splitlines() if 'FDIR1' not in s and 'FDIR2' not in s]
             text = '\n'.join(lines)
-            text = re.sub(r'Files Found =\s*\d+(  Directories Found =\s*\d+)?', 'Files Found = #', text)
+            text = re.sub(r'Files Found =\s*\d+(\nDirectories Found =\s*\d+)?', 'Files Found = #', text)
             return re.sub(r'(Used/Max Dir Entries For Drive .:)\s*\d+/', r'\1 #/', text)
         for i, (option, spec) in enumerate(cases):
             old, new = capture('O'+str(i)), capture('N'+str(i))

@@ -147,6 +147,12 @@ def check():
                                           ('nopage', 'page,nopage', 'keys'),
                                           ('stop', 'page', 'stop')]:
             commands.append((label, f'b:rdr [b:{keysfile}.dat,b:{label}.txt] b:nsdir.cmd b:p*.* [{options}]'))
+        # A single matching entry ends at SDIR's line counter 5. Exercise
+        # both sides of the totals-page boundary with and without a directory.
+        boundaries = [('FONE.TXT', 8, True), ('FONE.TXT', 9, False),
+                      ('FDIR1', 9, True), ('FDIR1', 10, False)]
+        for i, (name, length, _) in enumerate(boundaries):
+            commands.append((f'edge{i}', f'b:put [b:edge{i}.txt] b:nsdir.cmd b:{name.lower()} [length={length},ff]'))
         run_commands(folder, commands)
         def capture(label):
             screen = (folder / (label + '.bin')).read_bytes()
@@ -165,7 +171,7 @@ def check():
             # by one. DOS directory markers/counts are deliberate improvements.
             lines = [s for s in text.splitlines() if 'FDIR1' not in s and 'FDIR2' not in s]
             text = '\n'.join(lines)
-            text = re.sub(r'Files Found =\s*\d+(  Directories Found =\s*\d+)?', 'Files Found = #', text)
+            text = re.sub(r'Files Found =\s*\d+(\nDirectories Found =\s*\d+)?', 'Files Found = #', text)
             return re.sub(r'(Used/Max Dir Entries For Drive .:)\s*\d+/', r'\1 #/', text)
         for i, (option, spec) in enumerate(cases):
             old, new = capture('O'+str(i)), capture('N'+str(i))
@@ -193,16 +199,23 @@ def check():
                 assert 'SHORT' in new and 'PAGE NOPAGE HELP' in new, new
             elif option == 'size':
                 assert new.count('<DIR>') == 2 and 'Files Found =    3' in new, new
-                assert 'Directories Found =    2' in new, new
+                assert 'Directories Found =    2' in new.splitlines(), new
                 for name in ('FZERO', 'FONE', 'FRO'):
                     assert name in new, new
             else:
                 assert normalize(old, legacy=True) == normalize(new), (option, spec, old, new)
                 if spec == 'b:f*.*' and option in ('', 'full', 'date', 'dir', 'rw', 'attrib', 'nosort', 'sort', 'user=0', 'user=all', 'g0', 'length=5,ff', 'xfcb'):
                     assert new.count('<DIR>') == 2, (option, new)
-                    assert 'Directories Found =    2' in new, (option, new)
+                    assert 'Directories Found =    2' in new.splitlines(), (option, new)
                 if spec.startswith('a:'):
                     assert '<DIR>' not in new, new
+        for i, (name, length, new_page) in enumerate(boundaries):
+            listing = capture(f'edge{i}')
+            before, totals = listing.split('Total Bytes')
+            tail = before.rsplit(name.split('.')[0], 1)
+            assert len(tail) == 2 and ('\f' in tail[1]) == new_page, (name, length, listing)
+            assert '\f' not in totals and 'Total 1k Blocks' in totals, listing
+            assert ('Directories Found =    1' in totals.splitlines()) == (name == 'FDIR1'), listing
         page, nopage, stop = capture('page'), capture('nopage'), capture('stop')
         assert PROMPT in page and 'P29' in page, page
         assert PROMPT not in nopage and 'P29' in nopage, nopage
