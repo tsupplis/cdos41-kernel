@@ -207,7 +207,7 @@ def main():
             for capture in ('result.bin','repeat.bin'):
                 text=screen(folder/capture)
                 header = screen(folder/'repair-start.bin') if args.repair and capture=='result.bin' else text
-                if ((args.contiguous or args.directories) and capture=='result.bin') or (not args.contiguous and not args.directories ):
+                if capture=='result.bin' or not (args.contiguous or args.directories):
                     assert ('Drive C  FAT16' if args.fat16 else 'Drive B  FAT12') in header,header
                 assert ('Changes written.' if (args.repair and capture=='result.bin') or ((args.contiguous or args.directories) and capture=='repeat.bin') else 'No changes written.') in text,text
                 if args.deleted: assert 'Erased directory remnants: 1' in text,text

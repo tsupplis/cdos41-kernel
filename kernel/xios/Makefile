@@ -20,8 +20,9 @@ clean:
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.con *.rsp *.cmd *.loc *.lnk *.mp? *.map
 
 OBJECTS=headentr.obj intvec.obj pic.obj np8087.obj ctc.obj tick.obj conout.obj serout.obj auxio.obj vscreen.obj conin.obj serin.obj ssint.obj i3int.obj servar.obj pcmode.obj statline.obj list.obj switch.obj vccb.obj serdata.obj dentry.obj reskew.obj mdisk.obj dpbs.obj fdsel.obj fdrw.obj fdfmt.obj hdisk.obj
+# NP8087 probes and drives the physical coprocessor on the CompuPro 86/87.
 cpxios.con: $(OBJECTS) cpxios.inp Makefile
-	@$(LINK86) 'cpxios[input]' > cpxios-link.log 2>&1; result=$$?; cat cpxios-link.log; test $$result -eq 0
+	@$(LINK86) 'cpxios[hard8087,input]' > cpxios-link.log 2>&1; result=$$?; cat cpxios-link.log; test $$result -eq 0
 	@! grep -iE 'undefined|syntax error|unable' cpxios-link.log
 	$(CMDINFO) $@
 

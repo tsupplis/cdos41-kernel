@@ -474,8 +474,8 @@ console shortcuts, adapter-aware cursor shape, PIN's separate input queues,
 GENCCPM flag initialization, date handling, CLS and the DEL/PAUSE changes.
 Only changes made for this 4.1 rebuild are recorded there.
 
-The IBM SQUID XIOS is the selected build. The alternative modular OEM XIOS
-is preserved separately; its link still needs the missing 8087.SIM input/profile.
+The default build uses the IBM SQUID XIOS. `make -C kernel xios-alt` builds
+the modular CompuPro 86/87 XIOS with hardware 8087 support.
 HDMAINT is rebuilt byte-for-byte, including its embedded CP/M and FAT boot
 stages, and supplied with its manual on the maintenance disk. See
 [HDMAINT build notes](commands/hdmaint/README.md) for loader provenance and checks.
