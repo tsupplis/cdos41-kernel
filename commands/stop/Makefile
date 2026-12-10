@@ -11,14 +11,10 @@ PYTHON=python3
 
 all: stop.cmd
 
-# Assemble the shared 1984 startup without copying or modifying its source.
-scd3.obj: ../help/scd3.a86 Makefile
-	@set -e; tmp=$$(mktemp -d); \
-	  trap 'rm -f "$$tmp/scd3.a86" "$$tmp/scd3.obj" "$$tmp/scd3.lst" "$$tmp/scd3.sym"; rmdir "$$tmp"' EXIT HUP INT TERM; \
-	  ln -s "$(abspath $<)" "$$tmp/scd3.a86"; \
-	  (cd "$$tmp" && $(RASM86) scd3.a86) > scd3.log 2>&1 || { cat scd3.log; exit 1; }; \
-	  cat scd3.log; grep -qiE 'Number of errors: +0\.' scd3.log; \
-	  test -s "$$tmp/scd3.obj"; mv "$$tmp/scd3.obj" $@
+scd3.obj: scd3.a86 Makefile
+	@$(RASM86) $< > scd3.log 2>&1; result=$$?; cat scd3.log; test $$result -eq 0
+	@grep -qiE 'Number of errors: +0\.' scd3.log
+	@test -s $@
 
 stop.obj: stop.plm Makefile
 	@$(INTEL_PLM86) $< debug 'optimize(3)' xref > stop.log 2>&1; \
@@ -42,4 +38,4 @@ check-live: stop.cmd test/live.py
 
 clean:
 	$(RM) stop.cmd stop.obj stop.log stop.lst stop.lin stop.sym stop-link.log
-	$(RM) scd3.obj scd3.log
+	$(RM) scd3.obj scd3.log scd3.lst scd3.sym

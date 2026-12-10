@@ -24,11 +24,8 @@ splc.cmd: splc.obj utlasm.obj Makefile
 	$(DRCLINK86) 'splc,utlasm[data[max[140]]]'
 	$(CMDINFO) $@
 
-# Reuse the surviving spooler family's assembly interfaces without changing them.
-utlasm.obj: ../dsp/utlasm.a86 Makefile
-	cp ../dsp/utlasm.a86 utlasm.a86
-	$(RASM86) utlasm.a86
-	$(RM) utlasm.a86
+utlasm.obj: utlasm.a86 Makefile
+	$(RASM86) $<
 
 %.obj: %.c Makefile $(wildcard *.h)
 	$(DRC86) -o$@ $<
@@ -36,7 +33,6 @@ utlasm.obj: ../dsp/utlasm.a86 Makefile
 clean:
 	$(RM) *.sys *.loc *.cmd *.obj *.h86 *.sym *.lin *.lst *.prn ccpmtest.img *.log
 	$(RM) *.loc *.mp? *.lnk *.map
-	$(RM) utlasm.a86
 
 # Structural validation; byte comparisons or runtime checks are separate where available.
 check: all check-c

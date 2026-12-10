@@ -14,13 +14,16 @@ all: $(TOOLS) fatboot.bin
 bootsect.inc loader.inc: %.inc: ../dskmaint/%.bin
 	$(BIN2ASM) -m -f $@ $<
 	unix2dos $@
-../dskmaint/%.bin: ../dskmaint/%.a86
-	$(MAKE) -C ../dskmaint $*.bin
+# Let DSKMAINT check its inputs on every build. Consumers track the binary timestamps.
+.PHONY: FORCE
+FORCE:
+
+../dskmaint/bootsect.bin ../dskmaint/loader.bin ../dskmaint/dosbootx.bin: FORCE
+	$(MAKE) -C ../dskmaint $(@F)
 
 # Both formatters use the same header-aware floppy bootstrap.
-fatboot.bin: ../dskmaint/dosbootx.a86 ../dskmaint/Makefile Makefile
-	$(MAKE) -C ../dskmaint dosbootx.bin
-	cp ../dskmaint/dosbootx.bin $@
+fatboot.bin: ../dskmaint/dosbootx.bin Makefile
+	cp $< $@
 
 # bin2asm is already provided on PATH; labels belong to the including file.
 %.inc: %.bin

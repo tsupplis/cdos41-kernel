@@ -1457,7 +1457,7 @@ console_io:
 	rb	11	; align embedded HELP to a paragraph
 ; Embedded HELP V2.0 entry: skip its copyright and save the caller context.
 ; -----------------------------------------------------------------------------
-	include E:HELPCODE.LIB
+	include HELPCODE.LIB
 
 ; -----------------------------------------------------------------------------
 
@@ -1465,7 +1465,7 @@ console_io:
 	org	0
 
 ; Loader base-page bytes preceding the supplied stack segment.
-	include E:HELPDATA.LIB
+	include HELPDATA.LIB
 
 
 config_block	dw	0ddb2h
@@ -1932,7 +1932,7 @@ wrong_system_version	db	' Wrong version of CCPM.SYS '
 help_index_block	dw	0h
 
 ; Eight 128-byte HELP index records, 64 sixteen-byte entries.
-	include E:HELPWORK.LIB
+	include HELPWORK.LIB
 
 
 	rb	9	; paragraph alignment

@@ -6,8 +6,6 @@ CMDINFO=cmdinfo
 PYTHON=python3
 
 TOOLS=setup.cmd
-HELP_DIR=../function/shared
-HELP_SHARED=$(addprefix $(HELP_DIR)/,helpcode.lib helpdata.lib helpwork.lib)
 
 .PHONY: all check clean
 .DELETE_ON_ERROR:
@@ -19,10 +17,10 @@ all: $(TOOLS)
 	$(PYTHON) pack.py $@
 	$(CMDINFO) $@
 
-setup.h86: $(HELP_SHARED)
+setup.h86: helpcode.lib helpdata.lib helpwork.lib
 
 %.h86: %.a86 Makefile
-	@EMU2_DRIVE_E="$(abspath $(HELP_DIR))" $(ASM86) $< > $*.log 2>&1; \
+	@$(ASM86) $< > $*.log 2>&1; \
 	  result=$$?; cat $*.log; test $$result -eq 0
 	@grep -qiE 'NUMBER OF ERRORS: +0' $*.log
 	@test -s $@

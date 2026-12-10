@@ -25,6 +25,8 @@ xios-alt:
 	$(MAKE) -C kernel xios-alt
 
 check: all
+	cmp commands/path/npath.lib kernel/rsp3/npath.lib
+	cmp commands/path/npath.lib commands/batch/npath.lib
 	python3 tools/test_graphics_unit.py cdos41
 	@set -e; for f in kernel/con/*.con kernel/rsp?/*.rsp; do cmdinfo $$f; done
 	$(MAKE) -C commands check

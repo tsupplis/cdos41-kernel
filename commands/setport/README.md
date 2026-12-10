@@ -12,9 +12,8 @@ make clean
 ```
 
 The build uses `cpm86_asm86`, `cpm86_gencmd`, `cmdinfo` and Python 3.
-SETPORT and SETUP share the reconstructed HELP code, initialized data and
-workspace in `../function/shared/`; the Makefile maps that directory to
-the assembler's E: drive. Every one of the 2,950 loaded instructions is
+SETPORT assembles the local `helpcode.lib`, `helpdata.lib` and `helpwork.lib`
+files for its HELP code, initialized data and workspace. Every one of the 2,950 loaded instructions is
 written as assembly. Data directives contain copyrights, strings, tables,
 workspace and padding only.
 

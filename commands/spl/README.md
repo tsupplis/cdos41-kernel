@@ -32,7 +32,7 @@ wrappers correspond to UTLASM.A86.
 It uses Digital Research C **1.11**, K&R declarations, unsigned bytes and
 16-bit words. [splc.h](splc.h) mirrors the relevant layouts from the surviving
 DSP/PRINTMGR SPLDEF.H. Startup verifies all eight wire/disk structure sizes.
-The build reuses DSP's UTLASM assembly interfaces and the installed C runtime.
+The build uses its local copy of the UTLASM assembly interfaces and the installed C runtime.
 
 The reconstructed C server is the default build and distribution payload:
 

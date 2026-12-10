@@ -17,7 +17,7 @@ reserved sequence of additions at their original offsets.
 
 [stop.plm](stop.plm) is reconstructed source, not recovered OEM source.
 It builds the default, distributed `stop.cmd` using the shared 1984
-[SCD3](../help/scd3.a86) startup and BDOS interface, matching the family used
+[SCD3](scd3.a86) startup and BDOS interface, matching the family used
 by the release. Its snapshot record layouts and heading strings follow the
 assembly reconstruction. The first 256 CODE bytes match the reference apart
 from relocated addresses and the serial number. The compiled command is not

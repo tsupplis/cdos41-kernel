@@ -1761,7 +1761,7 @@ utility_alignment	db	0h,0h,0h,0h,0h,0h
 ; -----------------------------------------------------------------------------
 ; Embedded HELP V2.0 entry: skip its copyright and save the caller context.
 ; -----------------------------------------------------------------------------
-	include E:HELPCODE.LIB
+	include HELPCODE.LIB
 
 ; -----------------------------------------------------------------------------
 ; DATA record formats (all offsets are relative to DS):
@@ -1777,7 +1777,7 @@ utility_alignment	db	0h,0h,0h,0h,0h,0h
 	org	0
 
 ; Loader base-page bytes preceding the supplied stack segment.
-	include E:HELPDATA.LIB
+	include HELPDATA.LIB
 terminal_error	db	0ah,0dh
 	db	'This program cannot be run from a menu from the Serial Terminal.$'
 
@@ -3034,7 +3034,7 @@ help_wrapper_padding	db	0h,0h,0h
 help_index_block	dw	0h
 
 ; Eight 128-byte HELP index records, 64 sixteen-byte entries.
-	include E:HELPWORK.LIB
+	include HELPWORK.LIB
 
 ; Paragraph alignment at the end of DATA.
 data_padding	db	0h,0h,0h,0h,0h
