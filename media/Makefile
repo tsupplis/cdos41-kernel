@@ -10,7 +10,7 @@ LARGE_IMAGES = cdos86-1440.img cdosdev-1440.img
 IMAGES = $(SMALL_IMAGES) $(LARGE_IMAGES)
 PIP=../commands/pip/pip4.cmd
 
-SYSTEM_COMMANDS = ../commands/batch/batch.cmd ../commands/era/era.cmd \
+SYSTEM_COMMANDS = ../commands/ver/ver.cmd ../commands/batch/batch.cmd ../commands/era/era.cmd \
     ../commands/chdir/chdir.cmd ../commands/mkdir/mkdir.cmd ../commands/rmdir/rmdir.cmd \
     ../commands/era/eraq.cmd ../commands/ren/ren.cmd ../commands/date/date.cmd \
     ../commands/sdir/sdir.cmd ../commands/show/show.cmd ../commands/set/set.cmd \
@@ -205,7 +205,7 @@ cdos86-1440.img: ../kernel/sysgen/ccpm.sys $(LARGE_COMMANDS) ../commands/pip/pip
 
 
 # Development companion: native and DOS toolchains, deliberately no MBASIC.
-DEV1440_COMMANDS = $(RUNZ80) ../dev/rasm86.cmd ../dev/link86.cmd ../dev/lib86.cmd \
+DEV1440_COMMANDS = ../commands/ver/ver.cmd $(RUNZ80) ../dev/rasm86.cmd ../dev/link86.cmd ../dev/lib86.cmd \
     ../dev/xref86.cmd ../dev/sid86.cmd ../dev/cbas86.cmd ../dev/crun86.cmd \
     ../dev/pbasic.cmd ../dev/exe2bin.exe ../dev/mslib.exe ../dev/mslink.exe \
     ../dev/msmasm.exe ../commands/asm80/asm80.cmd ../commands/asm86/asm86.cmd \

@@ -217,7 +217,7 @@ memory and its load requirements.
 
 | Image | Bootable | Contents |
 | --- | --- | --- |
-| `cdos86.img` | Yes | Kernel, core file commands, ED, DATE, SDIR, SET, SHOW, SUBMIT, BATCH, ERA/ERAQ, PIP and shell alias targets |
+| `cdos86.img` | Yes | Kernel, core file commands, ED, DATE, VER, SDIR, SET, SHOW, SUBMIT, BATCH, ERA/ERAQ, PIP and shell alias targets |
 | `cdostools.img` | No | RUN80, RUNZ80, SUBMIT, TREE, ECHO.CMD, HELP, SYSTAT, CHSET, WINDOW/WMENU, PUT/GET/RDR, ERA and PIP |
 | `cdosdev.img` | No | ASM80/ASM86, DDT86, GENCMD, HEXCOM, GENCCPM, GENLDR, ED, SUBMIT and PIP |
 | `cdosmaint.img` | Yes | Kernel, INITDIR, DSKMAINT, DFORM, HDMAINT, SYSDISK, ERA and PIP |
@@ -226,7 +226,7 @@ memory and its load requirements.
 | `cdosextras.img` | No | BACKREST, CARDFILE, DRTALK, their support files and PIP |
 | `cdosadmin.img` | No | FUNCTION, DCOPY/DCOMP, SETPORT, SETUP, STOP, CHKCPMFS, N with NATIONAL.MSG, FM with FM.CFG and TERM.DAT and PIP |
 | `cdos86-1440.img` | Yes | 1.44MB consolidated system, tools, development, maintenance, DOS and administration contents; EDITMENU and legacy extras remain on their 320K disks |
-| `cdosdev-1440.img` | No | 1.44MB development companion: RUNZ80, native assembler/linker/librarian/debugger and BASIC compiler tools, DOS Microsoft assembler/linker/librarian, source-built development commands and PIP; no MBASIC |
+| `cdosdev-1440.img` | No | 1.44MB development companion: VER, RUNZ80, native assembler/linker/librarian/debugger and BASIC compiler tools, DOS Microsoft assembler/linker/librarian, source-built development commands and PIP; no MBASIC |
 
 The consolidated 1.44MB images are included in `disks.zip` by root `make dist`.
 They use the native FEAT-compatible CP/M layout (`cpm86-1440` in diskdefs),
@@ -449,6 +449,7 @@ case handling.
 | `submit` | Run SUB command files | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
 | `spl` | Manage the print spool queues and dispatch jobs to DSP | 4.11 | Reconstructed C from CDOS 4.11; DRC 1.11 build, ASM86 reference retained | Behavior tested | — |
 | `stop` | List processes and stop a selected entry | 4.11 | Reconstructed PL/M from CDOS 4.11; byte-identical assembly reference retained | Behavior tested | — |
+| [`ver`](commands/ver/) | Display the OS, BDOS version, CPU family, PC-MODE and memory limits | — | Standalone ASM86 command | — | — |
 | `sysdisk` | Display or change the system search path | 4.11 | Recompiled from CDOS 4.1; SD-mode D.A86 wrapper | Byte-identical | — |
 | `systat` | Inspect processes and system resources | 4.1 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
 | `time.exe` | Display or set the time through DOS | 4.11 | Reconstructed assembly from CDOS 4.11; release MZ fields restored | Byte-identical | — |
