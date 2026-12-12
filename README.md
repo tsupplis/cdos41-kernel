@@ -428,7 +428,7 @@ case handling.
 | `hdmaint` | Hard-disk maintenance | 4.11 | Recompiled from CDOS 4.1 with recovered flat LBDOS | Byte-identical | — |
 | `help` | Browse indexed command help | 4.11 | Recompiled from CDOS 4.1; maintained help.dat | Behavior tested | — |
 | `hexcom` | Convert Intel HEX to COM binaries | - | HEXCOM 3.00-compatible C from [tpzasm](https://github.com/johnsonjh/tpzasm) | Additional tool | — |
-| `initdir` | Enable or remove directory date/time stamps | 4.11 | Recompiled from CDOS 4.1 | Equivalent | — |
+| [`initdir`](commands/initdir/README.md) | Enable, clear or remove directory timestamps | 4.11 | Aztec C with an 8086 XIOS interface. [Original PL/I](commands/initdir.pli/README.md) | Behavior tested | `[LEGACY]` selects historical password-record handling |
 | `loadccpm.com` | Load the system from DOS | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Byte-identical | — |
 | `n` | Configure national keyboard, screen and printer tables | 4.11 | CDOS 4.11 reconstruction built with Aztec C | Behavior tested | — |
 | `path` | Display or set the DOS search path | 4.11 | Rewritten in assembly from CDOS PATH; shared with TMP/BATCH, legacy source retained | Equivalent | KEEP |

@@ -58,7 +58,7 @@ Only Pending and Known gap entries are active work.
 | --- | --- | --- |
 | CHDIR, MKDIR, SYSDISK, HDMAINT, REN.EXE, LOADCCPM, REDOS.COM, TIME.EXE | Byte-identical | None for release equivalence |
 | SETPORT | Equivalent | None; 39 equivalent instruction encodings checked |
-| INITDIR | Equivalent | None; overwritten runtime word checked |
+| INITDIR | Behavior tested | The C command supports `[LEGACY]` password-record lookup. The [PL/I reference](initdir.pli/README.md) retains the original runtime-word comparison. |
 | COPY.EXE, ERASE.EXE | Equivalent | None; exact serial/header/padding exceptions checked |
 | RMDIR | Equivalent | None; copyright relocation checked, diagnostics aligned |
 | SDIR | Behavior tested | No known fix pending; 27 option and 7 path/current-directory cases |

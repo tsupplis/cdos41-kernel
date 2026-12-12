@@ -1,40 +1,27 @@
-# INITDIR — DR PL/I-86 / RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze
+OBJECTS=initdir.o ccpm.o xios.o
 
-CMDINFO=cmdinfo
-RASM86=pcdev_rasm86
-PLI86=drplicpm_pc
-PLILINK86=drplicpm_link
-PLIOBJFIX=drpli_objfix
-PYTHON=python3
-
-TOOLS=initdir.cmd
-
-.PHONY: all check clean
+.PHONY: all clean check check-unit
 .DELETE_ON_ERROR:
+all: initdir.cmd
 
-all: $(TOOLS)
+initdir.cmd: $(OBJECTS)
+	$(CC) -target=cpm86 -o $@ $(OBJECTS)
 
-# Compare the entire 4.11 reference, allowing only the documented runtime word.
-check: all
-	$(CMDINFO) $(TOOLS)
-initdir.cmd: initdir.obj initdira.obj diomod.obj Makefile
-	$(PLILINK86) initdir [locals],initdira,diomod
-	$(CMDINFO) $@
+%.o: %.c disk.h Makefile
+	$(CC) $(CFLAGS) -c -o $@ $<
 
-# Recompile after declarations or the object converter change. Old converted
-# objects cannot recover the reserved DATA storage removed by a faulty tool.
-initdir.obj: initdir.pli initdira.dcl diomod.dcl Makefile $(shell command -v $(PLIOBJFIX))
-	$(PLI86) $< \$$dl
-	$(PLIOBJFIX) $@
+%.o: %.asm Makefile
+	$(CC) -target=cpm86 -c -o $@ $<
 
-diomod.obj: diomod.a86 Makefile
-	$(RASM86) $<
+check-unit:
+	python3 test/fault.py
+	python3 test/layout.py
+	python3 test/backend.py
 
-initdira.obj: initdira.a86 Makefile
-	$(RASM86) $<
+check: all check-unit
+	python3 test/check.py
 
-# Remove generated outputs only; preserve sources and reference files.
 clean:
-	rm -f *.sys *.loc *.cmd *.obj *.h86 *.sym *.lin *.lst *.prn
-	rm -f *.loc *.mp? *.lnk
+	$(RM) $(OBJECTS) initdir.cmd

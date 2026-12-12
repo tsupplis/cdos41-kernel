@@ -47,7 +47,7 @@ in the linked PCTMP image.
 | `function` | FUNC1/2/3, screen modules, HELP1/2, FUNC10 (09/10) | Verified build, enabled |
 | `dskmaint` | SQUIDDM1/2/3 + screen/help modules (08/09) | Verified build, enabled; DOSBOOT insertion checked |
 | `hdmaint` | H70.A86 and HD*.LIB, boot/load sectors (10/11) | Pending: flat LBDOS.H86 absent; no older loader substitution, by decision |
-| `initdir` | INITDIR.PLI, INITDIRA/DIOMOD (11) | Verified build, enabled; PL/I recipe/declarations carried over |
+| `initdir.pli` | INITDIR.PLI, INITDIRA/DIOMOD (11) | Original PL/I build retained. The active `initdir` command builds with Aztec C. |
 | `genldr` | GENLDR/LDRBUF.PLM, GENMSG.A86 (10) | Verified build, enabled; missing SCD2 supplied from CCP/M 3.1 archive |
 | `loadccpm` | LOADCCPM.A86 (11) | Verified build, enabled; DOS .COM output |
 | `printmgr` | SPOOL/SPOOLM/SNCHECK.C, UTLASM.A86 (11/09) | Verified build, enabled |
@@ -95,7 +95,7 @@ its historical recipe needs, following the existing per-command layout.
 
 ## Build adaptations and gaps
 
-- INITDIR uses `drplicpm_pc`, `drpli_objfix` and `drplicpm_link`, following
+- The archived `initdir.pli` build uses `drplicpm_pc`, `drpli_objfix` and `drplicpm_link`, following
   the existing CCP/M Makefile. Its missing `diomod.dcl` and `initdira.dcl`
   are unchanged local copies from that project; the 4.1 PL/I and assembly
   sources are retained.

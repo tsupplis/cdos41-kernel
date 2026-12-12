@@ -1,24 +1,38 @@
 # INITDIR
 
-Built from the CDOS 4.1 OEM PL/I sources. The independent release reference
-is `../../base/initdir.cmd`, extracted from `cdos-4.11-4.img`; image and
-file checksums are recorded in `../../base/cdos411.json`.
+Run `INITDIR B:` to prepare an already formatted CP/M directory for timestamping.
+When stamps already exist, INITDIR offers to recover their directory space or
+clear them. Plain INITDIR copies both dates and the password-protection mode
+from each matching extended file control block (XFCB).
 
-## 4.11 assessment
+## Historical handling of protected files
 
-Closed: no command-logic change is needed. All 36,992 bytes match except
-file offsets 8A55h–8A56h: the original contains 0000h and our PL/I runtime
-contains FFFFh. This is DATA:3C25h, the runtime stack-limit word, not code.
+Use `INITDIR B: [LEGACY]` or `INITDIR B: [LEGACY` to reproduce the original
+PL/I command's order-dependent lookup when adding or clearing stamps.
+For normal use, omit the option. Removing stamp entries works the same either way.
 
-Entry at CODE:0005h calls runtime initialization at 1EB8h. On first entry,
-the runtime computes DATA:3C32h + 0400h and writes DATA:3C25h at CODE:1EEBh,
-then installs SS:SP and returns to INITDIR. The alternate allocation-error
-path terminates startup. The initial 0000h/FFFFh value therefore does not
-change the command's normal execution. The read at CODE:2608h belongs to
-runtime stack-space accounting, after initialization.
+For example, two users can have protected files with the same name and different
+dates and protection modes. If their password records occur in reverse order,
+the original INITDIR can find one record and overlook the other. The affected
+file's new timestamp entry then contains zero for both dates and for the
+protection mode, even though its password record is still present. CCP/M
+software reading the timestamp entry can show blank dates and report the file
+as unprotected. During later password-error handling, CCP/M can discard a
+password record whose timestamp entry reports zero protection.
 
-`make check` pins the reference checksum and compares the complete file,
-allowing only these two exact values at that word. It also verifies the
-entry and initialization instructions supporting the exception. No bytes
-are patched or broad ranges ignored. This is binary/runtime equivalence
-validation, not a fresh destructive disk-stamping test.
+Use `[LEGACY]` when you need the historical lookup result. `INITDIR [HELP]`
+displays the syntax and consequences before selecting a disk. Compatibility
+covers the PL/I in-memory matching rule. The original PL/I runtime could
+split the records into batches of a different size when memory was scarce.
+
+## Memory and disk errors
+
+Both modes use two fixed 4 KiB sector buffers and keep up to 32 password
+records in memory. Additional records are looked up on disk. A 2,048-entry
+hard disk directory uses the same workspace as a 64-entry floppy directory.
+
+Before writing, INITDIR reads the directory and checks its entries, protected
+labels and available space. When it needs to compact the directory, it moves
+live entries towards the start, then inserts timestamp slots working backwards
+from the end. A disk error after writing starts can leave a partly converted
+directory. Restore the disk from a backup if this happens.
