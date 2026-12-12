@@ -423,7 +423,7 @@ case handling.
 | `function` | Program function keys | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
 | `gencmd` | Convert H86 output into CMD executables | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
 | `get` | Feed console input from a text file | - | New; shared putget.lib engine, imported from the CCP/M project | Additional tool | KEEP |
-| `genccpm` | Generate and configure the system image | - | Recompiled from CDOS 4.1 and adapted; flag-table fix | No reference | — |
+| `genccpm` | Generate and configure the system image | - | CDOS 4.1 source built with Aztec C | No reference | — |
 | `genldr` | Generate a system loader | - | Recompiled from CDOS 4.1; carried-over SCD2 startup | No reference | — |
 | `hdmaint` | Hard-disk maintenance | 4.11 | Recompiled from CDOS 4.1 with recovered flat LBDOS | Byte-identical | — |
 | `help` | Browse indexed command help | 4.11 | Recompiled from CDOS 4.1; maintained help.dat | Behavior tested | — |

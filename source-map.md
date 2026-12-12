@@ -26,7 +26,7 @@ DSKMAINT, HDMAINT, GENLDR and LOADCCPM on disks 08, 10 and 11.
 | `asm86` | Unchanged CCP/M source build and Makefile | Verified build, enabled |
 | `gencmd` | Unchanged CCP/M source build, Makefile and reference fixture | Verified build and self-host check, enabled |
 | `submit` | Unchanged CCP/M source build and Makefile | Verified build, enabled; live 4.1 execution not yet checked |
-| `genccpm` | GENC1..6.C, GENCCPM.BAT (04) | Verified build, enabled |
+| `genccpm` | GENC1..6.C, GENCCPM.BAT (04) | Aztec C build, enabled |
 | `pip` | Copied existing PIP 4.1-mode source/Makefile | Verified build, enabled |
 | `batch` | BATCH.A86 + TMPMENU/TMPDIR/TMPMENUE (07) | Verified build, enabled |
 | `chset` | MAIN/CHSET/FUNCTION.C, CPMIF.A86 (07) | Aztec C build with a local BDOS adapter |

@@ -221,7 +221,7 @@ doxbufs(txt,bdtitle)
 	    printf("%s\n",bdtitle);
 	    dbufs_display();			/* display */
 	    printf("Drive (<CR> to exit) ? ");
-	    if( gets(cmds)!=cmds || *cmds==NULL ) {	/* they hit <CR>? */
+	    if( readline(cmds,sizeof(cmds))!=cmds || *cmds==NULL ) {	/* they hit <CR>? */
 		if( xiosvalid() ) break;
 		USERR("Please correct drive buffers information\n");
 		press_return();
@@ -473,7 +473,7 @@ asknd(type,zero_ok)
 	if( type==1 ) name="directory"; else name="data";
 	FOREVER {
 	    printf("Number of %s buffers, or drive to share with ? ",name);
-	    gets( cmds );
+	    readline(cmds,sizeof(cmds));
 	    if( cmds[1] != ':' ) {
 		val = atoih(cmds);
 		if( val > 0  &&  val <= 127 ) break;
@@ -517,7 +517,7 @@ askpm(type,pmmax)
     WORD pmmax;
 {
 	REG WORD val;
-	BYTE *cmds[CMDSLEN];
+	BYTE cmds[CMDSLEN];
 	BYTE *name;
 
 	switch(type) { case 1: name="directory"; break; case 2: name="data"; }
@@ -525,7 +525,7 @@ askpm(type,pmmax)
 	    return 0;
 	FOREVER {			/* get input from user */
 	    printf("Maximum %s buffers per process [%x]? ",name,pmmax);
-	    gets( cmds );
+	    readline(cmds,sizeof(cmds));
 	    if( *cmds==NULL )
 		 val = pmmax;		/* default value */
 	    else val = atoih(cmds);
@@ -543,11 +543,11 @@ askpm(type,pmmax)
 askhash()
 {
 	REG WORD val;
-	BYTE *cmds[CMDSLEN], *cp;
+	BYTE cmds[CMDSLEN], *cp;
 
 	FOREVER {
 	    printf("Hashing [yes] ? ");
-	    gets( cmds );
+	    readline(cmds,sizeof(cmds));
 	    if( *cmds == NULL )
 		return TRUE;
 	    for( cp=cmds; *cp; ++cp ) {

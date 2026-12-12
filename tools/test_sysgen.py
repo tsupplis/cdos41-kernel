@@ -33,6 +33,14 @@ def check(path, with_confid=None):
     data_length, data_base = word(image, 10), word(image, 12)
     assert code_base and data_base == code_base + code_length, 'Invalid fixed group addresses'
     assert len(image) >= 128 + (code_length + data_length) * 16, 'Truncated system groups'
+    data_start = 128 + code_length * 16
+    end = data_start + data_length * 16
+    # A full final SYSDAT record made DR C place the trailer at the next record.
+    gap = (-end) % 128 if (data_start + 0x210) % 128 == 0 else 0
+    trailer = bytes(gap) + b'GENCCPM  v4.1  [4/17/85]\n'
+    assert image[end:] == trailer + bytes(-(end + len(trailer)) % 128), (
+        'Incorrect GENCCPM trailer or final record padding'
+    )
     data = image[128 + code_length * 16:128 + (code_length + data_length) * 16]
     assert word(data, 0x40) == code_base, 'SYSDAT OS start disagrees with header'
     assert data_base < word(data, 0x44) <= 0xa000, 'System exceeds conventional memory'

@@ -2937,47 +2937,78 @@
       "sha256": "68d798dbaca4dbc12c7c1ac109d113efa7a159e4e3cc501c38d79a01e8c4630b"
     },
     {
+      "path": "commands/genccpm/portab.h",
+      "origin": "commands/print/portab.h",
+      "sha256": "1fb47467312c81551bde78b88e855c6f1ec2d693670b0b4458b5fbac27d74090",
+      "original_sha256": "339419816542473e7cbec8052c2d48c04b4bebd43c5d29664d169e89a6363567",
+      "modifications": [
+        "Use integer zero as the small-model null pointer constant."
+      ]
+    },
+    {
       "path": "commands/genccpm/genccpm.h",
       "origin": "41SRC_04.IMG.DIR/GENCCPM.H",
-      "sha256": "84496e901ca3d638ae3e1379243630e2a993522674bfb673aed225bac58d0c49"
+      "sha256": "5f8889b8e77a0b95825a977c1e5e5629bf6b90fbdba41334f5010b4d9804eff3",
+      "original_sha256": "84496e901ca3d638ae3e1379243630e2a993522674bfb673aed225bac58d0c49",
+      "modifications": [
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
+      ]
     },
     {
       "path": "commands/genccpm/genc6.c",
       "origin": "41SRC_04.IMG.DIR/GENC6.C",
-      "sha256": "80500e4e2ef6cf17d2767a87205579c84e7c3a2e6cf687addc7d47d2f0edb4d5"
+      "sha256": "0a8d4195ed2ce918e038780157317455a22bfd145cc76bccfb496e15d356aa3b",
+      "original_sha256": "80500e4e2ef6cf17d2767a87205579c84e7c3a2e6cf687addc7d47d2f0edb4d5",
+      "modifications": [
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
+      ]
     },
     {
       "path": "commands/genccpm/genc5.c",
       "origin": "41SRC_04.IMG.DIR/GENC5.C",
-      "sha256": "aa10bf8f6eeba593608c79e2517734666a53ef15c936e6d959dd283c11a174bf",
+      "sha256": "bdc062d9eb497322d4b2d474668472e7d25314161e7f7f500c298bed87c83eaf",
       "original_sha256": "0d49336812ae6a7235c3940ec0ad0f5d3356246abf7b87e3b4349ec4d7feab71",
       "modifications": [
-        "Use literal 0xff for true byte assignments; DRC 1.11 miscompiles char = -1 as zero."
+        "Use literal 0xff for true byte assignments; DRC 1.11 miscompiles char = -1 as zero.",
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
       ]
     },
     {
       "path": "commands/genccpm/genc4.c",
       "origin": "41SRC_04.IMG.DIR/GENC4.C",
-      "sha256": "1dfaf5dcf6a88dbfeccd8a476a42ef814cdb6cec587cccdd761669246ba0b29f"
+      "sha256": "5e4846211aedf9425a1b018bfa3bf25dd794755d37b933d81273f7e13628163f",
+      "original_sha256": "1dfaf5dcf6a88dbfeccd8a476a42ef814cdb6cec587cccdd761669246ba0b29f",
+      "modifications": [
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
+      ]
     },
     {
       "path": "commands/genccpm/genc3.c",
       "origin": "41SRC_04.IMG.DIR/GENC3.C",
-      "sha256": "7291272e3e07e08cadfddd5226423d9604402b545e187a9da2b6ccad09662c54",
+      "sha256": "34b0b641a29eca7ad746dc2a607d22a922026804641704aef2b5b6e93d75fd6a",
       "original_sha256": "2c2b16ac0115ac3aa682771487155465e59d5ceebd861f9b62920411737ce29f",
       "modifications": [
-        "Initialize on-disk RTM flags as explicit FF FF FF bytes, matching the existing CCP/M compiler workaround."
+        "Initialize on-disk RTM flags as explicit FF FF FF bytes, matching the existing CCP/M compiler workaround.",
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
       ]
     },
     {
       "path": "commands/genccpm/genc2.c",
       "origin": "41SRC_04.IMG.DIR/GENC2.C",
-      "sha256": "8e0d3640941e4102c953a38aee85b8c3588c97d824d38cddea22a68a713ac0fc"
+      "sha256": "6cea75db8290ab93a08721552299de70867b23f4369c8389cbd6e16f156db91f",
+      "original_sha256": "8e0d3640941e4102c953a38aee85b8c3588c97d824d38cddea22a68a713ac0fc",
+      "modifications": [
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
+      ]
     },
     {
       "path": "commands/genccpm/genc1.c",
       "origin": "41SRC_04.IMG.DIR/GENC1.C",
-      "sha256": "40535e0bacb86f1dace31399ce38343ea9814bfc64326dfbcafd652c45301abb"
+      "sha256": "bed76c7ee55cd3eec23ba42dabef0c65f6b0cd95da336915c4df32816f333f12",
+      "original_sha256": "40535e0bacb86f1dace31399ce38343ea9814bfc64326dfbcafd652c45301abb",
+      "modifications": [
+        "Adapt the original 4.1 source to Aztec C and preserve the generated system image."
+      ]
     },
     {
       "path": "commands/pip/Makefile",
