@@ -19,6 +19,11 @@ Do not assume the old nine-RSP list applies to 4.1. The identified RSP
 builds here are PIN, CLOCK, PCTMP and CONFID. Boot/load sources reside among
 DSKMAINT, HDMAINT, GENLDR and LOADCCPM on disks 08, 10 and 11.
 
+PCTMP builds its RUNMENU display helpers from `kernel/rsp3/dmsubs.a86`.
+The original RTEK `dmsubs.c` from disk 02 is retained alongside it.
+The assembly reproduces the DR C instructions and external calls byte for byte
+in the linked PCTMP image.
+
 ## Command families
 
 | Directory | Main sources / historical recipe | Status |

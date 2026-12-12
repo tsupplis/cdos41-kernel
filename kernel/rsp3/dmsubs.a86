@@ -1,0 +1,343 @@
+; Resident RUNMENU display helpers.
+; Original C by H. G. Rowley II, Copyright (c) 1984 RTEK Inc.
+; See dmsubs.c for the original routines and the 1985 serial-terminal change.
+;
+; RUNMENU calls DM_INIT before drawing. On a PC console it draws into the
+; saved virtual screen, then calls UPD_PHY to show the menu. A zero segment
+; selects RUNMENU's serial output routines.
+; Reconstructed from its DR C small-model object. Preserve instruction
+; encodings, branch sizes and routine order to reproduce the linked PCTMP.
+; DR C represents intermediate conditions as 0 or 1 in AX. The OR AX,AX
+; tests and jumps through successive labels preserve that code generation.
+; Near C calls push arguments right to left. The caller removes them.
+
+CODE    CSEG
+CGROUP  GROUP   CODE
+
+        public  wm_nrnc,wm_vrvc,wm_sync,UPD_PHY,DM_INIT
+        extrn   WM_PK:near,WM_CALL:near,IO_CALL:near
+
+; Byte offsets into the XIOS virtual-console structure. Each call to
+; WM_PK(0, vc, offset, &word) reads one word via wwcall.a86.
+VS_TOP_LEFT     equ     2
+VS_BOT_RIGHT    equ     4
+VS_WIN_SIZE     equ     12
+VS_VC_SEG       equ     22
+VS_CRT_SEG      equ     24
+VS_TRUE_VIEW    equ     42
+COLOR_BASE      equ     0b800h
+MONO_BASE       equ     0b000h
+IO_SWITCH       equ     07h
+IO_NEW_WINDOW   equ     14h
+
+vc_arg          equ     4
+row_ptr         equ     6
+col_ptr         equ     8
+
+; wm_nrnc(vc, &rows, &cols). Read packed size and both corners.
+; The full screen runs from (0,0) through (23,79) and is reported as 24x80.
+wm_nrnc:
+win_size        equ     -6
+win_tl          equ     -8
+win_br          equ     -10
+
+        push    bp
+        mov     bp,sp
+        sub     sp,10
+        lea     ax,win_tl[bp]
+        push    ax
+        mov     ax,VS_TOP_LEFT
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        lea     ax,win_br[bp]
+        push    ax
+        mov     ax,VS_BOT_RIGHT
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        lea     ax,win_size[bp]
+        push    ax
+        mov     ax,VS_WIN_SIZE
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        ; Return the low byte as columns and the high byte as rows.
+        push    word ptr col_ptr[bp]
+        mov     ax,win_size[bp]
+        and     ax,0ffh
+        pop     bx
+        mov     [bx],ax
+        push    word ptr row_ptr[bp]
+        mov     ax,win_size[bp]
+        and     ax,0ff00h
+        mov     cl,8
+        sar     ax,cl
+        pop     bx
+        mov     [bx],ax
+        ; Both corners are inclusive. Only 0000h..174Fh overrides the
+        ; packed size above (row 17h = 23, column 4Fh = 79).
+        cmp     word ptr win_tl[bp],0
+        jnz     size_not_full
+        cmp     word ptr win_br[bp],0174fh
+        jnz     size_not_full
+        mov     ax,1
+        jmps    size_checked
+size_not_full:
+        sub     ax,ax
+size_checked:
+        or      ax,ax
+        jz      size_done
+        mov     bx,col_ptr[bp]
+        mov     word ptr [bx],80
+        mov     bx,row_ptr[bp]
+        mov     word ptr [bx],24
+size_done:
+        mov     sp,bp
+        pop     bp
+        ret
+
+; wm_vrvc(vc, &row, &col). XIOS packs the visible area's origin into
+; one word (row high, column low). wm_sync expects (1,1) for the upper
+; left, so add one to each zero-based coordinate before returning it.
+wm_vrvc:
+view_pos        equ     -6
+
+        push    bp
+        mov     bp,sp
+        sub     sp,6
+        lea     ax,view_pos[bp]
+        push    ax
+        mov     ax,VS_TRUE_VIEW
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        push    word ptr col_ptr[bp]
+        mov     ax,view_pos[bp]
+        and     ax,0ffh
+        inc     ax
+        pop     bx
+        mov     [bx],ax
+        push    word ptr row_ptr[bp]
+        mov     ax,view_pos[bp]
+        and     ax,0ff00h
+        mov     cl,8
+        sar     ax,cl
+        inc     ax
+        pop     bx
+        mov     [bx],ax
+        mov     sp,bp
+        pop     bp
+        ret
+
+; wm_sync(vc). Refresh the saved virtual screen only if this console is
+; on top, uses the entire physical screen, and shows its upper-left corner.
+wm_sync:
+; Both wm_sync and UPD_PHY use these four frame offsets. IO_CALL reads
+; the XIOS register values through pointers and writes the results back.
+io_ax           equ     -6
+io_bx           equ     -8
+io_cx           equ     -10
+io_dx           equ     -12
+wm_present      equ     -14
+vc_count        equ     -16
+top_vc          equ     -18
+view_row        equ     -20
+view_col        equ     -22
+win_rows        equ     -24
+win_cols        equ     -26
+
+        push    bp
+        mov     bp,sp
+        sub     sp,26
+        lea     ax,top_vc[bp]
+        push    ax
+        lea     ax,vc_count[bp]
+        push    ax
+        lea     ax,wm_present[bp]
+        push    ax
+        ; Window manager returns presence, count and top console.
+        call    WM_CALL
+        add     sp,6
+        mov     ax,vc_arg[bp]
+        cmp     top_vc[bp],ax
+        jz      sync_on_top
+        jmp     sync_done
+sync_on_top:
+        lea     ax,win_cols[bp]
+        push    ax
+        lea     ax,win_rows[bp]
+        push    ax
+        push    word ptr vc_arg[bp]
+        call    wm_nrnc
+        add     sp,6
+        lea     ax,view_col[bp]
+        push    ax
+        lea     ax,view_row[bp]
+        push    ax
+        push    word ptr vc_arg[bp]
+        call    wm_vrvc
+        add     sp,6
+        ; The CRT represents the whole saved image only when this window
+        ; covers 24 rows by 80 columns and the view starts at (1,1).
+        cmp     word ptr win_rows[bp],24
+        jnz     not_full_screen
+        cmp     word ptr win_cols[bp],80
+        jnz     not_full_width
+        cmp     word ptr view_row[bp],1
+        jnz     view_offset
+        cmp     word ptr view_col[bp],1
+        jnz     view_offset
+        mov     ax,1
+        jmps    view_checked
+view_offset:
+        sub     ax,ax
+view_checked:
+        or      ax,ax
+        jz      not_full_width
+        mov     ax,1
+        jmps    width_checked
+not_full_width:
+        sub     ax,ax
+width_checked:
+        or      ax,ax
+        jz      not_full_screen
+        mov     ax,1
+        jmps    screen_checked
+not_full_screen:
+        sub     ax,ax
+screen_checked:
+        or      ax,ax
+        jz      sync_done
+        ; Switching to the console already on top makes XIOS copy the
+        ; physical screen into its saved buffer before RUNMENU draws there.
+        mov     word ptr io_ax[bp],IO_SWITCH
+        mov     word ptr io_cx[bp],0
+        mov     ax,io_cx[bp]
+        mov     io_bx[bp],ax
+        mov     ax,vc_arg[bp]
+        mov     io_dx[bp],ax
+        lea     ax,io_dx[bp]
+        push    ax
+        lea     ax,io_cx[bp]
+        push    ax
+        lea     ax,io_bx[bp]
+        push    ax
+        lea     ax,io_ax[bp]
+        push    ax
+        call    IO_CALL
+        add     sp,8
+sync_done:
+        mov     sp,bp
+        pop     bp
+        ret
+
+; UPD_PHY(vc). Send IO_NEW_WINDOW with both corners to redraw the physical screen.
+UPD_PHY:
+        push    bp
+        mov     bp,sp
+        sub     sp,12
+        lea     ax,io_cx[bp]
+        push    ax
+        mov     ax,VS_TOP_LEFT
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        lea     ax,io_bx[bp]
+        push    ax
+        mov     ax,VS_BOT_RIGHT
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        ; Reapply the current bounds to display the edited buffer in place.
+        ; XIOS takes the top-left corner in CX, bottom-right in BX, and VC in DX.
+        mov     word ptr io_ax[bp],IO_NEW_WINDOW
+        mov     ax,vc_arg[bp]
+        mov     io_dx[bp],ax
+        lea     ax,io_dx[bp]
+        push    ax
+        lea     ax,io_cx[bp]
+        push    ax
+        lea     ax,io_bx[bp]
+        push    ax
+        lea     ax,io_ax[bp]
+        push    ax
+        call    IO_CALL
+        add     sp,8
+        mov     sp,bp
+        pop     bp
+        ret
+
+; DM_INIT(vc). Return zero for a serial terminal. For a PC display,
+; synchronize the virtual console if visible and return its buffer segment in AX.
+; RUNMENU accesses the first character at offset zero in that segment.
+DM_INIT:
+vc_segment      equ     -6
+crt_segment     equ     -8
+
+        push    bp
+        mov     bp,sp
+        sub     sp,8
+        lea     ax,crt_segment[bp]
+        push    ax
+        mov     ax,VS_CRT_SEG
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        ; The CRT segment identifies a PC display (B800h color, B000h mono).
+        ; The separate VS_VC_SEG below is the buffer RUNMENU can write.
+        cmp     word ptr crt_segment[bp],COLOR_BASE
+        jz      known_crt
+        cmp     word ptr crt_segment[bp],MONO_BASE
+        jz      known_crt
+        mov     ax,1
+        jmps    crt_checked
+known_crt:
+        sub     ax,ax
+crt_checked:
+        or      ax,ax
+        jz      init_screen
+        sub     ax,ax
+        jmps    init_done
+init_screen:
+        lea     ax,vc_segment[bp]
+        push    ax
+        mov     ax,VS_VC_SEG
+        push    ax
+        push    word ptr vc_arg[bp]
+        sub     ax,ax
+        push    ax
+        call    WM_PK
+        add     sp,8
+        push    word ptr vc_arg[bp]
+        call    wm_sync
+        inc     sp
+        inc     sp
+        mov     ax,vc_segment[bp]
+init_done:
+        mov     sp,bp
+        pop     bp
+        ret
+
+        end
