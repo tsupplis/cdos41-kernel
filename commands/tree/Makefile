@@ -1,30 +1,29 @@
-# TREE — native DR C and RASM86 build.
-# all builds TREE.CMD; check validates it; clean removes generated outputs.
-DRC86=drccpm_cc
-RASM86=pcdev_rasm86
-DRCLINK86=drccpm_link
-CMDINFO=cmdinfo
-TOOLS=tree.cmd
-OBJECTS=tree.obj os.obj
+# TREE — Aztec C, small-model CP/M-86 command.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
+OBJECTS=tree.o
+
+# Aztec can return success after a warning. Check compiler, assembler and
+# linker output while preserving diagnostics and tool failures.
+define aztec
+@echo "$(CC) $(1)"
+@output=$$($(CC) $(1) 2>&1); status=$$?; \
+ printf '%s\n' "$$output" | awk '{print} tolower($$0) ~ /(^|[ :])warning([ :]|$$)/ {warn=1} END {exit warn}'; \
+ test $$? -eq 0 && test $$status -eq 0
+endef
 
 .PHONY: all check clean
 .DELETE_ON_ERROR:
-all: $(TOOLS)
+all: tree.cmd
+
+tree.cmd: $(OBJECTS)
+	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
+
+%.o: %.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
+
 check: all
-	$(CMDINFO) tree.cmd
+	cmdinfo tree.cmd
 
-tree.cmd: $(OBJECTS) Makefile
-	@$(DRCLINK86) tree=tree,os > tree-link.log 2>&1; result=$$?; cat tree-link.log; test $$result -eq 0
-	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' tree-link.log
-	$(CMDINFO) $@
-
-%.obj: %.c Makefile
-	@$(DRC86) -o$@ $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@! grep -qiE '(^|[[:space:]:])error([[:space:]:]|[0-9]|$$)|[1-9][0-9]* error\(s\) detected|fatal' $*.log
-	@test -s $@
-%.obj: %.a86 Makefile
-	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@grep -qiE 'Number of errors: +0\.' $*.log
-	@test -s $@
 clean:
-	$(RM) *.cmd *.obj *.h86 *.hex *.lst *.sym *.log *.lin *.prn *.mp? *.lnk *.map
+	$(RM) $(OBJECTS) tree.cmd

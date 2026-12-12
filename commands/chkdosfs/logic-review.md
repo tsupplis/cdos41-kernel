@@ -7,7 +7,7 @@ are segment-relative. This compares application logic, not the C runtimes.
 | Area | Original CODE | Maintained C | Assessment |
 |---|---|---|---|
 | Drive/options | 01EE–0428 | `chkdosfs.c` | Deliberate project interface: one mandatory drive, bracket options; slash accepted. Original accepts current/multiple drives and OS-specific switch character. |
-| OS support | 0331, 1B54–1C2B | `native.c`, `os.a86` | Deliberately CDOS 4.1 only; the original also supports DOS Plus. Not a DOS Plus runtime replacement. |
+| OS support | 0331, 1B54–1C2B | `native.c`, `os.asm` | Deliberately CDOS 4.1 only; the original also supports DOS Plus. Not a DOS Plus runtime replacement. |
 | Lock and process state | 0429–04BD, 1BC9–1BF5 | `diskopen`, `diskclose`, KKEEP/KERROR | Improved: check acquisition, recheck open files under lock, restore KEEP/error mode/drive. Refuses any open-drive vector, more restrictive than the original target-drive test. |
 | Geometry/FAT12/FAT16 | 04F5–07F2, 156E–1696 | `geomset`, `fatget`, `fatset` | Same DPB-based addressing and packed entries, checked arithmetic/bounds. Deliberate 512-byte physical-sector scope. |
 | FAT copies | 1744–1830 | `mirrors`, `fatsector` | Improved: compare copies before repair; disagreement blocks all writes. Preserve packed neighbouring FAT12 entries. |

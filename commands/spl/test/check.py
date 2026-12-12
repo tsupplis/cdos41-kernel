@@ -73,10 +73,16 @@ def cases():
         message(1, 2, data=b"E" * 128, faults=1), message(7, 2),
         message(3, 2, faults=8), message(3, 2), message(10, 1),
     ], {}, 6
-    yield "partial-final-write-error", [
-        message(0), message(1, data=b"partial"), message(7, faults=1),
-        message(3), event(0),
-    ], {}, 3
+    for name, payload, append_fault, finish_fault in (
+        ("partial-final-write-error", b"partial", 0, 1),
+        ("full-record-write-error", b"E" * 128, 1, 0),
+        ("spool-close-error", b"final", 0, 32),
+    ):
+        yield name, [
+            message(0), message(1, data=payload, faults=append_fault),
+            message(7, faults=finish_fault), message(3), message(7),
+            message(0), message(1, 1, data=b"next"), message(7, 1),
+        ], {}, 6
     yield "two-devices", [
         message(0), message(7), message(0, device=1), message(7, 1),
         message(3), message(3, 1), event(0), event(1), message(3),
@@ -182,9 +188,16 @@ def check():
                                 if r.startswith(b"DSP") and r[8] == 0]
                     assert dispatch == [0, 2, 3], dispatch
                 elif name == "file-errors":
-                    assert [p[0] for p in outputs] == [2, 2, 0, 2, 1, 0]
-                elif name == "partial-final-write-error":
-                    assert outputs[1][0] == 0
+                    assert [p[0] for p in outputs] == [2, 2, 0, 2, 0, 0]
+                elif name in ("partial-final-write-error", "full-record-write-error", "spool-close-error"):
+                    assert outputs[1][0] == 2, (name, outputs[1][0])
+                    assert outputs[2][1] == 255 and outputs[3][0] == 1
+                    assert outputs[4][:2] == bytes((0, 1)) and outputs[5][0] == 0
+                    dispatch = [r[9] for r in trace if r.startswith(b"DSP") and r[8] == 0]
+                    assert dispatch == [1], (name, dispatch)
+                    first_write = next(i for i, r in enumerate(trace) if r[:1] == b"W")
+                    assert any(r[:1] == b"D" and r[1:] == trace[first_write][1:13]
+                               for r in trace[first_write+1:]), name
                 elif name == "stale-output":
                     assert sum(r == b"T\x0a\0" for r in trace) == 6
             count += 1

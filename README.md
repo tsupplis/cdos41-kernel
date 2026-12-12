@@ -404,7 +404,7 @@ case handling.
 | `chset` | Inspect or change CMD header flags | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Behavior tested | — |
 | `cls` | Clear the terminal screen | - | New; TMP built-in; VT52 ESC-E | Additional tool | — |
 | `copy.exe` | Copy files | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Equivalent | — |
-| `copymenu` | Copy menu definitions | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
+| `copymenu` | Copy menu definitions | 4.11 | CDOS 4.1 source built with Aztec C | Behavior tested | — |
 | `date` | Display or set the date | - | Recompiled from CCP/M-86 3.1 and adapted, Y2K patched | Additional tool | — |
 | `date.exe` | Display or set the date through DOS | 4.11 | Recompiled from CDOS 4.1 and adapted, short-year fix; commands/datetime | Equivalent | — |
 | `dcomp / dcopy` | Compare or copy CP/M/FAT floppies up to 1.44M | - | Ported from PC DOS 1.10; adapted for CDOS and extended floppy geometry | Additional tool | — |
@@ -413,10 +413,10 @@ case handling.
 | `dredix` | Full-screen text editor | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
 | `dform` | Command-line CP/M and DOS FAT12 floppy formatter | — | Adapted from CCP/M-86 DFORM | — | — |
 | `dskmaint` | Format, verify and copy diskettes | 4.11 | Recompiled from CDOS 4.1 with reconstructed 4.11 DOS boot sector and extended DOS formats | Behavior tested | — |
-| `dsp` | Inspect print-spool information | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
+| `dsp` | Despool queued jobs to the printer | 4.11 | CDOS 4.1 source built with Aztec C | Behavior tested | — |
 | `echo` | Write text to the native console | None | New native RASM86 implementation | Additional tool | KEEP |
 | `ed` | Line-oriented text editor | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
-| `editmenu` | Edit menu definitions | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
+| `editmenu` | Edit menu definitions | 4.11 | CDOS 4.1 source built with Aztec C | Behavior tested | — |
 | `era` | Erase files | - | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
 | `eraq` | Erase files with per-file confirmation | 4.11 | Recompiled from CDOS 4.1 | Behavior tested | — |
 | `erase.exe` | Erase files through DOS | 4.11 | Recompiled from CDOS 4.1 | Equivalent | — |
@@ -430,11 +430,11 @@ case handling.
 | `hexcom` | Convert Intel HEX to COM binaries | - | HEXCOM 3.00-compatible C from [tpzasm](https://github.com/johnsonjh/tpzasm) | Additional tool | — |
 | `initdir` | Enable or remove directory date/time stamps | 4.11 | Recompiled from CDOS 4.1 | Equivalent | — |
 | `loadccpm.com` | Load the system from DOS | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Byte-identical | — |
-| `n` | Configure national keyboard, screen and printer tables | 4.11 | Rewritten in C from CDOS 4.11, with byte-identical assembly reference | Behavior tested | — |
+| `n` | Configure national keyboard, screen and printer tables | 4.11 | CDOS 4.11 reconstruction built with Aztec C | Behavior tested | — |
 | `path` | Display or set the DOS search path | 4.11 | Rewritten in assembly from CDOS PATH; shared with TMP/BATCH, legacy source retained | Equivalent | KEEP |
 | `pip` | Copy and transfer files | 4.11 | Recompiled from CDOS 4.1 and adapted | Behavior tested | — |
 | `print` | Print files using Concurrent printer services | - | Recompiled from CCP/M-86 3.1 | Additional tool | — |
-| `printmgr` | Manage print spooling | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Behavior tested | — |
+| `printmgr` | Manage print spooling | 4.11 | CDOS 4.1 source built with Aztec C | Behavior tested | — |
 | `put` | Capture console output into a file | - | New; shared putget.lib engine, imported from the CCP/M project | Additional tool | KEEP |
 | `rdr` | Redirect console input and output together | - | New; shared putget.lib engine, imported from the CCP/M project | Additional tool | KEEP |
 | `redos.com` | Install PC DOS system files on a prepared hard disk | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
@@ -442,12 +442,12 @@ case handling.
 | `ren.exe` | Rename files through DOS | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
 | `sdir` | Detailed, sorted directory listing | 4.11 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
 | `set` | Set file, drive and label attributes | 4.11 | Recompiled from CCP/M-86 3.1, adapted for parity and enhanced with FAT labels and HIDDEN control | Equivalent | — |
-| `setenv` | Display and edit the 1 KB per-console DOS environment | None | New native C implementation for CDOS 4.11 | Additional tool | KEEP |
+| `setenv` | Display and edit the 1 KB per-console DOS environment | None | Native Aztec C implementation for CDOS 4.11 | Additional tool | KEEP |
 | `setport` | Configure serial ports and protocols | 4.11 | Reverse Engineered from CDOS 4.11 and patched | Equivalent | — |
 | `setup` | Customize system hardware settings | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
 | `show` | Display disk space, drive and label information | 4.11 | Recompiled from CCP/M-86 3.1, adapted for parity and enhanced with FAT labels and HIDDEN control | Equivalent | — |
 | `submit` | Run SUB command files | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
-| `spl` | Manage the print spool queues and dispatch jobs to DSP | 4.11 | Reconstructed C from CDOS 4.11; DRC 1.11 build, ASM86 reference retained | Behavior tested | — |
+| `spl` | Manage the print spool queues and dispatch jobs to DSP | 4.11 | Reconstructed C from CDOS 4.11; Aztec C build, ASM86 reference retained | Behavior tested | — |
 | `stop` | List processes and stop a selected entry | 4.11 | Reconstructed PL/M from CDOS 4.11; byte-identical assembly reference retained | Behavior tested | — |
 | [`ver`](commands/ver/) | Display the OS, BDOS version, CPU family, PC-MODE and memory limits | — | Standalone ASM86 command | — | — |
 | `sysdisk` | Display or change the system search path | 4.11 | Recompiled from CDOS 4.1; SD-mode D.A86 wrapper | Byte-identical | — |
@@ -455,8 +455,8 @@ case handling.
 | `time.exe` | Display or set the time through DOS | 4.11 | Reconstructed assembly from CDOS 4.11; release MZ fields restored | Byte-identical | — |
 | `tree` | Directory tree with per-directory file counts and byte totals | None | New C implementation of the DOS Plus interface | Additional tool | — |
 | `type` | Display a text file | 4.11 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
-| `window` | Control console windows from commands | 4.11 | C rewrite, adapted for parity; shared modules in commands/window | Behavior tested | — |
-| `wmenu` | Interactive console-window manager | 4.11 | C rewrite, adapted for parity; shared modules in commands/window | Behavior tested | — |
+| `window` | Control console windows from commands | 4.11 | Aztec C rewrite, adapted for parity; shared modules in commands/window | Behavior tested | — |
+| `wmenu` | Interactive console-window manager | 4.11 | Aztec C rewrite, adapted for parity; shared modules in commands/window | Behavior tested | — |
 ## Y2K utilities
 
 The native DATE(.CMD/.EXE), SDIR and SHOW imports retain the CCP/M project's date fixes.

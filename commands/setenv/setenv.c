@@ -1,113 +1,90 @@
-/* Native SETENV. Environment editing is independent of the far-memory bridge. */
+/* Native CDOS SETENV. Use the original command tail so values retain spaces,
+ * quotes and case. Aztec's regular argv startup would tokenize that input. */
+#include <string.h>
 #include "setenv.h"
-char envbuf[ENV_MAX] = {0}, result[ENV_MAX] = {0};
 
-int upper(c)
-int c;
+extern int bdos(int function, int argument);
+
+static char environment[ENV_MAX];
+static char replacement[ENV_MAX];
+
+static void line(const char *text)
 {
-    if (c >= 'a' && c <= 'z') c -= 'a' - 'A';
-    return c;
+    while (*text)
+        bdos(2, (unsigned char)*text++);
+    bdos(2, '\r');
+    bdos(2, '\n');
 }
 
-/* Match a complete NAME= prefix, never a substring in another name or value. */
-int matches(entry, name, n)
-char *entry, *name;
-int n;
+static void command(char *name)
 {
-    int i;
-    for (i = 0; i < n; ++i)
-        if (!entry[i] || upper(entry[i]) != upper(name[i])) return 0;
-    return entry[n] == '=';
-}
+    char *value, *end;
+    const char *entry;
+    int capacity, found;
 
-/* Return used bytes through the final extra NUL, or -1 for malformed input. */
-int envused(buf, cap)
-char *buf;
-int cap;
-{
-    int i;
-    for (i = 0; i + 1 < cap; ++i)
-        if (!buf[i] && !buf[i+1]) return i + 2;
-    return -1;
-}
-
-/* Build transactionally in result; envbuf is untouched on overflow/error.
-   Empty value deletes. Preserve unrelated entries and the value's exact bytes. */
-int change(name, n, value, cap)
-char *name, *value;
-int n, cap;
-{
-    int i, j, k, end, used;
-    used = envused(envbuf, cap);
-    if (used < 0) return -1;
-    j = 0;
-    for (i = 0; i < used - 1 && envbuf[i]; i = end + 1) {
-        for (end = i; envbuf[end]; ++end) ;
-        if (!matches(envbuf+i, name, n))
-            for (k = i; k <= end; ++k) result[j++] = envbuf[k];
+    while (*name == ' ' || *name == '\t')
+        ++name;
+    for (end = name; *end && *end != '='; ++end) {
+        if ((unsigned char)*end <= ' ') {
+            line("Invalid environment variable name.");
+            return;
+        }
+        if (*end >= 'a' && *end <= 'z')
+            *end -= 'a' - 'A';
     }
-    if (*value) {
-        for (k = 0; value[k]; ++k) ;
-        if (j + n + k + 3 > cap) return -1;
-        for (k = 0; k < n; ++k) result[j++] = upper(name[k]);
-        result[j++] = '=';
-        for (k = 0; value[k]; ++k) result[j++] = value[k];
-        result[j++] = 0;
-    }
-    while (j < cap) result[j++] = 0;
-    return 0;
-}
-
-#ifndef HOST_TEST
-void message(s)
-char *s;
-{
-    while (*s) bdos(2, *s++ & 255);
-}
-void line(s)
-char *s;
-{
-    message(s);
-    message("\r\n");
-}
-main()
-{
-    char tail[129], *name, *value;
-    int i, n, cap, used, assign, found;
-    n = tailread(tail);
-    name = tail;
-    while (*name == ' ' || *name == '\t') ++name;
-    if (name[0] == '[' && upper(name[1]) == 'H' &&
-        upper(name[2]) == 'E' && upper(name[3]) == 'L' &&
-        upper(name[4]) == 'P' && name[5] == ']' && !name[6]) {
+    value = NULL;
+    if (*end == '=') {
+        if (end == name) {
+            line("Missing environment variable name.");
+            return;
+        }
+        *end = '\0';
+        value = end + 1;  /* Empty value deletes. Later '=' signs are data. */
+    } else if (strcmp(name, "[HELP]") == 0) {
         line("SETENV [NAME[=value]]  (empty value removes NAME)");
         return;
     }
-    n = 0;
-    while (name[n] && name[n] != '=') {
-        if (name[n] <= ' ') { line("Invalid environment variable name."); return; }
-        ++n;
-    }
-    assign = name[n] == '=';
-    if (assign && !n) { line("Missing environment variable name."); return; }
-    value = name + n + (assign ? 1 : 0);
-    cap = envread(envbuf);
-    if (cap < 2) {
+
+    capacity = envread(environment, sizeof environment);
+    if (!capacity) {
         line("SETENV requires a supported Concurrent DOS environment.");
         return;
     }
-    used = envused(envbuf, cap);
-    if (used < 0) { line("Invalid environment block; unchanged."); return; }
-    if (assign) {
-        if (change(name,n,value,cap)) { line("Insufficient environment space; unchanged."); return; }
-        envwrite(result);
+    if (env_used(environment, capacity) < 0) {
+        line("Invalid environment block; unchanged.");
         return;
     }
-    found = 0;
-    for (i = 0; i < used-1 && envbuf[i]; ) {
-        if (!n || matches(envbuf+i,name,n)) { line(envbuf+i); found=1; }
-        while (envbuf[i++]) ;
+    if (value) {
+        if (env_change(environment, replacement, capacity, name, value) < 0)
+            line("Insufficient environment space; unchanged.");
+        else
+            envwrite(replacement);
+        return;
     }
-    if (n && !found) line("Environment variable not found.");
+
+    found = 0;
+    for (entry = environment; *entry; entry += strlen(entry) + 1) {
+        if (!*name || env_matches(entry, name)) {
+            line(entry);
+            found = 1;
+        }
+    }
+    if (*name && !found)
+        line("Environment variable not found.");
 }
-#endif
+
+/* Aztec sets up DS and the stack before Croot. The initial DMA contains a
+ * length byte and at most 127 command bytes, without a trailing NUL. */
+void Croot(void)
+{
+    char tail[128];
+    const unsigned char *dma;
+    int length;
+
+    dma = rawtail();
+    length = dma[0] > 127 ? 127 : dma[0];
+    memcpy(tail, dma + 1, length);
+    tail[length] = '\0';
+    command(tail);
+    bdos(0, 0);
+}

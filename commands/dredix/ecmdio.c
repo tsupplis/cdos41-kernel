@@ -3,6 +3,7 @@
 
 
 #include "ctype.h"
+#include "errno.h"
 
 
 
@@ -88,20 +89,22 @@ bufcmd()
 
 VOID
 readfile(name, fresh)
-BYTE name[];
+char name[];
 BOOLEAN fresh;
 /****************************************************************/
 /*								*/
 /*								*/
 /****************************************************************/
 {
-	BOOLEAN first, readok, havemsg;
-	BYTE s[MAXPOS + 1];
+	BOOLEAN first, readok, havemsg, splitline;
+	WORD len, c;
+	char s[MAXPOS + 1];
 	FILE *fil;
 	TLINENUM seekplace;
 
 	readok = FALSE;
 	havemsg = FALSE;
+	splitline = FALSE;
 	if (fresh)
 		seekplace = 1;
 	else
@@ -112,9 +115,11 @@ BOOLEAN fresh;
 	Whome();
 	if (STREQ(name, "") || (fil = fopen(name, "r")) == NULL) {
 		havemsg = TRUE;
+		if (fresh && *name && errno != ENOENT)
+			buffer[curbuf].partial = TRUE;
 		Wmsg("Can't open ");
 		Wmsgx(name);
-		if (fresh)
+		if (fresh && !buffer[curbuf].partial)
 			Wmsgx("; new file assumed");
 	}
 	else {
@@ -122,8 +127,20 @@ BOOLEAN fresh;
 		Wmsgx(name);
 		first = fresh;
 		Whome();
-		while (fgets(s, sizeof(s), fil) != NULL) {
-			s[strlen(s) - 1] = '\0';
+		/* Hold the next character so a full line followed by a newline
+		   produces one editor line, even at exactly MAXPOS bytes. */
+		c = agetc(fil);
+		while (c != EOF) {
+			len = 0;
+			while (c != EOF && c != '\n' && len < MAXPOS) {
+				s[len++] = c;
+				c = agetc(fil);
+			}
+			s[len] = '\0';
+			if (c == '\n')
+				c = agetc(fil);
+			else if (c != EOF)
+				splitline = TRUE;
 			Blapp(s);
 			if (Bfull)
 				break;
@@ -134,6 +151,8 @@ BOOLEAN fresh;
 			}
 		}
 		readok = ferror(fil) == 0;
+		if (fresh && (Bfull || !readok))
+			buffer[curbuf].partial = TRUE;
 		fclose(fil);
 	}
 	Bseek(seekplace, LEFT);
@@ -141,7 +160,7 @@ BOOLEAN fresh;
 	Wshow(1, MAXINT);
 	if (!Bfull && !havemsg)
 		if (readok)
-			Wmsg("Read OK");
+			Wmsg(splitline ? "Read OK; long lines split" : "Read OK");
 		else
 			Wmsg("Read error");
 }
@@ -208,91 +227,159 @@ readin()
 
 
 
+/* Return 1 for a readable file, 0 for a missing file, -1 on error.
+   Never treat a locked file or an I/O failure as permission to replace it. */
+static WORD
+fileexists(name)
+char *name;
+{
+	FILE *fp;
+	fp = fopen(name, "r");
+	if (fp == NULL)
+		return errno == ENOENT ? 0 : -1;
+	return fclose(fp) == 0 ? 1 : -1;
+}
+
+/* Reserve the scratch name before writing. Concurrent's Make File rejects
+   an existing FCB atomically. Plain CP/M-86 needs the preceding existence
+   check. Open the reserved file without truncating or recreating it. */
+static FILE *
+scratch(name)
+BYTE *name;
+{
+	BYTE fcb[36], *p;
+	WORD i, fd;
+	FILE *fp, *fdopen();
+	if (fileexists(name) != 0)
+		return NULL;
+	setmem(fcb, sizeof(fcb), 0);
+	setmem(fcb + 1, 11, ' ');
+	p = name;
+	if (p[1] == ':') {
+		if (*p < 'A' || *p > 'P')
+			return NULL;
+		fcb[0] = *p - 'A' + 1;
+		p += 2;
+	}
+	for (i = 1; i <= 8 && *p && *p != '.'; i++) {
+		if (*p <= ' ' || *p == '?' || *p == '*' || *p == ':' || *p == '/')
+			return NULL;
+		fcb[i] = *p++;
+	}
+	if (i == 1 || *p++ != '.')
+		return NULL;
+	for (i = 9; i <= 11 && *p; i++)
+		fcb[i] = *p++;
+	if (*p || __BDOS(22, fcb) == 255)
+		return NULL;
+	if (__BDOS(16, fcb) == 255)
+		return NULL;
+	fd = open(name, 1);
+	if (fd >= 0) {
+		fp = fdopen(fd, "w");
+		if (fp != NULL)
+			return fp;
+		close(fd);
+	}
+	unlink(name);
+	return NULL;
+}
+
+/* Write the complete replacement in the same directory as the original.
+   Do not reuse a scratch file left by another edit or failed recovery. */
 VOID
 writeout()
-/****************************************************************/
-/*								*/
-/*								*/
-/****************************************************************/
 {
 	TLINENUM i;
 	BYTE *s;
 	FILE *fil;
-	BYTE backname[MAXFNAME + 1], filename[MAXFNAME + 1];
-	WORD namestart, dot, len;
+	char filename[MAXFNAME + 1], backname[MAXFNAME + 5], temp[MAXFNAME + 5];
+	WORD dot, original, backup;
 	BOOLEAN err;
-
-/*if DEMO
-	Wmsg("Demo only--can""t write")
-else*/
 	strcpy(filename, Bfname());
 	while (STREQ(filename, "")) {
 		if (!filecmd())
 			return;
 		strcpy(filename, Bfname());
 	}
+	/* Refusing every existing destination also protects drive aliases and
+	   backup names. A new filename lets the user salvage the loaded text. */
+	if (buffer[curbuf].partial && fileexists(filename) != 0) {
+		Wmsg("Incomplete load; use a new filename");
+		return;
+	}
+	for (dot = strlen(filename); dot > 0 && filename[dot] != '.'; dot--)
+		;
+	if (dot == 0)
+		dot = strlen(filename);
+	/* Avoid wildcard operations or aliases produced by truncating an extension. */
+	if (strlen(filename + dot) > 4) {
+		Wmsg("Invalid file extension");
+		return;
+	}
+	for (i = dot + 1; i < strlen(filename); i++) {
+		if (filename[i] <= ' ' || filename[i] == '?' || filename[i] == '*' ||
+		    filename[i] == ':' || filename[i] == '/') {
+			Wmsg("Invalid file extension");
+			return;
+		}
+	}
 	strcpy(backname, filename);
-	len = strlen(backname);
-	for (dot = len - 1; dot >= 0; dot--)
-		if (backname[dot] == '.')
-			break;
-	if (dot >= 0)
-		SETLEN(backname, dot);
-	strcat(backname, ".BAK");
-	Wmsg("Opening ");
-	Wmsgx(filename);
-	Whome();
-	unlink(backname);
-	rename(filename, backname);
-	if (STREQ(filename, "") || (fil = fopen(filename, "w")) == NULL) {
-		Wmsg("Can't create ");
-		Wmsgx(filename);
+	backname[dot] = 0;
+	strcpy(temp, backname);
+	strcat(backname, STREQ(filename + dot, ".BAK") ? ".BK1" : ".BAK");
+	strcat(temp, STREQ(filename + dot, ".$$$") ? ".$$1" : ".$$$");
+	fil = scratch(temp);
+	if (fil == NULL) {
+		Wmsg("Cannot create temporary file");
 		return;
 	}
 	Wmsg("Writing ");
 	Wmsgx(filename);
 	err = FALSE;
-	for (i = 1; ;i++) {
-		s = Blget(i);
-		if (s == NULL)
+	for (i = 1; (s = Blget(i)) != NULL; i++) {
+		if (fputs((const char *)s, fil) == EOF || aputc('\n', fil) == EOF) {
+			err = TRUE;
 			break;
-		else {
-			Whome();
-			if (fputs(s, fil) == EOF ||
-			  fputc('\n', fil) == EOF) {
-				err = TRUE;
-				break;
-			}
 		}
 	}
-	Whome();
-	if (fputc('\32', fil) == EOF)
+	if (fputc('\32', fil) == EOF || ferror(fil))
 		err = TRUE;
-	if (!err) {
-		if (fclose(fil) == -1)
-			err = TRUE;
-	}
-	else
-		fclose(fil);
-	if (!err) {
-		buffer[curbuf].bmod = FALSE;
-		Wmsg("Written OK");
-	}
-	else {
+	if (fclose(fil) != 0)
+		err = TRUE;
+	if (err) {
+		unlink(temp);
 		Wmsg("Write error");
-		beep();
+		return;
 	}
-/*  Stuff for device full--not detectable by Lattice C
-		Serase(filename);
-		if (backname != "")
-			Srename(backname, filename);
-		helpset("dvcfull");
-		helpcmd;
-		Wmsg("Device full")
-*/
+	original = fileexists(filename);
+	if (original < 0 || (original && buffer[curbuf].partial)) {
+		unlink(temp);
+		Wmsg("Cannot check original");
+		return;
+	}
+	if (original) {
+		backup = fileexists(backname);
+		if (backup < 0 || (backup && unlink(backname) != 0) ||
+		    rename(filename, backname) != 0) {
+			unlink(temp);
+			Wmsg("Cannot back up original");
+			return;
+		}
+	}
+	if (rename(temp, filename) != 0) {
+		if (original && rename(backname, filename) != 0) {
+			Wmsg("Original saved as ");
+			Wmsgx(backname);
+		} else {
+			unlink(temp);
+			Wmsg("Cannot install new file");
+		}
+		return;
+	}
+	buffer[curbuf].bmod = FALSE;
+	Wmsg("Written OK");
 }
-
-
 
 
 BOOLEAN

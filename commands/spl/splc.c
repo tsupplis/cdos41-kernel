@@ -4,7 +4,7 @@
  */
 #include "splc.h"
 
-EXTERN UWORD XDOS(), G_SYSDSK();
+extern UWORD XDOS(), G_SYSDSK();
 
 struct s_sst sst[NSPOOL];
 struct s_dst dst[NDEVICE];
@@ -342,6 +342,7 @@ spdata()
         return 0;
     }
     s = &sst[slot];
+    if (s->flags & 2) return 0;  /* FINISH reports the failed submission. */
     if (dma != buffers[slot])
         setdma(buffers[slot]);
     if (msg.byt_spl > 128)
@@ -349,9 +350,11 @@ spdata()
     for (i = 0; i < msg.byt_spl; ++i) {
         buffers[slot][s->dma_cnt++] = msg.dat_spl[i];
         if (s->dma_cnt == 128) {
-            if (XDOS(F_WRITE, &sfcb[slot]))
-                s->flags |= 2;
             s->dma_cnt = 0;
+            if (XDOS(F_WRITE, &sfcb[slot])) {
+                s->flags |= 2;
+                break;
+            }
             ++s->osize;
             ++s->rsize;
         }
@@ -377,12 +380,25 @@ spfinish()
     s = &sst[slot];
     setdma(buffers[slot]);
     /* Retain dma_cnt and the existing tail bytes: DSP uses the byte count. */
-    if (s->dma_cnt) {
-        XDOS(F_WRITE, &sfcb[slot]);
-        ++s->osize;
-        ++s->rsize;
+    if (s->dma_cnt && !(s->flags & 2)) {
+        if (XDOS(F_WRITE, &sfcb[slot]))
+            s->flags |= 2;
+        else {
+            ++s->osize;
+            ++s->rsize;
+        }
     }
-    XDOS(F_CLOSE, &sfcb[slot]);
+    if ((XDOS(F_CLOSE, &sfcb[slot]) & 255) == 255)
+        s->flags |= 2;
+    /* Publish only a complete, closed file. APPEND has no reply, so FINISH
+     * carries the disk error and releases both the job and submission slot. */
+    if (s->flags & 2) {
+        XDOS(F_DELETE, &sfcb[slot]);
+        freesp(slot);
+        freejob(job);
+        msg.cmd_spl = 2;
+        return 0;
+    }
     sfcb[slot].ft[1] |= 0x80;
     XDOS(F_ATTRIB, &sfcb[slot]);
     s->status = 2;
@@ -400,7 +416,7 @@ spfinish()
     readyin(job);
     jst[job].sst_jst = NONE;
     msg.job_spl = job;
-    msg.cmd_spl = (s->flags & 2) ? 2 : 0;
+    msg.cmd_spl = 0;
     return 0;
 }
 
@@ -681,14 +697,9 @@ splrun()
     }
 }
 
-main()
+/* A background queue server needs no console or command-line startup. */
+void Croot(void)
 {
-    return splrun();
-}
-
-_main()
-{
-    main();
+    splrun();
     XDOS(0, 0);
-    return 0;
 }

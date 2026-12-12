@@ -1,5 +1,7 @@
-/* Wire/disk layouts from ../dsp/spldef.h; DRC uses byte-aligned words. */
-#include <portab.h>
+typedef unsigned char UBYTE;
+typedef unsigned int UWORD;
+/* CDOS queue and disk records contain 16-bit words at odd byte offsets. */
+
 
 #define NSPOOL 8
 #define NDEVICE 16

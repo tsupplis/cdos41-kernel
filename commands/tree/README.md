@@ -15,4 +15,4 @@ whose total byte length overflows 32 bits is reported as an error. Traversal
 rescans the parent after each child, avoiding an unbounded directory list or
 simultaneously open files. Output uses native console calls, so PUT can capture it.
 
-Build with `make`; validate with `make check` and root `make check-tree`.
+Build with Aztec C using `make`; validate with `make check` and root `make check-tree`.

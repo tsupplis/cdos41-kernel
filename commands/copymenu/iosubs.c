@@ -10,6 +10,7 @@
 /*** INCLUDE FILES ***********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #define	 putchar_1(c)	putc_1(c,stdout)
 #include <ctype.h>
 #include "fkeys.h"
@@ -118,7 +119,7 @@ any_key()
 
 getraw() 	/* Raw keyboard get character */
 {
-	return (__BDOS(0x06,0xfd));
+	return (bdos(0x06,0xfd));
 }
 
 /*** CLeaR BUFfer of any type ahead ******************************************/
@@ -126,8 +127,8 @@ getraw() 	/* Raw keyboard get character */
 clrbuf()
 {
 
-	while (  __BDOS( 0x06, 0xfe ) & 0xff != 0 )
-	    __BDOS(0x06, 0xff);
+	while (  bdos( 0x06, 0xfe ) & 0xff != 0 )
+	    bdos(0x06, 0xff);
 }
 /*** Print a STRing on the screen ********************************************/
 
@@ -200,7 +201,7 @@ EXTERN	WORD	vc_segment;			/* seg addr of virt screen */
 EXTERN	BYTE	*cur_attr;			/* current attribute table */
 
 	line_len = p->right - p->left + 1;	/* length of 1 line */
-	length = strlen(string);		/* length of string   */
+	length = strlen((char *)string);		/* length of string   */
 
 	i = 0;					/* string offset */
 	r = p->upper;
@@ -305,7 +306,7 @@ MLOCAL	UBYTE	*ps2;			/* temp pointer to string	*/
 	lastchar = line_len * (p->lower - p->upper + 1); /* last char posn */
 	if (p->type !=3)
 	    string[lastchar--] = '\0';		/* mark string full length */
-	i = strlen(string);			/* blank fill string to max */
+	i = strlen((char *)string);			/* blank fill string to max */
 	while (i <= lastchar)
 	    string[i++] = ' ';
 
@@ -511,7 +512,7 @@ MLOCAL	UBYTE	*ps2;			/* temp pointer to string	*/
 			putchar(BELL);
 		    break;
 
-		case CTL_H:
+		/* Ctrl-H is BACKSPACE. */
 		case CTL_D:			/*;*/
 		case LEFTARROW_KEY:
 		case BACKSPACE:

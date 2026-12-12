@@ -51,6 +51,18 @@ with tempfile.TemporaryDirectory(prefix='chkdosfs-safety-') as temporary:
                 status,out,after,writes=run(b,fix=fix,answers='YYYY')
                 assert status==(2 if fix else 1),(bits,kind,fix,out)
                 assert after==b and not writes,(bits,kind,'unsafe write')
+        for missing in (0,1):
+            b,fat,entry,end,data=fixture(bits)
+            fat(2,end); fat(3,end)
+            entry(0,b'SUB',2,attr=16)
+            entry(0,b'.',2,attr=16,sector=data)
+            entry(1,b'..',0,attr=16,sector=data)
+            entry(2,b'LIVE    TXT',3,512,sector=data)
+            b[data*512+32*missing]=0
+            for answers in ('Y','NY','NN'):
+                status,out,after,writes=run(b,fix=True,answers=answers)
+                assert status==2 and 'Missing directory dot entry' in out,(bits,missing,out)
+                assert after==b and not writes,(bits,missing,answers,'unsafe repair')
     # FAT16 clean-shutdown/hard-error bits are status bits, not corruption.
     for value in (0x3fff,0x7fff,0xbfff,0xffff):
         b,fat,entry,end,data=fixture(16);fat(1,value)

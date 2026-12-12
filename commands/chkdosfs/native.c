@@ -9,6 +9,7 @@ static char queue[22]={0,0,0,0,0,0,0,0,'M','X','d','i','s','k',' ',' '};
 static int held,kept,errmode,selected;
 static unsigned drive,oldrive,spt;
 
+/* Acquisition can fail at any step. Release only state this invocation owns. */
 diskclose()
 {
     if(held) { OSCALL(139,queue); held=0; }
@@ -42,6 +43,7 @@ unsigned d;
         printf("ERROR: Cannot acquire MXdisk.\n"); diskclose(); return 0;
     }
     held=1;
+    /* A file could have opened between the first check and the queue lock. */
     if(KOPEN()) {
         printf("ERROR: Open disk files detected after locking.\n"); diskclose(); return 0;
     }

@@ -1,3 +1,6 @@
+#include <stdlib.h>
+#include <stdio.h>
+
 /* Read the CDOS 4.11 national directory from CCPM.SYS on the current drive. */
 long lseek();
 static char *keyboards[] = {
@@ -51,7 +54,7 @@ main()
 {
     int fd;
     char *error;
-    fd = openb("CCPM.SYS", 0);
+    fd = open("CCPM.SYS", 0);
     if (fd < 0)
         error = "Cannot open CCPM.SYS";
     else {

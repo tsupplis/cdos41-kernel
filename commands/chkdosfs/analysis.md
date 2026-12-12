@@ -110,7 +110,7 @@ The C port should isolate these dependencies in a small assembly module.
 | `fat.c` | Cached FAT12/16 entries, mirrored writes and checked arithmetic |
 | `check.c` | Ownership, directory/chain checks, size/EOF corrections and recovery |
 | `native.c` | CDOS drive/lock lifecycle, physical I/O guard and cleanup |
-| `os.a86` | BDOS/XIOS, DPB discovery and preserved process state |
+| `os.asm` | BDOS/XIOS, DPB discovery and preserved process state |
 
 The production checker and FAT writer also run against disposable host images.
 Native tests use the locally rebuilt CDOS kernel and disposable FAT12 floppies

@@ -1,43 +1,41 @@
-# SETENV — DR C and RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
-
-RASM86=pcdev_rasm86
-DRC86=drccpm_cc
-DRCLINK86=drccpm_link
-CMDINFO=cmdinfo
+# SETENV — Aztec C, small-model CP/M-86 command.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
+HOSTCC=cc
+PYTHON=python3
 CMDMOD=cmdmod
+OBJECTS=setenv.o env.o native.o
 
-TOOLS=setenv.cmd
-OBJECTS=start.obj setenv.obj
+# Aztec can return success after a warning. Check compiler, assembler and
+# linker output while preserving diagnostics and tool failures.
+define aztec
+@echo "$(CC) $(1)"
+@output=$$($(CC) $(1) 2>&1); status=$$?; \
+ printf '%s\n' "$$output" | awk '{print} tolower($$0) ~ /(^|[ :])warning([ :]|$$)/ {warn=1} END {exit warn}'; \
+ test $$? -eq 0 && test $$status -eq 0$(if $(2), && printf '%s\n' "$$output" | $(2))
+endef
 
 .PHONY: all check clean
 .DELETE_ON_ERROR:
+all: setenv.cmd
 
-all: $(TOOLS)
-check: all setenv.c setenv.h hostcheck.c
-	$(CMDINFO) setenv.cmd
-	@python3 -c "from pathlib import Path; assert Path('setenv.cmd').read_bytes()[127] & 2, 'Expected CMD TAIL=KEEP flag'"
-	$(CC) -std=gnu89 -DHOST_TEST -Wno-deprecated-non-prototype setenv.c hostcheck.c -o hostcheck
+setenv.cmd: $(OBJECTS) cmdsize.py
+	$(call aztec,-target=cpm86 -o $@ $(OBJECTS),$(PYTHON) cmdsize.py $(CMDMOD) $@)
+	$(CMDMOD) -f 1=1 $@
+
+%.o: %.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
+
+%.o: %.asm Makefile
+	$(call aztec,-target=cpm86 -c -o $@ $<)
+
+check: all hostcheck
+	cmdinfo setenv.cmd
+	@$(PYTHON) -c "from pathlib import Path; assert Path('setenv.cmd').read_bytes()[127] & 2, 'Expected TAIL=KEEP'"
 	./hostcheck
 
-setenv.cmd: $(OBJECTS) Makefile
-	@$(DRCLINK86) 'setenv=start,setenv' > setenv-link.log 2>&1; result=$$?; cat setenv-link.log; test $$result -eq 0
-	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' setenv-link.log
-	@test -s $@
-	$(CMDMOD) -f 1=1 $@
-	$(CMDINFO) $@
-
-start.obj: start.a86 Makefile
-	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@grep -qiE 'Number of errors: +0\.' $*.log
-	@test -s $@
-
-%.obj: %.c Makefile $(wildcard *.h)
-	@$(DRC86) -o$@ $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@! grep -qiE '(^|[[:space:]:])error([[:space:]:]|[0-9]|$$)|[1-9][0-9]* error\(s\) detected|fatal' $*.log
-	@test -s $@
+hostcheck: setenv.c env.c setenv.h hostcheck.c Makefile
+	$(HOSTCC) -std=c89 -Wall -Wextra -Werror setenv.c env.c hostcheck.c -o $@
 
 clean:
-	$(RM) *.sys *.loc *.cmd *.obj *.h86 *.sym *.lin *.lst *.prn ccpmtest.img *.log
-	$(RM) *.mp? *.lnk *.map
-	$(RM) *.exe hostcheck clears.l86
+	$(RM) $(OBJECTS) setenv.cmd hostcheck

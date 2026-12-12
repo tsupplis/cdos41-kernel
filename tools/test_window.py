@@ -69,6 +69,9 @@ def session(v):
         "2",
         "::",
     )
+    # Exercise replacement as well as creation on the FAT test drive.
+    (D / "old.sub").write_bytes(b"Previous snapshot\r\n\x1a")
+    run("mcopy", "-i", "fat.img", "old.sub", "::before.sub")
     for n in ["window", "wmenu"]:
         src = (
             R / "base" / (n + ".cmd")
@@ -142,6 +145,9 @@ def session(v):
         )
     for name in ["before.sub", "small.txt", "whole.txt", "after.sub"]:
         run("mcopy", "-o", "-i", "fat.img", "::" + name, name)
+    assert b"Previous snapshot" not in (D / "before.sub").read_bytes()
+    names = run("mdir", "-b", "-i", "fat.img", "::").stdout.lower()
+    assert b"before.w$" not in names and b"before.b$" not in names
     print(v, "done", flush=True)
 
 

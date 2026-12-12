@@ -1,31 +1,47 @@
-# DSP — local command build.
-# all builds the declared tools; check validates them; clean removes generated files.
-.PHONY: all check clean
-
-CMDINFO=cmdinfo
-RASM86=pcdev_rasm86
-DRC86=drccpm_cc
-DRCLINK86=drccpm_link
-RM=rm -f
-
+# DSP — Aztec C, small-model CP/M-86 command.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
 TOOLS=dsp.cmd
+OBJECTS=dsp.o dspm.o native.o
 
+# Aztec can return success after a warning. Check compiler, assembler and
+# linker output while preserving diagnostics and tool failures.
+define aztec
+@echo "$(CC) $(1)"
+@output=$$($(CC) $(1) 2>&1); status=$$?; \
+ printf '%s\n' "$$output" | awk '{print} tolower($$0) ~ /(^|[ :])warning([ :]|$$)/ {warn=1} END {exit warn}'; \
+ test $$? -eq 0 && test $$status -eq 0
+endef
+
+.PHONY: all check clean
+.DELETE_ON_ERROR:
 all: $(TOOLS)
 
-dsp.cmd: dsp.obj dspm.obj utlasm.obj Makefile
-	$(DRCLINK86) 'dsp,dspm,utlasm[data[max[c4]]]'
-	$(CMDINFO) $@
+$(TOOLS): $(OBJECTS)
+	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
+	# Preserve the resident server's original data and stack allocation.
+	cmdmod -n c40 -m c40 $@ 1
 
-utlasm.obj: utlasm.a86 Makefile
-	$(RASM86) $<
+%.o: %.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
-%.obj: %.c Makefile $(wildcard *.h)
-	$(DRC86) -o$@ $<
+%.o: %.asm Makefile
+	$(call aztec,-target=cpm86 -c -o $@ $<)
+
+check: all
+	cmdinfo $(TOOLS)
 
 clean:
-	$(RM) *.sys *.loc *.cmd *.obj *.h86 *.sym *.lin *.lst *.prn ccpmtest.img *.log
-	$(RM) *.loc *.mp? *.lnk *.map
+	$(RM) $(OBJECTS) $(TOOLS) output.o output.cmd
 
-# Structural validation; byte comparisons or runtime checks are separate where available.
-check: all
-	@set -e; for file in $(TOOLS); do $(CMDINFO) $$file; done
+# Link the production despooler to a deterministic queue and printer.
+check: check-output
+.PHONY: check-output
+check-output: output.cmd
+	@out=$$(emu2 ./output.cmd) && printf '%s\n' "$$out" && printf '%s\n' "$$out" | grep -q 'PASS: 16 printer copies'
+
+output.o: test/output.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
+
+output.cmd: dsp.o dspm.o output.o
+	$(call aztec,-target=cpm86 -o $@ $^)

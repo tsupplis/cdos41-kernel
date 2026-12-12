@@ -11,6 +11,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #include "menu.h"
 #include "fkeys.h"
 #include "iosubs.h"
@@ -79,7 +80,7 @@ cmed_01(cur_step)
 {
 	WORD	ret;		    /* temp */
 	WORD	i;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 EXTERN	WORD	m1_fd;		    /* source file number */
 EXTERN	WORD	m2_fd;		    /* destination file number */
@@ -171,7 +172,7 @@ EXTERN	struct	field	cmuf_01[];	    /* cmed screen 1 fields */
 		    cur_step = C1_OPEN_DEST;
 		    break;
 		}
-		m1_fd = openb(m1_name, READWRITE);  /* open the file */
+		m1_fd = open(m1_name, READWRITE);  /* open the file */
 		if (m1_fd < 0)
 		{
 		    cur_step = C1_NO_SRCE;	/* can't open source */
@@ -216,7 +217,7 @@ EXTERN	struct	field	cmuf_01[];	    /* cmed screen 1 fields */
 		    cur_step = C1_GET_NAMES;
 		    break;
 		}
-		m2_fd = openb(m2_name, READWRITE);  /* open the file */
+		m2_fd = open(m2_name, READWRITE);  /* open the file */
 		if (m2_fd < 0)
 		{
 		    cur_step = C1_NO_DEST;	/* can't open dest */
@@ -487,6 +488,18 @@ MLOCAL	WORD	cur_step;			/* current step */
     /*	have a destination menu entry */
 
     ret = wr_mnu(m2_fd, mp);			/* write the menu */
+    if (ret) {
+        dst_rec[dest_menu_num] = ret;
+        upd_dir(dst_dir, dest_menu_num, menu_name);
+        if (wr_dir(m2_fd, dst_dir, dst_rec) == FAILURE) {
+            /* Stop the batch: its cached directory may differ from disk. */
+            scr_beg();
+            p_msgs(cmu_03d, cmuc_03d);
+            scr_end();
+            any_key();
+            clean_up();
+        }
+    }
     if (ret == 0)
     {
 	scr_beg();
@@ -496,9 +509,6 @@ MLOCAL	WORD	cur_step;			/* current step */
 	return (FAILURE);
     }
 
-    dst_rec[dest_menu_num] = ret;		/* store the location */
-    upd_dir(dst_dir, dest_menu_num, menu_name); /* update directory */
-    wr_dir (m2_fd, dst_dir, &dst_rec[0]);	/* write directory */
     return(SUCCESS);				/* return a hero */
 
 }   /* cmed_03() /*

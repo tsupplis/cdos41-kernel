@@ -7,7 +7,7 @@
 /*  last mod:  5 MAR 85...JMB...serial terminal support			    */
 /*  new source lines -> "/*;"						    */
 
-#include <portab.h>
+#include "portab.h"
 #include "scrsubs.h"
 #include <attr.h>
 #include "edupmsgs.h"		/*; keyboard-specific msgs. */
@@ -22,10 +22,10 @@ struct  scr_msg     title =
 
 struct  scr_msg     med_00a[] =
 {
-    { 09, 05, 1, BKG_A, "Please Select:" }
+    { 9, 05, 1, BKG_A, "Please Select:" }
    ,{ 18, 07, 1, OPT_A, sq_msg_1 }
-   ,{ 18, 08, 1, OPT_A, sq_msg_2 }
-   ,{ 18, 09, 1, OPT_A, sq_msg_3 }
+   ,{ 18, 8, 1, OPT_A, sq_msg_2 }
+   ,{ 18, 9, 1, OPT_A, sq_msg_3 }
    ,{ 18, 10, 1, OPT_A, sq_msg_4 }
    ,{ 18, 11, 1, OPT_A, " Esc Exit Editmenu       " }
 };
@@ -86,7 +86,7 @@ struct  scr_msg     med_01g[] =
 
 struct  scr_msg     med_01h[] =
 {
-    {  3, 10, 1, ERR_A, "Menu corrupted, menu deleted.  Press [ANY KEY]" }
+    {  3, 10, 1, ERR_A, "Cannot read menu.  Press [ANY KEY]" }
 };
         WORD    medc_01h = MSG_CNT(med_01h);  /* number of elements in screen */
 
@@ -171,7 +171,7 @@ struct  scr_msg     med_04f[] =
 struct  scr_msg     med_04g[] =
 {
     { 00, 23, 1, BKG_A, "  Black  " }
-   ,{ 09, 23, 1, BKG_A, "  Blue   " }
+   ,{ 9, 23, 1, BKG_A, "  Blue   " }
    ,{ 18, 23, 1, BKG_A, "  Green  " }
    ,{ 27, 23, 1, BKG_A, "   Red   " }
    ,{ 36, 23, 1, BKG_A, "  Cyan   " }
@@ -206,8 +206,8 @@ he Previous Screen" }
    ,{ 07, 05, 1, BKG_A, sq_msg_12 }
    ,{ 07, 06, 1, BKG_A, sq_msg_13 }
    ,{ 07, 07, 1, BKG_A, sq_msg_14 }
-   ,{ 07, 08, 1, BKG_A, sq_msg_15 }
-   ,{ 07, 09, 1, BKG_A, sq_msg_16 }
+   ,{ 07, 8, 1, BKG_A, sq_msg_15 }
+   ,{ 07, 9, 1, BKG_A, sq_msg_16 }
    ,{ 07, 10, 1, BKG_A, sq_msg_17 }
    ,{ 07, 11, 1, BKG_A, sq_msg_18 }
    ,{ 07, 12, 1, BKG_A, sq_msg_19 }
@@ -245,7 +245,7 @@ hange them. " }
    ,{ 03, 06, 1, BKG_A, "underline off; blink off; black background; and white \
 foreground.  The" }
    ,{ 03, 07, 1, BKG_A, "Special Effect symbols are:" }
-   ,{ 06, 09, 1, BKG_A, "\\  to start or end reverse video." }
+   ,{ 06, 9, 1, BKG_A, "\\  to start or end reverse video." }
    ,{ 06, 10, 1, BKG_A, "_  to start or end underline (Monochrome Display only)\
 ."    }
    ,{ 06, 11, 1, BKG_A, "}  to start or end bright display." }
@@ -265,7 +265,7 @@ w)." }
 };
         WORD    medc_07a = MSG_CNT(med_07a);  /* number of elements in screen */
 
-/*** MED screen 08 **********************************************************/
+/*** MED screen 8 **********************************************************/
 
 struct  scr_msg     med_08a[] =
 {
@@ -276,15 +276,15 @@ struct  scr_msg     med_08a[] =
 mat? (Y/N)" }
    ,{ 03, 06, 1, BKG_A, "Save and restore default drive? (Y/N)           " }
    ,{ 03, 07, 1, BKG_A, "Save and restore User number ? (Y/N)            " }
-/* ,{ 03, 08, 1, BKG_A, "Save and restore path? (Y/N)                    " }*/
-/* ,{ 03, 09, 1, BKG_A, "Save and restore map? (Y/N)                     " }*/
+/* ,{ 03, 8, 1, BKG_A, "Save and restore path? (Y/N)                    " }*/
+/* ,{ 03, 9, 1, BKG_A, "Save and restore map? (Y/N)                     " }*/
    ,{ 03, 11, 1, BKG_A, "Command to execute at start of menu:            " }
    ,{ 03, 15, 1, BKG_A, "Command to execute at end of menu:              " }
    ,{ 03, 20, 1, OPT_A, sq_msg_30 }
 };
         WORD    medc_08a = MSG_CNT(med_08a);  /* number of elements in screen */
 
-/*** MED screen 09 **********************************************************/
+/*** MED screen 9 **********************************************************/
 
 struct  scr_msg     med_09a[] =
 {
@@ -296,7 +296,7 @@ ssignment: the" }
 enter more than one" }
    ,{ 03, 05, 1, BKG_A, "command on a line if you seperate them with an '!'." }
    ,{ 03, 07, 1, BKG_A, "The Command Types are:" }
-   ,{ 02, 09, 1, BKG_A, "    A - Application command line in its complete form."
+   ,{ 02, 9, 1, BKG_A, "    A - Application command line in its complete form."
  }
    ,{ 02, 10, 1, BKG_A, "    O - Command line with Options to be entered by\
  the user at run time." }
@@ -328,7 +328,7 @@ struct  scr_msg     med_10a[] =
    ,{ 01, 02, 1, BKG_A, " 1" }
    ,{ 01, 04, 1, BKG_A, " 2" }
    ,{ 01, 06, 1, BKG_A, " 3" }
-   ,{ 01, 08, 1, BKG_A, " 4" }
+   ,{ 01, 8, 1, BKG_A, " 4" }
    ,{ 01, 10, 1, BKG_A, " 5" }
    ,{ 01, 12, 1, BKG_A, " 6" }
    ,{ 01, 14, 1, BKG_A, " 7" }
@@ -432,4 +432,52 @@ struct  scr_msg     med_nna[] =
 };
         WORD    medc_NNa = MSG_CNT(med_NNa);  /* number of elements in screen */
 
+
+/* Install the keyboard legends without assuming linker ordering of arrays. */
+void serial_messages(void)
+{
+    static struct { char *screen, *serial; } legends[] = {
+        {sq_msg_1, ser_msg_1},
+        {sq_msg_2, ser_msg_2},
+        {sq_msg_3, ser_msg_3},
+        {sq_msg_4, ser_msg_4},
+        {sq_msg_5, ser_msg_5},
+        {sq_msg_6, ser_msg_6},
+        {sq_msg_7, ser_msg_7},
+        {sq_msg_8, ser_msg_8},
+        {sq_msg_9, ser_msg_9},
+        {sq_msg_10, ser_msg_10},
+        {sq_msg_11, ser_msg_11},
+        {sq_msg_12, ser_msg_12},
+        {sq_msg_13, ser_msg_13},
+        {sq_msg_14, ser_msg_14},
+        {sq_msg_15, ser_msg_15},
+        {sq_msg_16, ser_msg_16},
+        {sq_msg_17, ser_msg_17},
+        {sq_msg_18, ser_msg_18},
+        {sq_msg_19, ser_msg_19},
+        {sq_msg_20, ser_msg_20},
+        {sq_msg_21, ser_msg_21},
+        {sq_msg_22, ser_msg_22},
+        {sq_msg_23, ser_msg_23},
+        {sq_msg_24, ser_msg_24},
+        {sq_msg_25, ser_msg_25},
+        {sq_msg_26, ser_msg_26},
+        {sq_msg_27, ser_msg_27},
+        {sq_msg_28, ser_msg_28},
+        {sq_msg_29, ser_msg_29},
+        {sq_msg_30, ser_msg_30},
+        {sq_msg_31, ser_msg_31},
+        {sq_msg_32, ser_msg_32},
+        {sq_msg_33, ser_msg_33},
+        {sq_msg_34, ser_msg_34},
+        {sq_msg_35, ser_msg_35},
+        {sq_msg_36, ser_msg_36},
+        {sq_msg_37, ser_msg_37},
+        {sq_msg_38, ser_msg_38}
+    };
+    unsigned i;
+    for (i = 0; i < sizeof(legends) / sizeof(legends[0]); ++i)
+        strcpy(legends[i].screen, legends[i].serial);
+}
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   

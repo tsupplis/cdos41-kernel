@@ -1,46 +1,46 @@
-# SPL — local command build.
-# all builds the declared tools; check validates them; clean removes generated files.
-.PHONY: all check cbuild check-c check-live clean
-
-CMDINFO=cmdinfo
-RASM86=pcdev_rasm86
-DRC86=drccpm_cc
-DRCLINK86=drccpm_link
-RM=rm -f
-ASM86=cpm86_asm86
-GENCMD=cpm86_gencmd
-PYTHON=python3
-
+# SPL — Aztec C, small-model CP/M-86 command.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
 TOOLS=spl.cmd
+OBJECTS=splc.o native.o
 
+# Aztec can return success after a warning. Check compiler, assembler and
+# linker output while preserving diagnostics and tool failures.
+define aztec
+@echo "$(CC) $(1)"
+@output=$$($(CC) $(1) 2>&1); status=$$?; \
+ printf '%s\n' "$$output" | awk '{print} tolower($$0) ~ /(^|[ :])warning([ :]|$$)/ {warn=1} END {exit warn}'; \
+ test $$? -eq 0 && test $$status -eq 0
+endef
+
+.PHONY: all check clean cbuild check-c check-live
+.DELETE_ON_ERROR:
 all: $(TOOLS)
 
-spl.cmd: splc.cmd Makefile
+splc.cmd: $(OBJECTS)
+	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
+	# Preserve the resident server's original data and stack allocation.
+	cmdmod -n 1400 -m 1400 $@ 1
+
+spl.cmd: splc.cmd
 	cp $< $@
 
-cbuild: splc.cmd
+%.o: %.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
-splc.cmd: splc.obj utlasm.obj Makefile
-	$(DRCLINK86) 'splc,utlasm[data[max[140]]]'
-	$(CMDINFO) $@
+%.o: %.asm Makefile
+	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-utlasm.obj: utlasm.a86 Makefile
-	$(RASM86) $<
-
-%.obj: %.c Makefile $(wildcard *.h)
-	$(DRC86) -o$@ $<
-
-clean:
-	$(RM) *.sys *.loc *.cmd *.obj *.h86 *.sym *.lin *.lst *.prn ccpmtest.img *.log
-	$(RM) *.loc *.mp? *.lnk *.map
-
-# Structural validation; byte comparisons or runtime checks are separate where available.
-check: all check-c
-	@set -e; for file in $(TOOLS); do $(CMDINFO) $$file; done
+check: all
+	cmdinfo $(TOOLS)
 	cmp spl.cmd splc.cmd
 
+check: check-c
+cbuild: splc.cmd
 check-c: all
-	$(PYTHON) test/check.py
-
+	python3 test/check.py
 check-live: all
-	$(PYTHON) test/live.py
+	python3 test/live.py
+
+clean:
+	$(RM) $(OBJECTS) $(TOOLS) splc.cmd

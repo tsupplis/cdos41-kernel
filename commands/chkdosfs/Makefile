@@ -1,36 +1,37 @@
-# CHKDOSFS — native DR C and RASM86 build.
-# all builds CHKDOSFS.CMD; check validates it; clean removes generated outputs.
-DRC86=drccpm_cc
-RASM86=pcdev_rasm86
-DRCLINK86=drccpm_link
-CMDINFO=cmdinfo
-TOOLS=chkdosfs.cmd
-OBJECTS=chkdosfs.obj fat.obj check.obj native.obj os.obj
+# CHKDOSFS — Aztec C, small-model CP/M-86 command.
+CC=aztec43_acc
+CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
+PYTHON=python3
+OBJECTS=chkdosfs.o fat.o check.o native.o os.o
 
-.PHONY: all check check-c check-live clean
+# Aztec can return success after a warning. Check compiler, assembler and
+# linker output while preserving diagnostics and tool failures.
+define aztec
+@echo "$(CC) $(1)"
+@output=$$($(CC) $(1) 2>&1); status=$$?; \
+ printf '%s\n' "$$output" | awk '{print} tolower($$0) ~ /(^|[ :])warning([ :]|$$)/ {warn=1} END {exit warn}'; \
+ test $$? -eq 0 && test $$status -eq 0
+endef
+
+.PHONY: all check clean check-c check-live
 .DELETE_ON_ERROR:
-all: $(TOOLS)
+all: chkdosfs.cmd
+
+chkdosfs.cmd: $(OBJECTS)
+	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
+
+%.o: %.c Makefile $(wildcard *.h)
+	$(call aztec,$(CFLAGS) -c -o $@ $<)
+
+%.o: %.asm Makefile
+	$(call aztec,-target=cpm86 -c -o $@ $<)
+
 check: all check-c
 	$(PYTHON) test/parameters.py
-	$(CMDINFO) chkdosfs.cmd
+	cmdinfo chkdosfs.cmd
 
-chkdosfs.cmd: $(OBJECTS) Makefile
-	@$(DRCLINK86) chkdosfs=chkdosfs,fat,check,native,os > chkdosfs-link.log 2>&1; result=$$?; cat chkdosfs-link.log; test $$result -eq 0
-	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' chkdosfs-link.log
-	$(CMDINFO) $@
-
-%.obj: %.c Makefile chkdosfs.h
-	@$(DRC86) -o$@ $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@! grep -qiE '(^|[[:space:]:])error([[:space:]:]|[0-9]|$$)|[1-9][0-9]* error\(s\) detected|fatal' $*.log
-	@test -s $@
-%.obj: %.a86 Makefile
-	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
-	@grep -qiE 'Number of errors: +0\.' $*.log
-	@test -s $@
 clean:
-	$(RM) *.cmd *.obj *.h86 *.hex *.lst *.sym *.log *.lin *.prn *.mp? *.lnk *.map
-
-PYTHON=python3
+	$(RM) $(OBJECTS) chkdosfs.cmd
 
 check-c: all
 	$(PYTHON) test/check.py

@@ -34,7 +34,7 @@ DSKMAINT, HDMAINT, GENLDR and LOADCCPM on disks 08, 10 and 11.
 | `rmdir` | ZD-mode wrapper plus unchanged D/PATH/DERROR.A86 (07) | Verified build, enabled |
 | `sysdisk` | SD-mode wrapper plus unchanged D/PATH/DERROR.A86 (07) | Verified build, enabled |
 | `mkdir` | MKDIR/PATH/DERROR.A86 (11/07) | Verified build, enabled |
-| `dredix` | C editor modules + UTIL/WMCA/WWCALL, DREDIX.INP (08) | Verified build, enabled |
+| `dredix` | C editor modules + UTIL/WMCA/WWCALL, DREDIX.INP (08) | Aztec C build with translated assembly adapters |
 | `dsp` | DSP/DSPM.C, UTLASM.A86 (09) | Verified build, enabled |
 | `spl` | Reconstructed SPLC.C/SPLC.H, DSP's UTLASM.A86 | Default DRC 1.11 build; paired machine-code and live CDOS tests; byte-identical ASM86 reference retained |
 | `era` | 4.1 ERAQ.PLM/SCD3 + adapted CCP/M ERA.PLM | ERA and ERAQ build together; old eraq directory consolidated |
@@ -71,9 +71,9 @@ WINDOW or WMENU source builds under those names. This is not proof that each
 is needed unchanged: some functionality belongs to the 4.1 TMP or new tools.
 ASM86, GENCMD and SUBMIT were already copied locally. ASM80, REN, SYSTAT,
 WINDOW/WMENU, DATE.CMD, SDIR, SHOW, HEXCOM, PRINT, SET, TYPE, DIR, ED and
-DCOPY/DCOMP are now imported with their Makefiles. PRINT adds build diagnostic
-and output checks; its C/assembly sources are unchanged. Existing 4.1
-CHSET is retained. ERA and ERAQ share a directory and the local 4.1 startup.
+DCOPY/DCOMP are now imported with their Makefiles. PRINT shares the Aztec C
+build with CCP/M-86.
+Existing 4.1 CHSET is retained. ERA and ERAQ share a directory and the local 4.1 startup.
 HELP.DAT uses the CCP/M baseline, with local SDIR option/directory updates.
 SDIR is recompiled from CCP/M-86 3.1 and adapted for parity: its OEM comparison,
 DOS directory display and restored SHORT/HELP options are documented in
@@ -243,6 +243,5 @@ ERA needs no algorithm change: normalized executable source agrees with its
 CCP/M input and the ERAQ 3.1/4.1 comparison. REN's twelve command checks and
 SYSTAT's ten report/continuous-mode checks pass; SYSTAT now uses fixed DATA.
 WINDOW/WMENU require CDOS 1..4 numbering, native menu/status handling and
-export corrections, recorded in their tool README. PRINT remains the original
-CCP/M C import; there is no CDOS PRINT binary parity task. Native ERAQ is not
-an import and is unchanged.
+export corrections, recorded in their tool README. PRINT derives from the
+CCP/M C sources. Native ERAQ is not an import and is unchanged.

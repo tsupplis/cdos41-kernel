@@ -153,6 +153,7 @@ check-rtc: kernel
 
 .PHONY: check-setenv
 check-setenv: all
+	$(MAKE) -C media cdos86base.img
 	python3 commands/setenv/test/test_setenv.py
 
 # Execute historical recovery regressions against the locally built components.

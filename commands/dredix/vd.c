@@ -1,12 +1,14 @@
 #include "stdio.h"
+#include <regs.h>
 
 
 
-#include "caparm.h"
+
 
 
 
 #include "common.h"
+#include "caparm.h"
 
 
 
@@ -232,9 +234,9 @@ BYTE att;
 	/* set up copy src to point at string */
 
 	temp = ((row * 80) + col) * 2;
-	src.ca_choffset = pstring;
+	src.ca_choffset = (UWORD)pstring;
 	src.ca_chsegment = ds;
-	src.ca_atoffset = &att;
+	src.ca_atoffset = (UWORD)&att;
 	src.ca_atsegment = ds;
 	src.ca_chcoladj = 1;
 	src.ca_atcoladj = 0;
@@ -482,7 +484,7 @@ WORD row, col;
 /*								*/
 /****************************************************************/
 {
-	static BYTE *bf = "Yrc";
+	static char bf[] = "Yrc";
 
 	bf[2] = (BYTE)(31 + row);
 	bf[3] = (BYTE)(31 + col);
@@ -754,7 +756,7 @@ cpcdos_init()
 /*								*/
 /****************************************************************/
 {
-	BYTE *ptemp;
+	struct SREGS segments;
 
 
 	__BDOS(C_DELIMIT, '\0');
@@ -770,8 +772,8 @@ cpcdos_init()
 
 	/* figure out your current data segment */
 
-	ptemp = 9;
-	ds = *ptemp++ + (*ptemp << 8);
+	segread(&segments);
+	ds = segments.ds;
 
 	/* get virtual console number */
 

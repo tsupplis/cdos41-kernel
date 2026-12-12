@@ -48,7 +48,8 @@
 */
 
 
-#include	"stdio.h"
+#include <stdio.h>
+#include "spool.h"
 
 
 
@@ -56,7 +57,12 @@
 
 
 
-#include	"ctype.h"
+#include <ctype.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
 
 
 
@@ -73,8 +79,8 @@
 #define		T_DELETE	05
 #define		T_HELP		06
 #define		T_TERMINATE	07
-#define		T_ALL		08
-#define		T_QMARK		*token[09]	/* ? */
+#define		T_ALL		8
+#define		T_QMARK		*token[9]	/* ? */
 #define		T_EQUAL		*token[10]	/* = */
 #define		T_LBRACKET	*token[11]	/* [ */
 #define		T_RBRACKET	*token[12]	/* ] */
@@ -104,21 +110,21 @@
 	EXTERNALS
 -------------------------------------*/
 
-EXTERN	UBYTE  *token[];		/* command syntax tokens	*/
-EXTERN	UBYTE  *message[];		/* user messages (general)*/
-EXTERN	UBYTE  *error[];		/* error messages	*/
+extern	char  *token[];		/* command syntax tokens	*/
+extern	char  *message[];		/* user messages (general)*/
+extern	char  *error[];		/* error messages	*/
 
 
 /****************************************
 * DYNAMIC LOADING FOR DESPOOLERS  	*
 ****************************************/
 
-EXTERN	UBYTE cli_dsp[];		/* send CLI buffer	*/
-EXTERN	UBYTE cli_spl[];		/* send CLI buffer	*/
+extern	UBYTE cli_dsp[];		/* send CLI buffer	*/
+extern	UBYTE cli_spl[];		/* send CLI buffer	*/
 
-EXTERN	UBYTE *splmsg[];		/* user messages	*/
+extern	char *splmsg[];		/* user messages	*/
 
-UBYTE	*copyright = "COPYRIGHT (C) 1984 DIGITAL RESEARCH XXXX-0000-654321";
+char	*copyright = "COPYRIGHT (C) 1984 DIGITAL RESEARCH XXXX-0000-654321";
 
 struct s_spl	splbuf;			/* spooler message buffer	*/
 struct s_spl	initbuf =		/* used for initiating jobs	*/
@@ -148,7 +154,7 @@ struct xdos_qpb	splout =		/* splout qpb		*/
 };
 
 
-EXTERN	UBYTE	a_eof, a_ff, a_lf, a_cr;
+extern	UBYTE	a_eof, a_ff, a_lf, a_cr;
 
 
 /*******************
@@ -171,8 +177,8 @@ UWORD	g_printer = 0;			/* default printer number	*/
 
 
 main(argc, argv)
-UBYTE	argc;
-UBYTE	*argv[];
+int	argc;
+char	*argv[];
 /****************************************************************/
 /*								*/
 /*			MAIN ROUTINE				*/
@@ -193,7 +199,7 @@ UBYTE	*argv[];
 -------------------------------------*/
 
     if (argc>1)	
-	cmd_proc(argc, argv);		/* process command line	*/
+	exit(cmd_proc(argc, argv) == FAILURE ? 1 : 0);
     else
 	puts(message[01]);		/* usage message	*/
 
@@ -206,16 +212,16 @@ UBYTE	*argv[];
 
 cmd_proc(ac, av)
 UWORD	ac;				/* command argument count	*/
-UBYTE	**av;				/* command argument pointers	*/
+char	**av;				/* command argument pointers	*/
 /****************************************************************/
 /*								*/
 /*			COMMAND LINE PARSER			*/
 /*								*/
 /****************************************************************/
 {
-    REG UWORD	i;
-    REG UBYTE	*s;
-    UBYTE	*t;
+    register UWORD	i;
+    register char	*s;
+    char	*t;
 
     i=0;
     t=av[ac];				/* end of arguments pointer	*/
@@ -243,17 +249,45 @@ UBYTE	**av;				/* command argument pointers	*/
 	SPOOL UTILITY FUNCTION PROCESSING
 ------------------------------------------------------------------------*/
 
+/* Reject incomplete or wrapped numbers before assigning 16-bit options
+ * or narrowing a job or device number into a queue message. */
+static int decimal(char *s)
+{
+    int n, digit;
+    if (!*s) return -1;
+    n = 0;
+    while (*s) {
+        digit = *s++ - '0';
+        if (digit < 0 || digit > 9 || n > (32767 - digit) / 10)
+            return -1;
+        n = n * 10 + digit;
+    }
+    return n;
+}
+
+/* Formatter output and file bytes share the 128-byte APPEND payload. */
+static unsigned append_byte(unsigned job, unsigned count, int c)
+{
+    if (count == D_SIZE) {
+        send_buf(job);
+        count = 0;
+    }
+    splbuf.dat_spl[count++] = c;
+    splbuf.byt_spl = count;
+    return count;
+}
+
 do_print(pc, pv)
 UWORD	pc;
-UBYTE	**pv;
+char	**pv;
 /****************************************************************/
 /*								*/
 /*		PRINT FILES FROM COMMAND LINE			*/
 /*								*/
 /****************************************************************/
 {
-    REG UBYTE *s;
-    REG UWORD i;
+    register char *s;
+    register UWORD i;
     WORD t;
     UBYTE read_buf[READ_SIZE];		/* input buffer	*/
     WORD fd, c_count;			/* file descriptor	*/
@@ -261,44 +295,51 @@ UBYTE	**pv;
     UWORD jobid, j;			/* current job number	*/
     struct bdos_fcb tfcb;		/* temp. file cntl block*/
     struct s_pfcb {			/* parse fcb for fn 152	*/
-	UBYTE	*filspec;
+	char	*filspec;
 	UBYTE	*fcbspec;
     } pfcb;
     UBYTE exp_buf[128];			/* char expansion buf	*/
     UWORD exp_cnt, e;			/* expansion count	*/
     UWORD tl, bl, pl;			/* top l, bot. l, page l*/
 
-    UBYTE opt_buf[40], *opt, *oarg, *next_opt;
+    int option, number, result = SUCCESS;
+    char opt_buf[128], *opt, *oarg, *next_opt;
 					/* option parsing ptr.s	*/
 
 
-    opt_buf[0]=NULL;
-    g_printer=XDOS(L_GET);
+    opt_buf[0]='\0';
+    g_printer=XDOS(L_GET, 0);
     copies=1;
     i=pc;
     while (i--) {
 	if (*pv[i]==T_LBRACKET)	{
 	    e=pc;
 	    pc=i;			/* set new arg count	*/
-	    while (i<e)
-		strcat(opt_buf, pv[i++]);
+	    while (i<e) {
+                if (strlen(opt_buf) + strlen(pv[i]) >= sizeof(opt_buf)) {
+                    puts(error[05]);
+                    return FAILURE;
+                }
+                strcat(opt_buf, pv[i++]);
+            }
 	    next_opt=&opt_buf[1];
 	    while (next_opt) {		/* while options left	*/
 		opt=next_opt;
+                oarg="";
 		next_opt=NULL;
 		i=0;
 		while (opt[i]) {
 		    if (opt[i]==T_EQUAL) {
 			oarg=&opt[i+1];
-			opt[i]=NULL;
+			opt[i]='\0';
 		    }
 		    if (opt[i]==T_COMMA) {
 			next_opt=&opt[i+1];
-			opt[i]=NULL;
+			opt[i]='\0';
 			break;
 		    }
 		    if (opt[i]==T_RBRACKET) {
-			opt[i]=NULL;
+			opt[i]='\0';
 			next_opt=NULL;
 			break;
 		    }
@@ -309,34 +350,47 @@ UBYTE	**pv;
 		    }
 		}
 
-		switch (get_token(opt)) {
+		option = get_token(opt);
+                number = decimal(oarg);
+                if ((option == T_PRINT || option == T_PRINTER ||
+                     option == T_COPIES || option == T_TABS ||
+                     option == T_FORM || option == T_PAGE || option == T_MARGIN)
+                    && number < 0) {
+                    puts(error[05]);
+                    return FAILURE;
+                }
+                if ((option == T_PRINT || option == T_PRINTER) && number > 15) {
+                    puts(error[14]);
+                    return FAILURE;
+                }
+                switch (option) {
 		case T_PRINT:		/* the tokens are so close*/
 		case T_PRINTER:
-		    g_printer=atoi(oarg);
+		    g_printer=number;
 		    printf(message[02], g_printer);
 		    break;
 
 		case T_COPIES:
-		    copies=atoi(oarg);
+		    copies=number;
 		    if (copies > 254)
 			copies=254;
 		    printf(message[19], copies);
 		    break;
 
 		case T_TABS:
-		    g_tabs=MAX(MIN(atoi(oarg), 30), 0);
+		    g_tabs=MAX(MIN(number, 30), 0);
 		    printf(message[20], g_tabs);
 		    break;
 
 		case T_FORM:
-		    g_form_size=atoi(oarg);
+		    g_form_size=number;
 		    g_pformat=TRUE;
 		    printf(message[21], g_form_size);
 		    break;
 
 		case T_PAGE:
 		    g_pformat=TRUE;
-		    g_page_size=atoi(oarg);
+		    g_page_size=number;
 		    printf(message[22], g_page_size);
 		    break;
 
@@ -350,7 +404,7 @@ UBYTE	**pv;
 		    break;
 
 		case T_MARGIN:
-		    g_margin=MAX(MIN(atoi(oarg), 50), 0);
+		    g_margin=MAX(MIN(number, 50), 0);
 		    printf(message[25], g_margin);
 		    break;
 
@@ -370,7 +424,7 @@ UBYTE	**pv;
 		puts(message[23]);
 
 	    if (g_form_size <= g_page_size+1) {
-		puts(error[08]);
+		puts(error[8]);
 		return FAILURE;
 	    }
 
@@ -389,7 +443,7 @@ UBYTE	**pv;
 
     for (i=0; i<pc; i++) {
 
-	if ((fd=openb(pv[i], 0)) == FAILURE) {
+	if ((fd=open(pv[i], 0)) == FAILURE) {
 					/* open first file RO	*/
 	    printf(error[04], pv[i]);	/* could not open	*/
 	    continue;
@@ -402,7 +456,7 @@ UBYTE	**pv;
 	bl=tl+g_page_size;		/* bottom line	*/
 	pl=bl+(tl/2);			/* page number line	*/
 
-	pfcb.fcbspec=&tfcb;
+	pfcb.fcbspec=(UBYTE *)&tfcb;
 	pfcb.filspec=pv[i];
 	j=0;
 
@@ -434,10 +488,11 @@ UBYTE	**pv;
 	jobid=splbuf.job_spl;		/* record job id	*/
 
 	puts("");
-	printf(message[08], jobid);	/* print job id, name	*/
+	printf(message[8], jobid);	/* print job id, name	*/
 	printf("%s%s ... ", message[05], pv[i]);
 
 
+	if (splbuf.cmd_spl) close(fd);
 	switch(splbuf.cmd_spl) {	/* check error cond.*/
 
 	case 00:
@@ -469,14 +524,19 @@ UBYTE	**pv;
 	    return FAILURE;
 	}
 
+        j = splbuf.byt_spl = 0;
 	while (c_count=read(fd, read_buf, READ_SIZE)) {
 	    if (c_count == FAILURE) {
 		puts(message[06]);	/* failure	*/
-		puts(error[13]);	/* file system error	*/
-		break;
+		puts(error[13]);        /* discard an incomplete submission */
+                close(fd);
+                splbuf.cmd_spl = 2;
+                splbuf.job_spl = jobid;
+                send_packet();
+                return FAILURE;
 	    }
 
-	    if ((UBYTE)XDOS(C_STAT) == 0x01) {
+	    if ((UBYTE)XDOS(C_STAT, 0) == 0x01) {
 		XDOS(C_RAWIO, 0xFD);		/* pull out the ^C	*/
 		puts(message[06]);	/* unsuccessful	*/
 		close(fd);
@@ -489,33 +549,18 @@ UBYTE	**pv;
 	    j=0;			/* j send buffer pointer*/
 
 	    for(t=0; t<c_count; t++) {
-		j=p_format(tl, bl, pl, j, jobid);
-					/* format page */
-		exp_cnt=expand(read_buf[t], exp_buf);
-
-		if (j+exp_cnt > D_SIZE) {
-		    send_buf(jobid);	/* send j chars	*/
-		    j=0;		/* send buffer is clear	*/
-		}
-
-		for (e=0; e<exp_cnt; e++) {
-		    if (exp_buf[e] == T_EOF) {
-			exp_cnt=0xFF;
-			break;
-		    }
-
-		    splbuf.dat_spl[j++]=exp_buf[e];
-		    splbuf.byt_spl=j;
-		}
-
-		if (exp_cnt==0xFF)
-		    break;		/* end of file escape	*/
-	    }
+                if (read_buf[t] == T_EOF)
+                    break;
+                j = p_format(tl, bl, pl, j, jobid);
+                exp_cnt = expand(read_buf[t], exp_buf);
+                for (e = 0; e < exp_cnt; ++e)
+                    j = append_byte(jobid, j, exp_buf[e]);
+            }
 
 	    send_buf(jobid);		/* flush the send buffer*/
 	    j=0;
 
-	    if (exp_cnt==0xFF) {
+	    if (t < c_count) {
 		c_count=0;
 		break;
 	    }
@@ -542,9 +587,8 @@ UBYTE	**pv;
 	    for (e=0; e<40; e++)	/* spaces to number	*/
 		splbuf.dat_spl[j++]=T_SPACE;
 
-	    sprintf(&splbuf.dat_spl[j], "%4d", g_pages);
+	    j += sprintf((char *)&splbuf.dat_spl[j], "%4u", g_pages);
 					/* page number	*/
-	    j += 4;
 	    splbuf.byt_spl=j;
 	    send_buf(jobid);		/* clear buffer	*/
 	    j=0;
@@ -552,16 +596,17 @@ UBYTE	**pv;
 	} /* end of last page formating 		 */
 
 
-	if (c_count == SUCCESS)		/* end of file reached	*/
-	    puts(message[07]);
-
-	close(fd);
-	splbuf.cmd_spl=0x07;		/* terminate the job	*/
-	splbuf.job_spl=jobid;
-	send_packet();			/* send to spooler	*/
+        close(fd);
+        splbuf.cmd_spl=0x07;
+        splbuf.job_spl=jobid;
+        if (send_packet()) {
+            puts(message[06]);
+            puts(error[15]);
+            result = FAILURE;
+        } else
+            puts(message[07]);
     }
-
-    return(SUCCESS);
+    return result;
 
 }
 
@@ -580,15 +625,16 @@ UWORD jobid;
 /*								*/
 /****************************************************************/
 {
-    UWORD a, b, c;
+    UWORD a;
+    char page[8];
 
 
     if (g_nofeed==FALSE && g_chars==0 && g_lines==0 && g_pages==1) {
 					/* insert form feed	*/
 	if (g_pformat==FALSE)
 	    ++g_pages;
-	splbuf.dat_spl[j++]=T_FF;
-	splbuf.dat_spl[j++]=T_CR;
+	j = append_byte(jobid, j, T_FF);
+	j = append_byte(jobid, j, T_CR);
 	splbuf.byt_spl=j;
 	send_buf(jobid);
 	j=0;
@@ -601,25 +647,26 @@ UWORD jobid;
 	send_buf(jobid);
 	j=0;
 	while (g_lines++ <= pl) {	/* lines to page number	*/
-	    splbuf.dat_spl[j++]=T_CR;
-	    splbuf.dat_spl[j++]=T_LF;
+	    j = append_byte(jobid, j, T_CR);
+	    j = append_byte(jobid, j, T_LF);
 	}
 
 	if (g_number) {
 	    for (a=0; a<36; a++)	/* spaces to number	*/
-		splbuf.dat_spl[j++]=T_SPACE;
+		j = append_byte(jobid, j, T_SPACE);
 
-	    sprintf(&splbuf.dat_spl[j], "%4d", g_pages);
+	    sprintf(page, "%4u", g_pages);
 					/* page number */
 	    g_pages++;
-	    j += 4;
+	    for (a = 0; page[a]; ++a)
+                j = append_byte(jobid, j, page[a]);
 	}
 
 	--g_lines;
 	while (g_lines++ < g_form_size) {
 					/* lines to end-of-page	*/
-	    splbuf.dat_spl[j++]=T_CR;
-	    splbuf.dat_spl[j++]=T_LF;
+	    j = append_byte(jobid, j, T_CR);
+	    j = append_byte(jobid, j, T_LF);
 	}
 
 	splbuf.byt_spl=j;
@@ -631,8 +678,8 @@ UWORD jobid;
 
     if (g_lines == 0) {			/* top of the page	*/
 	while (g_lines++ < tl) {	/* lines to top of page	*/
-	    splbuf.dat_spl[j++]=T_CR;
-	    splbuf.dat_spl[j++]=T_LF;
+	    j = append_byte(jobid, j, T_CR);
+	    j = append_byte(jobid, j, T_LF);
 	}
 
 	--g_lines;
@@ -670,7 +717,7 @@ UBYTE	*ebuf;				/* expansion buffer	*/
 
     ebuf[rc++]=T_SPACE;
 
-    if (c == T_TAB) {
+    if (c == T_TAB && g_tabs) {
 	save=g_tabs-(g_chars % g_tabs);
 	for (cc=0; cc<save; cc++)
 	    ebuf[cc+rc]=T_SPACE;
@@ -703,22 +750,22 @@ UBYTE	jobnum;
 /*								*/
 /****************************************************************/
 {
-    UWORD e;
-
+    if (!splbuf.byt_spl) return SUCCESS;
 
     splbuf.cmd_spl=0x01;
     splbuf.job_spl=jobnum;
 
     if (XDOS(Q_WRITE, &splin)) {		/* do a spooler trasaction*/
 	puts(message[06]);
-	exit FAILURE;
+	exit(FAILURE);
     }
+    splbuf.byt_spl = 0;
     return(SUCCESS);
 }
 
 
 
-EXTERN	UBYTE *helps[];			/* help messages	*/
+extern	char *helps[];			/* help messages	*/
 
 do_help()
 /****************************************************************/
@@ -727,7 +774,7 @@ do_help()
 /*								*/
 /****************************************************************/
 {
-    REG UBYTE **hline;
+    register char **hline;
 
 
     hline=helps;
@@ -747,7 +794,7 @@ do_help()
 
 do_start(dspcount, dsps)
 UWORD	dspcount;
-UBYTE	**dsps;
+char	**dsps;
 /****************************************************************/
 /*								*/
 /*		STARTUP THE SPOOLER PROCESS			*/
@@ -782,10 +829,10 @@ UBYTE	**dsps;
 
     c=0;
     while (c++ < dspcount) {
-	d=atoi(*(dsps++));		/* dsp/printer number	*/
+	d=decimal(*(dsps++));		/* dsp/printer number	*/
 	printf(splmsg[02], d);
 
-	if (d<0 || d>15) {
+	if (d>15) {
 	    puts(message[06]);
 	    puts(splmsg[06]);		/* out of range message	*/
 	    continue;
@@ -797,8 +844,8 @@ UBYTE	**dsps;
 	    continue;
 	}
 
-	if (XDOS(P_CLI, cli_dsp)!=NULL) {	/* start despooler	*/
-	    XDOS(C_ATTACH);
+	if (XDOS(P_CLI, cli_dsp)!=0) {	/* start despooler	*/
+	    XDOS(C_ATTACH, 0);
 	    puts(message[06]);
 	    puts(splmsg[10]);		/* no dsp.cmd or lstnn:*/
 	    puts(splmsg[11]);
@@ -806,21 +853,21 @@ UBYTE	**dsps;
 	}
 
 	dspflg=TRUE;
-	XDOS(C_ATTACH);			/* grab the console	*/
+	XDOS(C_ATTACH, 0);			/* grab the console	*/
 
 /* the despooler will write success on the console	*/
     }
 
     if (dspflg != TRUE) {
 	puts("");
-	puts(splmsg[08]);		/* no despoolers setup	*/
-	puts(splmsg[09]);
+	puts(splmsg[8]);		/* no despoolers setup	*/
+	puts(splmsg[9]);
 	return FAILURE;
     }
 
     XDOS(F_DMAOFF, cli_spl);			/* set dma address to	*/
-    XDOS(P_CHAIN);				/* start the spooler	*/
-    XDOS(C_ATTACH);				/* grab the console	*/
+    XDOS(P_CHAIN, 0);				/* start the spooler	*/
+    XDOS(C_ATTACH, 0);				/* grab the console	*/
     XDOS(P_PRIORITY, 200);			/* restore priority	*/
     return(SUCCESS);
 }
@@ -830,7 +877,7 @@ UBYTE	**dsps;
 
 do_delete(ccmd, cmd)			/* abort a spooler job	*/
 UWORD ccmd;
-UBYTE **cmd;				/* argv		*/
+char **cmd;				/* argv		*/
 /****************************************************************/
 /*								*/
 /*			DELETE A JOB				*/
@@ -839,18 +886,24 @@ UBYTE **cmd;				/* argv		*/
 {
 
 
+    int job;
+    if (ccmd != 1) {
+        puts(error[03]);
+        return FAILURE;
+    }
     if (get_token(cmd[0]) == T_ALL) {
 	puts("The ALL jobs option not available.");
 	return FAILURE;
     }
 
-    if (!isdigit(*cmd[0])) {
+    job = decimal(cmd[0]);
+    if (job < 0 || job >= 254) {
 	puts(error[03]);		/* not a number	*/
 	return FAILURE;
     }
 
     splbuf.cmd_spl=2;			/* spooler abort command*/
-    splbuf.job_spl=atoi(cmd[0]);	/* job number	*/
+    splbuf.job_spl=job;	/* job number	*/
     printf(message[11], splbuf.job_spl);
 
     if (send_packet()) {
@@ -896,7 +949,7 @@ do_terminate()				/* terminate spooler system	*/
 {
 
 
-    puts(message[09]);			/* I'm killing the spooler	*/
+    puts(message[9]);			/* I'm killing the spooler	*/
     XDOS(Q_READ, &mxspl);			/* grab the mx queue	*/
     splbuf.cmd_spl=0x0A;
     splbuf.job_spl=0x00;		/* save the jobs in progress	*/
@@ -947,7 +1000,7 @@ do_status()				/* get status on job(s)	*/
 
 in_loop:
 	if (splbuf.job_spl!=0xFF) {
-	    sstptr=splbuf.dat_spl;	/* template the data buf*/
+	    sstptr=(struct s_sst *)splbuf.dat_spl;	/* template the data buf*/
 	    printf(message[8], sstptr->job);
 	    printf("%.8s.%.3s ", sstptr->jobname, &sstptr->jobname[8]);
 
@@ -1007,7 +1060,7 @@ send_packet()				/* do a spooler transaction	*/
 
     if (splbuf.cmd_spl == 0xFF) {
 	puts(error[10]);		/* disaster.....	*/
-	exit FAILURE;
+	exit(FAILURE);
     }
     return (splbuf.cmd_spl);
 }
@@ -1018,7 +1071,7 @@ send_packet()				/* do a spooler transaction	*/
 opt_select(func, pcount, param)
 UWORD	func;				/* the function number	*/
 UWORD	pcount;				/* parameter count	*/
-UBYTE	**param;			/* the control string for parse	*/
+char	**param;			/* the control string for parse	*/
 /****************************************************************/
 /*								*/
 /*		SELECT AND PROCESS AN OPTION			*/
@@ -1071,6 +1124,7 @@ UBYTE	**param;			/* the control string for parse	*/
 	break;
 
     default:
+        ret = FAILURE;
 	puts(error[02]);		/* invalid verb	*/
 	break;
     }
@@ -1084,7 +1138,7 @@ UBYTE	**param;			/* the control string for parse	*/
 
 
 get_token(s)
-UBYTE	*s;				/* the token string to be found	*/
+char	*s;				/* the token string to be found	*/
 /****************************************************************/
 /*								*/
 /*			GET A TOKEN NUMBER			*/
@@ -1093,7 +1147,7 @@ UBYTE	*s;				/* the token string to be found	*/
 {
 
     UWORD	ti;		/* token counters	*/
-    UBYTE	*t, *save;
+    char	*t, *save;
 /*
 *	Entry:	token string for consideration
 *	Return:	token number from *token[]
@@ -1122,7 +1176,7 @@ UBYTE	*s;				/* the token string to be found	*/
 		++t;			/* point to next char	*/
 s_cmp:
 		while(*(t++) == *(s++)) /* rest of strn match ?*/
-		    if (*(t-1)==NULL || *(s-1)==NULL)
+		    if (*(t-1)==0 || *(s-1)==0)
 			break;
 
 		if (*(s-1) == *token[0]) { /* ignore '*'	*/
@@ -1130,7 +1184,7 @@ s_cmp:
 		    goto s_cmp;		/* search rest of strn.*/
 		}
 
-		if (*(s-1) != NULL)	/* make it to end of str?*/
+		if (*(s-1) != 0)	/* make it to end of str?*/
 		    break;
 
 		return ti;		/* ti is token found	*/

@@ -3221,7 +3221,11 @@
     {
       "path": "commands/dredix/ebuf.h",
       "origin": "41SRC_08.IMG.DIR/EBUF.H",
-      "sha256": "d02269d1f66766b3f2cfd258039007b85b0720d19a8eb4198605b6e9605ead69"
+      "sha256": "48bc9b13fc1a760e2bd36399e2c93692e436ff2bae20cf124524adb119d4cbf3",
+      "original_sha256": "d02269d1f66766b3f2cfd258039007b85b0720d19a8eb4198605b6e9605ead69",
+      "modifications": [
+        "Record incomplete loads per editor buffer."
+      ]
     },
     {
       "path": "commands/dredix/ewdv.c",
@@ -3286,7 +3290,11 @@
     {
       "path": "commands/dredix/ecmdio.c",
       "origin": "41SRC_08.IMG.DIR/ECMDIO.C",
-      "sha256": "3224d9c53e3a1c7d79c1a593531c855698711d8dcb8e2def6bd7760c04964b47"
+      "sha256": "626052f1dae68c9bf1065b448596b7659f1a96ad77ae6c1359aac1aa9bd40fb1",
+      "original_sha256": "3224d9c53e3a1c7d79c1a593531c855698711d8dcb8e2def6bd7760c04964b47",
+      "modifications": [
+        "Preserve file contents at line boundaries and protect originals during saves."
+      ]
     },
     {
       "path": "commands/dredix/ecmdglb.c",
@@ -3306,7 +3314,11 @@
     {
       "path": "commands/dredix/ebuf.c",
       "origin": "41SRC_08.IMG.DIR/EBUF.C",
-      "sha256": "2dc61386156caeadd887d154fdcc1f6ef772332ab99d36c95794bfade483bf0d"
+      "sha256": "c12b7ce0889db431c245944ec35c0c416f05f7f301bd86cf1b3eaaee1f371aef",
+      "original_sha256": "2dc61386156caeadd887d154fdcc1f6ef772332ab99d36c95794bfade483bf0d",
+      "modifications": [
+        "Reset partial-load protection when initializing a buffer."
+      ]
     },
     {
       "path": "commands/dredix/ekey.c",
@@ -5166,16 +5178,21 @@
     {
       "path": "commands/print/Makefile",
       "origin": "ccpm86-kernel/commands/print/Makefile",
-      "sha256": "b3dde78abc36bc62dd0fa1a43377961267604ee62bc4254a20b4c05de46392a8",
+      "sha256": "baa527924719f330d42587ed2e749fcb448fead981de8954885343701c3a44b8",
       "original_sha256": "6bbfb346d3868610cfdf4c0ab90aedd1315e8efb07a80bf00b7220652acab66f",
       "modifications": [
-        "Validate compiler/linker diagnostics and the produced PRINT.CMD header."
+        "Validate compiler/linker diagnostics and the produced PRINT.CMD header.",
+        "Synchronize the CCP/M-86 Aztec C port."
       ]
     },
     {
       "path": "commands/print/README.md",
       "origin": "ccpm86-kernel/commands/print/README.md",
-      "sha256": "e374fd16f8e7fd2eb3a21938b3f86610d1d8de240cd6ce01b3aef1523c6233c5"
+      "sha256": "e256f55350282ca2733b3f2efae3447424388649402624563ba1681258b47c3f",
+      "original_sha256": "e374fd16f8e7fd2eb3a21938b3f86610d1d8de240cd6ce01b3aef1523c6233c5",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port."
+      ]
     },
     {
       "path": "commands/print/cpmerr.c",
@@ -5185,12 +5202,16 @@
     {
       "path": "commands/print/cpmfunc.h",
       "origin": "ccpm86-kernel/commands/print/cpmfunc.h",
-      "sha256": "1ccef0f884d2a3d3e553f942f498b725c50716f3c9cda11b79c268bd0bd9c19e"
+      "sha256": "5ce3df5d5354c0e08826f304ee860e53b2fc0af130404a1804e594dae93cbdc6",
+      "original_sha256": "1ccef0f884d2a3d3e553f942f498b725c50716f3c9cda11b79c268bd0bd9c19e",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port."
+      ]
     },
     {
-      "path": "commands/print/cpmif.a86",
-      "origin": "ccpm86-kernel/commands/print/cpmif.a86",
-      "sha256": "8e210489c89f657d1994ed036a9f1fb418b836c1a612833c83591d5621946711"
+      "path": "commands/print/cpmif.c",
+      "origin": "ccpm86-kernel/commands/print/cpmif.c",
+      "sha256": "1167b4afc4498a8ee464c64df489f8fe3db1ecd2da306918c5ac7660ea808156"
     },
     {
       "path": "commands/print/cpyucase.c",
@@ -5225,7 +5246,11 @@
     {
       "path": "commands/print/gettail.c",
       "origin": "ccpm86-kernel/commands/print/gettail.c",
-      "sha256": "9f687312233e846bd10a79cb6cab113f8d99d5419e63d7a08f799a7d7dccedde"
+      "sha256": "883d45186de8663e657ceecea16ea706b71a2b772b8db4e6b764a3438978e380",
+      "original_sha256": "9f687312233e846bd10a79cb6cab113f8d99d5419e63d7a08f799a7d7dccedde",
+      "modifications": [
+        "Bound the PRINT file list and interactive responses."
+      ]
     },
     {
       "path": "commands/print/issysfil.c",
@@ -5240,12 +5265,20 @@
     {
       "path": "commands/print/main.c",
       "origin": "ccpm86-kernel/commands/print/main.c",
-      "sha256": "21ce7a4d79e7540cef179aeccba3a12d98126777e3dd0936a4b573d0d7806285"
+      "sha256": "861585f3a0e28cde8afd93522c90ddee120d9d01e509fe615a991c4e028e6b9e",
+      "original_sha256": "21ce7a4d79e7540cef179aeccba3a12d98126777e3dd0936a4b573d0d7806285",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port."
+      ]
     },
     {
       "path": "commands/print/nextfcb.c",
       "origin": "ccpm86-kernel/commands/print/nextfcb.c",
-      "sha256": "d39b23dfe6c42ef537c92bcc06d143935fb5e852c72857720bc53adb159ca680"
+      "sha256": "f3b821ed987eb9235f2f004631ed5b159ac1b64f662ba60c909faca983eee1ec",
+      "original_sha256": "d39b23dfe6c42ef537c92bcc06d143935fb5e852c72857720bc53adb159ca680",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port."
+      ]
     },
     {
       "path": "commands/print/okver.c",
@@ -5255,7 +5288,11 @@
     {
       "path": "commands/print/parse.c",
       "origin": "ccpm86-kernel/commands/print/parse.c",
-      "sha256": "b2bdc4a9cf88370c80091d015162cab2fcda027a82cf2cc45f47508425855048"
+      "sha256": "998c3d236ecc679091d470d6e2519cbb8293d68eff43bddf0cd163c8a71608c6",
+      "original_sha256": "b2bdc4a9cf88370c80091d015162cab2fcda027a82cf2cc45f47508425855048",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port."
+      ]
     },
     {
       "path": "commands/print/portab.h",
@@ -5280,7 +5317,12 @@
     {
       "path": "commands/print/sqprint.c",
       "origin": "ccpm86-kernel/commands/print/sqprint.c",
-      "sha256": "497d25a44bb78043dac1ef5be396ab67d91a0c90167d14f06a00c1c524c1c98e"
+      "sha256": "ea88e50f66d64d88d577533391052046d8b8a333cb835aa418b526f3e423ce05",
+      "original_sha256": "497d25a44bb78043dac1ef5be396ab67d91a0c90167d14f06a00c1c524c1c98e",
+      "modifications": [
+        "Synchronize the CCP/M-86 Aztec C port.",
+        "Bound the PRINT file list and interactive responses."
+      ]
     },
     {
       "path": "commands/print/tlex.c",
@@ -5517,11 +5559,6 @@
       "modifications": "Reviewed 4.1 help, DIR bracket aliases and TMP/BATCH message consistency; see patches.md."
     },
     {
-      "path": "commands/print/sqlink.inp",
-      "origin": "ccpm86-kernel/commands/print/sqlink.inp",
-      "sha256": "0a4d875d3fabc7763a91c8ba706c5cef03e866e4d28a6c268d5df3f026850892"
-    },
-    {
       "path": "commands/putget/Makefile",
       "origin": "ccpm86-kernel/commands/putget/Makefile",
       "sha256": "0dcf5864c16423dc8c3c9f1e75a8d6a9e0e3a2b86ff3cad9ef81042e5d524704"
@@ -5726,7 +5763,11 @@
     {
       "path": "commands/dredix/help.edx",
       "origin": "Original CDOS OEM DREDIX data, moved from base/help.edx",
-      "sha256": "03684aa51b8c72b9acffa88600462afd9d40d70caa13cdae9f7f3dfab41e3640"
+      "sha256": "8c2c68fe646f93bead7325562f92ea05d5dc3ea85d6599f05660f64dece9a381",
+      "original_sha256": "03684aa51b8c72b9acffa88600462afd9d40d70caa13cdae9f7f3dfab41e3640",
+      "modifications": [
+        "Explain how to save a partially loaded buffer."
+      ]
     },
     {
       "path": "commands/dredix/lsn.edx",

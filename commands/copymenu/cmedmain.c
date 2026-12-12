@@ -12,6 +12,8 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
+#include <fcntl.h>
 #include "menu.h"
 #include "fkeys.h"
 #include "iosubs.h"
@@ -52,14 +54,14 @@
 
 /*** EXTERNAL FUNCTION DECLARATIONS ****************************************/
 
-EXTERN	BYTE	*malloc();
-EXTERN	WORD	creatb();
+
+
 
 EXTERN	WORD	any_key();	    /* in iosubs.c	*/
 
 EXTERN	VOID	clr_mnu();	    /* in MENUSUB.C	*/
 EXTERN	WORD	rd_dir();
-EXTERN	WORD	wr_dir();
+EXTERN	WORD	new_dir();
 EXTERN	WORD	wr_mnu();
 EXTERN	WORD	upd_dir();
 EXTERN	WORD	fnd_mnu();
@@ -83,6 +85,8 @@ EXTERN	VOID	WM_PK();	    /* in WWCALL.A86 */
 /*** EXTERNAL VARIABLES ****************************************************/
 
 /*** GLOBAL VARIABLES ******************************************************/
+
+BOOLEAN is_mono;
 
 GLOBAL	BYTE	*src_dir;		    /* the source directory */
 GLOBAL	BYTE	*dst_dir;		    /* the destination directory */
@@ -146,11 +150,16 @@ EXTERN	struct	scr_msg cmu_99c[];
 EXTERN	WORD	cmuc_99c;
 
 
-/*;    if(__BDOS(C_GET,0x0) > 3){				*/
+/*;    if(bdos(C_GET,0x0) > 3){				*/
 /*;	printf("\nCOPYMENU cannot run on this terminal\n");	*/
 /*;	exit(-1);						*/
 /*;    }							*/
 
+    if ((argc > 1 && strlen(argv[1]) >= sizeof(m1_name)) ||
+        (argc > 2 && strlen(argv[2]) >= sizeof(m2_name))) {
+        puts("Menu file name too long.");
+        exit(1);
+    }
     ret = init(argc, argv);	    /* initialize for edit */
     if (ret == NO_MEMORY)	    /* if initialization fails, */
     {
@@ -264,8 +273,7 @@ EXTERN	BYTE	col_attr[];	/* color attribute table */
 EXTERN	struct	scr_msg cmu_99a;
 EXTERN	WORD	cmuc_99a;
 EXTERN	UWORD	ser_term_init();		/*; check for TERM.DAT */
-EXTERN	BYTE	sq_msg_1[], sq_msg_last[];	/*; term-spec. msgs */
-EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
+extern void serial_messages(void);
 
     mp = &the_menu;		/* store address of menu */
     wm_init();			/* initialize for direct virtual i/o */
@@ -278,10 +286,7 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 	if(ser_term_init(vc_number) == 0xffff) return(NO_TERM_DATA); /*;*/
 	else {							/*;*/
 	 key_ptr = &ser_keys;					/*;*/
-	 (BYTE*)i = & sq_msg_last[0] - & sq_msg_1[0];		/*;*/
-	 (BYTE*)j = &ser_msg_last[0] - &ser_msg_1[0];		/*;*/
-	 if (i != j) return(NO_TERM_DATA);			/*;*/
-	 for (i=0; i<j; i++) sq_msg_1[i] = ser_msg_1[i];	/*; overlay */
+	 serial_messages();
 	 wrap_on();						/*;*/
 	}							/*;*/
     }								/*;*/
@@ -360,7 +365,7 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 		    j++;
 		dst_spec = TRUE;
 		{
-		    m2_fd = openb(m2_name, 2);	/* try to open */
+		    m2_fd = open(m2_name, 2);	/* try to open */
 		    if ( m2_fd >= 0)
 		    {
 			close (m2_fd);
@@ -369,14 +374,17 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 
 		    /* file doesn't exist, create it */
 
-		    m2_fd = creatb(m2_name, 2); /* create the file */
+		    m2_fd = open(m2_name, O_RDWR | O_CREAT | O_TRUNC, 0); /* create the file */
 		    if (m2_fd < 0)
 			break;			    /* if we can't, quit */
 		    for (j = 0; j < DIRSIZE; j++)   /* clear directory */
 			*(dst_dir + j) = ' ';
 		    for (j = 0; j < DIRCOUNT; j++)  /* clear rec no table */
 			dst_rec[j] = 0;
-		    wr_dir(m2_fd, dst_dir, &dst_rec[0]);  /* write dir */
+		    if (new_dir(m2_fd, dst_dir, dst_rec) == FAILURE) {
+			close(m2_fd);
+			return USER_EXIT;
+		    }
 		    close(m2_fd);		    /* close dest file */
 		}
 		break;
@@ -384,7 +392,7 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 	    case 3:	  /* menu name list specified */
 			    /* see if ALL specifiec */
 /*; correct ALL to -m */
-		if ( ( *(argv[i] + 2) == '\0')			/*;*/
+		if ( ( strlen(argv[i]) == 2)			/*;*/
 		&&   ( *(argv[i]) == '-')			/*;*/
 		&&   ( *(argv[i] + 1) == 'm' || *(argv[i] + 1) == 'M') ) /*;*/
 		{
@@ -397,7 +405,9 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 		nxt_char = 0;	    /* next character in argument list */
 		while (*(argv[i] + nxt_char) != '\0')
 		{
-		    lst_cnt += 1;		/* increment number of names */
+		    if (lst_cnt + 1 >= DIRCOUNT)
+                        return USER_EXIT;
+                    lst_cnt += 1;		/* increment number of names */
 		    menu_list_spec = LIST;	/* it's now officially a list */
 		    name_list[lst_cnt] = malloc(DIRNAMELEN + 1);/* name length*/
 		    if (name_list[lst_cnt] == NULL)
@@ -406,11 +416,9 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term_spec. msgs */
 		    while ((c = toupper(*(argv[i] + nxt_char))) != '\0' &&
 			   c != ',' )
 		    {
-			*(name_list[lst_cnt] + j) = c;
-			j += 1; 			/* incr output ptr */
+			if (j < DIRNAMELEN)
+			    *(name_list[lst_cnt] + j++) = c;
 			nxt_char += 1;			/* and input pointer */
-			if ( j == DIRNAMELEN)
-			    break;
 		    }
 		    *(name_list[lst_cnt] + j) = '\0';
 		    if (c == '\0')

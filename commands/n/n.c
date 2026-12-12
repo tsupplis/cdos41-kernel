@@ -1,3 +1,7 @@
+#include <stdlib.h>
+#include <cpm.h>
+#include <string.h>
+
 /* Interactive CDOS national installation utility. All menu text after the
    language choice comes from the selected directory in NATIONAL.MSG. */
 long lseek();
@@ -8,14 +12,14 @@ static char *languages[] = {"English, US","Fran\207ais","Deutsch","English, UK",
     "Danmark","Norge","Sverige/Suomi","Italiano","Espa\244ol","<EXIT>"};
 static int lang_index[] = {0,1,2,3,4,8,5,6,7};
 static int model_msg[] = {20,21,34,22,23,35};
-unsigned OSVERS();
-char *malloc();
+extern unsigned OSVERS(void);
+
 static char *title = "Concurrent PC DOS National Setup Utility for the IBM PC  version 4.1";
 
 static emit_char(c)
 int c;
 {
-    __BDOS(2,c);
+    bdos(2,c);
 }
 static text(s)
 char *s;
@@ -109,7 +113,7 @@ int count,current;
     for (i=0;i<count;i++) choice_row(11+i,items[i],width,i==current);
     for (;;) {
         old=current;
-        key=__BDOS(6,253)&255;
+        key=bdos(6,253)&255;
         if (key==13) return current;
         if (key==27) return count-1;
         if (key==0xc8 || key==0xcb || key=='8' || key=='4')
@@ -153,7 +157,7 @@ int fd,mfd;
             for (i=0;i<5;i++) {
                 row(10+i); text(msg(13+i)); text(" = "); text(msg(model_msg[models[i]]));
             }
-            row(18); text(msg(18)); __BDOS(6,253);
+            row(18); text(msg(18)); bdos(6,253);
         }
         option=(option+1)%4;
     }
@@ -197,22 +201,22 @@ main()
     if (OSVERS() != 0x1441) {
         text("Requires Concurrent PC DOS"); exit(1);
     }
-    __BDOS(110,0);
-    __BDOS(109,__BDOS(109,65535)|14);
+    bdos(110,0);
+    bdos(109,bdos(109,-1)|14);
     text("\0336");
     i=menu("Select your language:",languages,10,0);
     if (i==9) { text("\033E"); finish(0); }
     language=lang_index[i];
-    mfd=openb("NATIONAL.MSG",0);
-    if (mfd<0) mfd=openb("P:NATIONAL.MSG",0);
+    mfd=open("NATIONAL.MSG",0);
+    if (mfd<0) mfd=open("P:NATIONAL.MSG",0);
     if (mfd<0) { text("\033EMissing NATIONAL.MSG"); finish(1); }
     catalog=malloc(20480);
     if (!catalog) { text("Insufficient memory"); finish(1); }
     catalog_size=read(mfd,catalog,20479);
     if (catalog_size<=0) { text("Cannot read NATIONAL.MSG"); finish(1); }
     catalog[catalog_size]=0;
-    fd=openb("CCPM.SYS",2);
-    if (fd<0) fd=openb("P:CCPM.SYS",2);
+    fd=open("CCPM.SYS",2);
+    if (fd<0) fd=open("P:CCPM.SYS",2);
     if (fd<0) { text(msg(29)); finish(1); }
     if (!load_settings(fd)) { text(msg(30)); finish(1); }
     ok=install(fd,mfd);

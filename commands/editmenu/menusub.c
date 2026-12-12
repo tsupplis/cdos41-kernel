@@ -8,6 +8,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #include <ctype.h>
 #include "menu.h"
 
@@ -109,82 +110,81 @@ WORD	wr_dir( fd, menu_dir, menu_rec )
     return(SUCCESS);
 }
 
+/* A new menu directory occupies eight complete CP/M records. Fill the
+ * last record explicitly so the runtime's text EOF padding stays out. */
+WORD new_dir(WORD fd, BYTE *names, WORD *records)
+{
+    static BYTE padding[REC_SIZE - (DIRSIZE + WORD_SIZE * DIRCOUNT) % REC_SIZE];
+    if (wr_dir(fd, names, records) == FAILURE)
+        return FAILURE;
+    return write(fd, padding, sizeof(padding)) == sizeof(padding) ? SUCCESS : FAILURE;
+}
+
 /*** ReaD MeNU from menu file *************************************************/
 
-WORD	rd_mnu( fd, mp, menu_rec )
-
-	WORD	fd;		    /* menu file pointer */
-struct	menu	*mp;		    /* pointer to menu structure */
-	WORD	menu_rec;	    /* record number of menu	*/
+/* A screen is a NUL-terminated sequence of literals and ESC,count,byte
+ * runs. Check both lengths before any display or expansion routine uses it. */
+static WORD valid_screen(BYTE *screen, UWORD size)
 {
-	WORD	ret;		    /* temp return variable */
-	LONG	lret;		    /* lseek return */
-	WORD	i;		    /* temp */
-
-				    /* position file to start of menu */
-    lret = lseek(fd, (LONG) REC_SIZE * menu_rec, 0 );
-    if ( lret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->rec_len), 2 );    /* read record length */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->esc_enable), 1);  /* read escape enable flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->enter_enable), 1);  /* read enter enable flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->save_drive), 1);    /* read save drive flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->save_user), 1);     /* read save user flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->save_path), 1);     /* read save path flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->save_map), 1);      /* read save map flag */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->menu_spare), 16);   /* read spare space   */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read( fd, &(mp->cmd_types), 16); /* read command types */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    ret = read(fd, &(mp->cmd_len[0]), 32);  /* read command lengths */
-    if ( ret < 0 )
-	return (FAILURE);
-
-    for ( i = 0; i < 16; i++ )
-    {
-						 /* read command text	 */
-	if ( mp->cmd_len[i] == 0 )
-	    continue;
-	ret = read(fd, mp->cmd_text[i], mp->cmd_len[i] );
-	if ( ret < 0 )
-	    return (FAILURE);
+    UWORD i, cells;
+    cells = 0;
+    for (i = 0; i + 1 < size; ++i) {
+        if (screen[i] == 0)
+            return FALSE;
+        if (screen[i] == METACHAR) {
+            if (i + 3 >= size || !screen[i+1] || !screen[i+2])
+                return FALSE;
+            cells += (UBYTE)screen[i+1];
+            i += 2;
+        } else
+            ++cells;
+        if (cells > SCREEN_SIZE)
+            return FALSE;
     }
+    return screen[size-1] == 0;
+}
 
-    ret = read( fd, &(mp->scr_len), 2);     /* read length of screen */
-    if ( ret < 0 )
-	return (FAILURE);
+WORD rd_mnu(WORD fd, struct menu *mp, WORD menu_rec)
+{
+    WORD i;
+    UWORD len, total;
 
-    ret = read( fd, mp->screen, mp->scr_len);	/* read the screen */
-    if ( ret < 0 )
-	return (FAILURE);
+    if (menu_rec < (DIRSIZE + WORD_SIZE * DIRCOUNT + REC_SIZE - 1) / REC_SIZE ||
+        lseek(fd, (LONG)REC_SIZE * menu_rec, 0) < 0)
+        return FAILURE;
 
-    return (SUCCESS);			    /* done, return success */
+    /* The fixed disk header ends before the in-memory command pointers.
+     * Read its fields explicitly to keep host structure padding irrelevant. */
+    if (read(fd, &mp->rec_len, 2) != 2 ||
+        read(fd, &mp->esc_enable, 1) != 1 ||
+        read(fd, &mp->enter_enable, 1) != 1 ||
+        read(fd, &mp->save_drive, 1) != 1 ||
+        read(fd, &mp->save_user, 1) != 1 ||
+        read(fd, &mp->save_path, 1) != 1 ||
+        read(fd, &mp->save_map, 1) != 1 ||
+        read(fd, mp->menu_spare, 16) != 16 ||
+        read(fd, mp->cmd_types, 16) != 16 ||
+        read(fd, mp->cmd_len, 32) != 32)
+        return FAILURE;
+
+    total = 74;  /* fixed header plus screen length */
+    for (i = 0; i < 16; ++i) {
+        len = mp->cmd_len[i];
+        if (len > 129)
+            return FAILURE;
+        mp->cmd_text[i][0] = 0;
+        if (len && (read(fd, mp->cmd_text[i], len) != len ||
+                    mp->cmd_text[i][len-1] != 0))
+            return FAILURE;
+        total += len;
+    }
+    if (read(fd, &mp->scr_len, 2) != 2)
+        return FAILURE;
+    len = mp->scr_len;
+    if (!len || len > SCREEN_SIZE + 1 || total + len != mp->rec_len ||
+        read(fd, mp->screen, len) != len || !valid_screen(mp->screen, len))
+        return FAILURE;
+    return SUCCESS;
 }
 
 /*** WRite MeNU to menu file ************************************************/
@@ -209,6 +209,8 @@ struct	menu	*mp;			    /* menu pointer */
 
 
 			/* Compute Menu Record Length	*/
+    if (lret < 0)
+        return 0;
     mp->rec_len = 74;			/* length of fixed portions:	*/
 					/*  2  record length		*/
 					/*  6  length of flags		*/
@@ -223,7 +225,7 @@ struct	menu	*mp;			    /* menu pointer */
 	mp->rec_len += mp->cmd_len[i];		    /* add to record len  */
     }
 
-    mp->scr_len = compres(mp->screen, mp->screen);  /* compress the screen */
+    /* Read, clear and edit paths already supply an encoded screen. */
     mp->rec_len += mp->scr_len; 		    /* add length to total */
 
     ret = c_write( fd, &(mp->rec_len), 2 );   /* write rec len to the file */
@@ -276,32 +278,12 @@ struct	menu	*mp;			    /* menu pointer */
     if ( ret < 0 )
 	return (0);
 
-/*	Some hacking going on here - The 'C' i/o system doesn't seem to */
-/*	work if you do a 128 byte write when the file is positioned on	*/
-/*	a 128 byte boundry.  So, we write 1 extra byte if the total length */
-/*	of the menu is = 0 mod 128					*/
-
-    i = mp->scr_len;
-    if ( mp->rec_len % 128 == 0)
-	i += 1;
-
     ret = c_write( fd, mp->screen, mp->scr_len);	 /* write screen */
     if ( ret < 0 )
 	return (0);
 
-/*  pad to full record length with junk */
-/*  ret = REC_SIZE - (mp->rec_len % REC_SIZE );  */
-/*  if (ret != REC_SIZE)	  */
-
-/*  write( fd, mp->screen, 128 );		    /* so it works */
-
-/*  lret = lseek(fd, (LONG) REC_SIZE * menu_rec, 0);	/* reposn file */
-/*  ret = write( fd, &(mp->rec_len), 2 );   /* write rec len to the file */
-/*  if ( ret < 0 )
-/*	return (0);			    */
-
-    ret = c_wr_buf(fd); 		   /* truncate last buffer */
-
+    if (c_wr_buf(fd) == FAILURE)
+        return 0;
     return (menu_rec);				/* return menu record number */
 }
 
@@ -327,8 +309,8 @@ WORD	c_write(fd, buf, count)
 
     for (i = 0; i < count; i++)
     {
-       if (cur_count == 128)
-	    ret = c_wr_buf(fd);
+	if (cur_count == 128 && c_wr_buf(fd) == FAILURE)
+	    return FAILURE;
 	t_buf[cur_count++] = *(buf + i);
     }
     return (count);
@@ -340,10 +322,9 @@ WORD	c_wr_buf(fd)
 {
 	WORD	ret;
 
-    if (cur_count > 0)
-	ret = write(fd, &t_buf[0], 128);
-    else
-	ret = 1;
+    ret = SUCCESS;
+    if (cur_count && write(fd, t_buf, REC_SIZE) != REC_SIZE)
+        ret = FAILURE;
     cur_count = 0;
     return(ret);
 }
@@ -432,7 +413,7 @@ WORD	expand( srce, dest )		   /* returns length of output string */
     {
 	if (*srce == METACHAR)
 	{
-	    rpt_count = *(++srce);
+	    rpt_count = (UBYTE)*(++srce);
 	    c = *(++srce);
 	    while (rpt_count-- > 0)
 		*(outstr++) = c;
@@ -446,7 +427,6 @@ WORD	expand( srce, dest )		   /* returns length of output string */
     while (outstr < srce)
 	{
 	*outstr++ = ' ';		/* blank out the rest */
-	i -= 1;
 	}
     *outstr = '\0';			/* mark end of output screen */
     return (SCREEN_SIZE);		/* return length to caller */
@@ -508,6 +488,10 @@ EXTERN	BOOLEAN is_mono;		    /* true if monochrome monitor */
 	    break;
 
 	case '|':			  /* set background color */
+            if (!ptr[1]) {  /* incomplete colour control at end of screen */
+                ++blank_count;
+                break;
+            }
 	    ptr += 1;			    /* get to new attr char */
 	    blank_count += 2;		    /* incr number of buffered blks */
 	    if (is_mono)
@@ -526,6 +510,10 @@ EXTERN	BOOLEAN is_mono;		    /* true if monochrome monitor */
 	    break;
 
 	case '~':			  /* set foreground color */
+            if (!ptr[1]) {  /* incomplete colour control at end of screen */
+                ++blank_count;
+                break;
+            }
 	    ptr += 1;			    /* get to new attr char */
 	    blank_count += 2;		    /* inc number of buffered blnks */
 	    if (is_mono)
@@ -544,10 +532,11 @@ EXTERN	BOOLEAN is_mono;		    /* true if monochrome monitor */
 		blank_count = 0;		    /* reset counter */
 	    }
 	    ptr += 1;			    /* get to character count */
-	    i = *ptr;			    /* get count to word */
+	    i = (UBYTE)*ptr;		    /* get count to word */
 	    ptr += 1;			    /* get to character */
 	    FREPEAT(*ptr, offset, i, attr, vc_segment ); /* put them out */
 	    offset += ( i  << 1 );	    /* incr screen offset */
+	    break;
 
 
 /*  This is the slow way, should just keep tract of the number */
@@ -638,24 +627,15 @@ WORD	fnd_mnu( menu_dir, menu_name )
 	BYTE	*menu_dir;		/* menu directory */
 	BYTE	*menu_name;		/* zero terminated menu name */
 {
-	BYTE	menu_temp[8];		/* blank filled version */
-	WORD	i,j,k;			/* temps */
-
-    for (i = 0; i < 8; i++)
-	menu_temp[i] = ' ';
-
-    i = 0;
-    while (*menu_name)			/* move chars to temp location */
-	menu_temp[i++] = *(menu_name++);
-    for ( i = 0; i < DIRSIZE; i += 8 )
-    {
-	k = 0;
-	j = i;
-	while ( menu_dir[j++] == menu_temp[k] && k++ < 8 )
-	;				/* null statement */
-	if ( k == 8 )
-	    return( i / 8 );		/* return the index */
-    }
+    BYTE padded[DIRNAMELEN];
+    WORD i;
+    for (i = 0; i < DIRNAMELEN; ++i)
+        padded[i] = *menu_name ? *menu_name++ : ' ';
+    if (*menu_name)
+        return -1;
+    for (i = 0; i < DIRSIZE; i += DIRNAMELEN)
+        if (!memcmp(menu_dir + i, padded, DIRNAMELEN))
+            return i / DIRNAMELEN;
     return ( -1 );			/* fail */
 }
 
@@ -717,6 +697,7 @@ struct	menu	*mp;			    /* the menu */
     for (i = 0; i < 1920; i++)		    /* screen */
 	*(mp->screen + i) = ' ';
     *(mp->screen + 1920) = '\0';
+    mp->scr_len = compres(mp->screen, mp->screen);
 
     return;
 }

@@ -31,7 +31,8 @@
     INCLUDE FILES
 -------------------------------------*/
 
-#include    "stdio.h"
+#include <stdio.h>
+#include <regs.h>
 
 
 
@@ -54,12 +55,12 @@
 
 struct    s_spl    dspbuf;		/* despooler queue message buf	*/
 
-EXTERN    struct xdos_qpb splin;	/* spooler process input queue	*/
-EXTERN    struct xdos_qd dspqd;		/* despooler queue descriptor	*/
-EXTERN    struct xdos_qpb dspin;	/* despooler command queue	*/
+extern    struct xdos_qpb splin;	/* spooler process input queue	*/
+extern    struct xdos_qd dspqd;		/* despooler queue descriptor	*/
+extern    struct xdos_qpb dspin;	/* despooler command queue	*/
 
-EXTERN    UBYTE lst_name[];		/* default list device name	*/
-EXTERN    UBYTE dm0[], dm1[], dm2[], dm3[]; /* user messages		*/
+extern    UBYTE lst_name[];		/* default list device name	*/
+extern    UBYTE dm0[], dm1[], dm2[], dm3[]; /* user messages		*/
 
 struct    bdos_fcb  dspfcb;		/* despooler file control block	*/
 UBYTE    dma_buf[RTP*128];		/* set RTP record dma buffer	*/
@@ -68,30 +69,20 @@ struct    s_sst    sst;			/* spooler job status entry	*/
 
 struct    s_chcb {			/* character control block for lst:*/
     UBYTE    *strn_off;
-    UBYTE    *strn_seg;
+    UWORD    strn_seg;
     UWORD    char_cnt;
 }chcb;
 
 
 
 
-EXTERN    UWORD    XDOS();
-EXTERN    UWORD    GETDS();		/* get your current data seg    */
-
-
-
-_main()
-{
-    main();
-    return;
-}
-
-
-main()
+extern    UWORD    XDOS();
+/* Enter directly so startup leaves console ownership to the despooler. */
+void Croot(void)
 {
     dsp();
+    XDOS(0, 0);
 }
-
 
 
 dsp()
@@ -101,7 +92,8 @@ dsp()
 /*								*/
 /****************************************************************/
 {
-    REG  UWORD  i,j;			/* most used indeces	    	*/
+    struct SREGS segments;
+    register UWORD i,j;			/* most used indeces	    	*/
     UWORD    k,l;			/* general purpose indeces	*/
     UBYTE    *cpyptr0, *cpyptr1;	/* general purpose byte transfer pointer*/
     UBYTE    state;	    		/* internal state of the despooler    */
@@ -116,7 +108,7 @@ dsp()
     XDOS(F_ERRMODE, 0xFF);			/* set return error mode	*/
     XDOS(P_PRIORITY, 49);			/* boost priority    		*/
 
-    i = XDOS(L_GET);			/* this is our rsp num.    	*/
+    i = XDOS(L_GET, 0);			/* this is our rsp num.    	*/
     dspqd.name_qd[3] = (i/100)+'0';	/* set up queue name    	*/
     dspqd.name_qd[4] = ((i%100)/10)+'0';
     dspqd.name_qd[5] = (i%10)+'0';
@@ -134,7 +126,7 @@ dsp()
 
     XDOS(Q_OPEN, &dspin);		/* open the dsp queue    	*/
     XDOS(C_WRITESTR, dm3);			/* write success    		*/
-    XDOS(C_DETACH);				/* give up the console    	*/
+    XDOS(C_DETACH, 0);				/* give up the console    	*/
     XDOS(C_SET, 0);			/* console is 0			*/
     XDOS(F_USERNUM, USER_NUM);			/* set the user number    	*/
     XDOS(145, 200);			/* reset priority    		*/
@@ -165,7 +157,8 @@ dsp()
     dst.nam_dst[7] = lst_name[7];	/* default name			*/
 
     chcb.strn_off = dma_buf;		/* string offset for lst:	*/
-    chcb.strn_seg = GETDS();		/* get the data segment		*/
+    segread(&segments);
+    chcb.strn_seg = segments.ds;		/* get the data segment		*/
 
 /*-------------------------------------
     READ DESPOOLER COMMAND QUEUE
@@ -185,10 +178,10 @@ do_command:
 	    goto end_data;		/* no, ignore the message	*/
 
 	cpyptr0 = dspbuf.dat_spl;	/* unpack the message		*/
-	cpyptr1 = &sst;
+	cpyptr1 = (UBYTE *)&sst;
 	for (i = 0; i<sizeof(sst); i++)	/* copy in job status		*/
 	    cpyptr1[i] = cpyptr0[i];
-	cpyptr1 = &dspfcb;
+	cpyptr1 = (UBYTE *)&dspfcb;
 	for (i = 0; i<36; i++)		/* copy in the fcb		*/
 	    cpyptr1[i] = cpyptr0[i+sizeof(sst)];
 
@@ -225,11 +218,11 @@ do_command:
 	    XDOS(F_DELETE, &dspfcb);		/* delete the file		*/
 	    dst.sta_dst = 0x00;		/* despooler is ready		*/
 	    state = 0x00;		/* state is ready		*/
-	    XDOS(L_DETACH);			/* let go of the printer	*/
+	    XDOS(L_DETACH, 0);			/* let go of the printer	*/
 	    dspbuf.cmd_spl = 0x10;	/* despooler event		*/
 	    dspbuf.job_spl = sst.job;	/* indentify the job #		*/
 	    dspbuf.sta_spl = 0x00;	/* event = job completion	*/
-	    cpyptr0 = &dst;		/* point to dsp. status		*/
+	    cpyptr0 = (UBYTE *)&dst;		/* point to dsp. status		*/
 	    for (i = 0; i<sizeof(dst); i++)/* copy despooler status	*/
 		dspbuf.dat_spl[i] = cpyptr0[i];/* table back		*/
 	    XDOS(Q_WRITE, &splin);		/* write the message		*/
@@ -241,14 +234,14 @@ do_command:
     case 0x02:				/* configuration change		*/
 	if (dst.sta_dst!= 0x00)	/* status must be ready		*/
 	   goto end_data;
- 	cpyptr1 = &dst;
+ 	cpyptr1 = (UBYTE *)&dst;
  	for (i = 0; i<sizeof(dst); i++)	/* copy in new config.		*/
 	    cpyptr1[i] = dspbuf.dat_spl[i];
 	dst.sta_dst = 0x00;		/* status is still ready	*/
 	goto get_command;
 
     case 0x03:				/* report configuration		*/
-	cpyptr0 = &dst;
+	cpyptr0 = (UBYTE *)&dst;
 	for (i = 0; i<sizeof(dst); i++)	/* copy dst entry		*/
 	    dspbuf.dat_spl[i] = cpyptr0[i];
 	dspbuf.cmd_spl = 0x10;		/* despooler event		*/
@@ -349,7 +342,7 @@ put_data:
 
 	rcount = 0;
 	i = 0;				/* count the blocks		*/
-	read_done = FALSE;
+	read_done = 0;
 
 	do {
 	    l = XDOS(F_READ, &dspfcb);	/* read a block			*/
@@ -359,7 +352,8 @@ put_data:
 	    switch (l)	{		/* read a block			*/
 	    case 00:
 		rcount +=  RTP;
-		if (rcount  ==  sst.osize)
+		/* Zero means the final record has all 128 bytes. */
+		if (rcount == sst.osize && sst.dma_cnt)
 		    chcb.char_cnt = 128*(RTP-1)+sst.dma_cnt;
 		else
 		    chcb.char_cnt = RTP*128;
@@ -371,7 +365,7 @@ put_data:
 		    chcb.char_cnt = 128*(k-1)+sst.dma_cnt;
 		else
 		    chcb.char_cnt = 128*k;
-		read_done = TRUE;
+		read_done = 1;
 		break;
 
 	    default:    
@@ -391,8 +385,8 @@ put_data:
 		goto get_command;
 	    }
 
-printing:				/* return here			*/
-	}  while (read_done == FALSE);
+printing: ;				/* return here			*/
+	}  while (read_done == 0);
 
 /*---------------------------
      END OF COPY
@@ -405,7 +399,7 @@ end_copy:
 	XDOS(Q_WRITE, &splin);		/* write message		*/
 	goto get_command;
 
-new_copy:		    		/* return herE			*/
+new_copy: ;		    		/* return herE			*/
     } /* END of COPIES LOOP    */
 
 

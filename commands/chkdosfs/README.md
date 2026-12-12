@@ -146,11 +146,10 @@ image against the exact expected FAT and directory changes. Intentional safety d
 | `chkdosfs.c` | Drive/options, confirmations and command lifecycle |
 | `check.c` | Ownership scan, corrections and recovered root files |
 | `fat.c` | Cached FAT12/FAT16 reads and guarded mirrored writes |
-| `native.c`, `os.a86` | CDOS locking, physical I/O and state restoration |
+| `native.c`, `os.asm` | CDOS locking, physical I/O and state restoration |
 | `test/` | Synthetic image/parameter tests and disposable native checks |
 
-`make` builds `chkdosfs.cmd` with DRI C and RASM-86, following the existing
-command build pattern. `make check` runs the synthetic FAT12/FAT16 checks.
+`make` builds `chkdosfs.cmd` with Aztec C and its assembler using the CP/M-86 small model. `make check` runs the synthetic FAT12/FAT16 checks.
 
 `make check-live` runs the bounded headless PCE FAT12 and FAT16 checks on
 disposable images.

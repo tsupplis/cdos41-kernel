@@ -6,7 +6,6 @@
  */
 #include <stdio.h>
 #include "chkdosfs.h"
-int strcmp();
 static char owned[MAPSIZE], incoming[MAPSIZE], workmap[MAPSIZE];
 static unsigned recovery_last;
 static char dirbuf[SECSIZE], mirror[SECSIZE], entry[32];
@@ -51,26 +50,23 @@ static eof(c)
 unsigned c;
 { return c>=(vol.fat16 ? 65528 : 4088); }
 
-static issue(s,c)
+/* A validated candidate contributes to the error count but may be repaired.
+ * An ownership or structural error blocks writes for the entire scan. */
+static repair_note(s,c)
 char *s;
 unsigned c;
 {
-    if(strcmp(s,"Lost clusters")) repair_blocked=1;
     printf("ERROR: %s: %u\n",s,c);
     if(errors!=65535) errors++;
     return 0;
 }
 
-/* Keep a validated repair candidate distinct from an ownership blocker. */
-static repair_note(s,c)
+static issue(s,c)
 char *s;
 unsigned c;
 {
-    int saved;
-    saved=repair_blocked;
-    issue(s,c);
-    repair_blocked=saved;
-    return 0;
+    repair_blocked=1;
+    return repair_note(s,c);
 }
 
 static fixissue(s,c)
@@ -397,6 +393,11 @@ unsigned head;
             dircache=sector;
         }
         for(i=0;i<32;i++) entry[i]=dirbuf[slot*32+i];
+        /* A live subdirectory starts with its self and parent entries. A
+         * premature end marker can hide owners of apparently lost chains. */
+        if(c && c==framehead[depth] && framesec[depth]==0 && slot<2 &&
+           (entry[0]!='.' || entry[1]!=(slot ? '.' : ' ') || entry[2]!=' ' || entry[11]==15))
+            issue("Missing directory dot entry",c);
         if(entry[0]==0) { framestop[depth]=1; continue; }
         if((entry[0]&255)==229) continue;
         attr=entry[11]&255;
@@ -617,7 +618,7 @@ fscheck()
         if(n && n!=(vol.fat16 ? 65527 : 4087) &&
            !marked(owned,c) && !marked(incoming,c)) chains++;
     }
-    if(lost) issue("Lost clusters",lost);
+    if(lost) repair_note("Lost clusters",lost);
     if(scan_erased && !erased_directories()) return 0;
     if(recover_directories) {
         orphan_directories();

@@ -8,6 +8,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #define	 putchar_1(c)	putc_1(c,stdout)
 #include "menu.h"
 #include "fkeys.h"
@@ -313,7 +314,7 @@ struct	scr_msg *p1;			    /* pointer to scr_msg structure */
 		break;
 
 	    case M4_ATTR_SELECT:		    /* define screen attr */
-/*; ? & of */	ptr = &(scr_work + 80 * p->line + p->col); /* where to store */
+/*; ? & of */	ptr = scr_work + 80 * p->line + p->col; /* where to store */
 /*; ptr.   */	scr_beg();
 		clrstr(0, ln_21, 80 * 3, DEF_A); /* clear*/
 		p_msgs(med_04f, medc_04f);     /* attributes */
@@ -455,7 +456,7 @@ struct	scr_msg *p1;			    /* pointer to scr_msg structure */
 		}
 		/*  it's F10 - EXECUTE */
 
-/*; & req'd? */	ptr = &(scr_work + 80 * p->line + p->col); /* where to store */
+/*; & req'd? */	ptr = scr_work + 80 * p->line + p->col; /* where to store */
 		*(ptr++) = c_char;		/* store the select */
 		*(ptr) = c_color[col_fld];	/* store the color */
 		cur_step = M4_GET_SCREEN;
@@ -804,7 +805,7 @@ EXTERN	struct	scr_msg title;
 EXTERN	struct	scr_msg med_06a[];
 EXTERN	WORD	medc_06a;
 
-	BYTE	c;		    /* character temp */
+	UBYTE	c;		    /* character temp */
 
     scr_beg();
     clr_scr(cur_attr[DEF_A]);

@@ -1,5 +1,5 @@
 /* CHKDOSFS -- common checker interface.
- * Native DRI C uses 16-bit unsigned and 32-bit signed long. Decode disk
+ * Native Aztec C uses 16-bit unsigned and 32-bit signed long. Decode disk
  * fields explicitly: neither host word size nor structure packing is on disk.
  */
 #define SECSIZE 512

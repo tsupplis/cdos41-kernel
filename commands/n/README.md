@@ -20,13 +20,15 @@ address range. Slots 21–23 are zero.
 
 ## Build and verification
 
-The distributed N.CMD is built with Digital Research C 1.11. The menus in
+The distributed N.CMD is built with Aztec C using `-Ospeed -squeeze`. The menus in
 n.c read the selected language from NATIONAL.MSG, display and edit keyboard
 and per-port printer selections, and ask whether to save or discard them.
-nsave.c implements the directory-based writes and nvers.a86 returns the
+nsave.c implements the directory-based writes and nvers.asm returns the
 complete BDOS version word to C. The menu uses a compact text layout.
 
-`make check` validates the built command.
+`make check` builds and validates N, NKEY and NPROBE. From the repository root,
+`python3 tools/test_release_commands.py n-save n-discard` exercises both exit
+paths on disposable system files in CDOS.
 
 ## Read-only C probe
 

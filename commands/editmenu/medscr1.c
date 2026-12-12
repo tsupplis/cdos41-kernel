@@ -8,6 +8,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #include "menu.h"
 #include "fkeys.h"
 #include "iosubs.h"
@@ -41,7 +42,6 @@
 
 #define M1B_GET_NAME	 1
 #define M1B_READ_MENU	 2
-#define M1B_DEL_MENU	 3
 #define M1B_DONE	 4
 
 /*  Defines for med screen 1c functions */
@@ -118,7 +118,7 @@ struct	menu	*mp;		    /* the menu structure */
 
 	WORD	ret;		    /* temp */
 	WORD	i;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 
 /*  Screen fields */
@@ -296,7 +296,7 @@ MLOCAL	WORD	cur_step;			/* current step */
 		}
 
 		clr_mnu(mp);		/* clear the menu */
-		mp->menu_num = fnd_mnu(menu_dir, "	  ");	/* find mt dir*/
+		mp->menu_num = fnd_mnu(menu_dir, "");	/* find mt dir*/
 		if (mp->menu_num < 0)			/* see if dir full */
 		{
 		    cur_step = M1A_DIR_FULL;
@@ -334,7 +334,7 @@ struct	menu	*mp;		    /* the menu structure */
 
 	WORD	ret;		    /* temp */
 	WORD	i;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 
 /*  Screen fields */
@@ -415,16 +415,10 @@ MLOCAL	WORD	cur_step;			/* current step */
 		    p_msgs(med_01h, medc_01h);		/* menu corrupted */
 		    scr_end();
 		    any_key();
-		    cur_step = M1B_DEL_MENU;
+		    return(FAILURE);
 		    break;
 		}
 		return(SUCCESS);
-		break;
-
-	    case M1B_DEL_MENU:
-		del_mnu(menu_dir, mp->menu_num);    /* delete the menu */
-		wr_dir(m1_fd, menu_dir, &menu_rec[0] );
-		cur_step = M1B_GET_NAME;
 		break;
 
 	    default:			/* just in case */
@@ -444,7 +438,7 @@ struct	menu	*mp;		    /* the menu structure */
 
 	WORD	ret;		    /* temp */
 	WORD	i;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 
 /*  Screen fields */
@@ -558,7 +552,7 @@ MLOCAL	WORD	cur_step;			/* current step */
 
 	    case M1C_NEW_MENU:
 		clr_mnu(mp);		/* clear the menu */
-		mp->menu_num = fnd_mnu(menu_dir, "	  ");	/* find mt dir*/
+		mp->menu_num = fnd_mnu(menu_dir, "");	/* find mt dir*/
 		if (mp->menu_num < 0)			/* see if dir full */
 		{
 		    cur_step = M1C_DIR_FULL;
@@ -578,7 +572,7 @@ MLOCAL	WORD	cur_step;			/* current step */
 		ret = rd_mnu(m1_fd, mp, menu_rec[temp_num]);	/* read menu */
 		if (ret == FAILURE)
 		{
-		    mp->menu_num = temp_num;	    /* set menu number to bad */
+		    /* Leave the directory untouched on read failure. */
 		    cur_step = M1C_BAD_MENU;
 		    break;
 		}
@@ -592,14 +586,11 @@ MLOCAL	WORD	cur_step;			/* current step */
 		return(FAILURE);
 		break;
 
-	    case M1C_BAD_MENU:		 /* error reading menu, zap it */
+	    case M1C_BAD_MENU:
 		scr_beg();
 		p_msgs(med_01h, medc_01h);     /* menu corrupted */
 		scr_end();
 		any_key();
-					/* delete the menu */
-		del_mnu(menu_dir, mp->menu_num);
-		wr_dir(m1_fd, menu_dir, &menu_rec[0] );
 		return(FAILURE);
 		break;
 
@@ -620,7 +611,7 @@ struct	menu	*mp;		    /* the menu structure */
 
 	WORD	ret;		    /* temp */
 	WORD	i;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 
 /*  Screen fields */

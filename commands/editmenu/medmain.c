@@ -11,6 +11,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #include "menu.h"
 #include "fkeys.h"
 #include "iosubs.h"
@@ -64,8 +65,8 @@
 
 /*** EXTERNAL FUNCTION DECLARATIONS ****************************************/
 
-EXTERN	BYTE	*malloc();
-EXTERN	WORD	creatb();
+
+
 
 EXTERN	WORD	any_key();	    /* in iosubs.c	*/
 
@@ -146,11 +147,15 @@ EXTERN	struct	scr_msg title;
 EXTERN	struct	scr_msg med_12h[];
 EXTERN	WORD	medc_12h;
 
-/*    if (__BDOS(C_GET,0x0) > 3){				/*;*/
+/*    if (bdos(C_GET,0x0) > 3){				/*;*/
 /*	printf("\nEDITMENU cannot run on this terminal.\n");	/*;*/
 /*	exit(-1);						/*;*/
 /*    }								/*;*/
 
+    if (argc == 2 && strlen(argv[1]) >= sizeof(m1_name)) {
+        puts("Menu file name too long.");
+        exit(1);
+    }
     ret = init(argc, argv);	    /* initialize for edit */
     if (ret == NO_MEMORY)	    /* if initialization fails, */
     {
@@ -238,12 +243,18 @@ EXTERN	WORD	medc_12i;
 
 	case EDIT_WRITE:
 	    ret = wr_mnu( m1_fd, mp );	    /* write the menu to file */
+            if (ret) {
+                menu_rec[mp->menu_num] = ret;
+                upd_dir(menu_dir, mp->menu_num, mp->menu_name);
+                if (wr_dir(m1_fd, menu_dir, menu_rec) == FAILURE)
+                    ret = 0;
+            }
 	    if (ret == 0)
 	    {
 		scr_beg();		    /* clear the screen */
 		clr_scr(cur_attr[DEF_A]);   /* with default attribute */
 		p_msg(&title);		    /* print the title */
-		p_msgs(med_12i, medc_12i); /* error writing menu abort message *
+		p_msgs(med_12i, medc_12i); /* error writing menu */
 		scr_end();
 		any_key();		    /* any character */
 		return (FALSE); 	    /* abort */
@@ -253,13 +264,8 @@ EXTERN	WORD	medc_12i;
 
 	}   /* switch */
     }	/* while */
-/*	All ok, update and write the directory	*/
-
-    menu_rec[mp->menu_num] = ret;		    /* store menu rec no */
-    upd_dir( menu_dir, mp->menu_num, mp->menu_name );
-    wr_dir( m1_fd, menu_dir, &menu_rec[0] );
     close(m1_fd);			    /* close the menu file */
-    m1_fd = openb(m1_name, READWRITE);	    /* re-open the menu file */
+    m1_fd = open(m1_name, READWRITE);	    /* re-open the menu file */
     return(TRUE);
 }
 
@@ -283,8 +289,7 @@ EXTERN	BYTE	col_attr[];	/* color attribute table */
 EXTERN	struct	scr_msg med_12e;
 EXTERN	WORD	medc_12e;
 EXTERN	UWORD	ser_term_init(); 		/*; check for TERM.DAT */
-EXTERN	BYTE	sq_msg_1[], sq_msg_last[];	/*; term-spec. msgs */
-EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term-spec. msgs */
+extern void serial_messages(void);
 
     mp = &the_menu;		/* store address of menu */
     wm_init();			/* initialize for direct virtual i/o */
@@ -299,10 +304,7 @@ EXTERN	BYTE	ser_msg_1[], ser_msg_last[];	/*; term-spec. msgs */
 	else {								/*;*/
 	 is_mono = TRUE;						/*;*/
 	 key_ptr = &ser_keys;						/*;*/
-	 (BYTE*)i =  &sq_msg_last[0] -  &sq_msg_1[0];			/*;*/
-	 (BYTE*)j = &ser_msg_last[0] - &ser_msg_1[0];			/*;*/
-	 if (i != j) return(NO_TERM_DATA);				/*;*/
-	 for (i=0; i<j; i++) sq_msg_1[i]=ser_msg_1[i];	/*; overlay	   */
+	 serial_messages();
 	 wrap_on();							/*;*/
 	}								/*;*/
     }									/*;*/

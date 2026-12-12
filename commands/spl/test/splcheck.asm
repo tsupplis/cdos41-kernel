@@ -112,7 +112,7 @@ bdos:
     cmp cl,15
     je fopen
     cmp cl,16
-    je done
+    je fclose
     cmp cl,19
     je fdelete
     cmp cl,20
@@ -321,6 +321,11 @@ fdelete:
     mov cx,12
     call emit
     xor ax,ax
+    jmp done
+fclose:
+    test word [cs:flags],32
+    jz done
+    mov ax,0xff
     jmp done
 fread:
     mov bx,[cs:seq]

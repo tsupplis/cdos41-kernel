@@ -8,6 +8,7 @@
 /*** INCLUDE FILES **********************************************************/
 
 #include <stdio.h>
+#include "portab.h"
 #include "menu.h"
 #include "fkeys.h"
 #include "iosubs.h"
@@ -72,7 +73,7 @@ struct	menu	*mp;		    /* the menu structure */
 {
 
 	WORD	ret;		    /* temp */
-	BYTE	c;		    /* temp character */
+	UBYTE	c;		    /* temp character */
 	WORD	i;		    /* temp */
 EXTERN	BYTE	*cur_attr;	    /* current attribute table */
 
@@ -240,7 +241,7 @@ EXTERN	WORD	medc_10a;
 
 EXTERN	struct	field	medf_10[];
 
-	BYTE	c;		    /* character temp */
+	UBYTE	c;		    /* character temp */
 	WORD	cur_fld;	    /* current field number */
 	WORD	prior_fld;	    /* save area for cur_fld */
 	WORD	ret;
@@ -318,7 +319,7 @@ MLOCAL	BYTE	tchar[2] = { " " }; /* temp for character entry */
 	}
 
 	if (ret == F10RET)
-	    return;
+	    return(SUCCESS);
 	if (ret == TABRET || ret == RETRET || ret == ATENDRET )
 	    cur_fld += 1;
 	else
