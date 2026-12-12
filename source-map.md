@@ -29,7 +29,7 @@ DSKMAINT, HDMAINT, GENLDR and LOADCCPM on disks 08, 10 and 11.
 | `genccpm` | GENC1..6.C, GENCCPM.BAT (04) | Verified build, enabled |
 | `pip` | Copied existing PIP 4.1-mode source/Makefile | Verified build, enabled |
 | `batch` | BATCH.A86 + TMPMENU/TMPDIR/TMPMENUE (07) | Verified build, enabled |
-| `chset` | MAIN/CHSET/FUNCTION.C, CPMIF.A86 (07) | Verified build, enabled |
+| `chset` | MAIN/CHSET/FUNCTION.C, CPMIF.A86 (07) | Aztec C build with a local BDOS adapter |
 | `chdir` | CHDIR/PATH/DERROR.A86 (07) | Verified build, enabled |
 | `rmdir` | ZD-mode wrapper plus unchanged D/PATH/DERROR.A86 (07) | Verified build, enabled |
 | `sysdisk` | SD-mode wrapper plus unchanged D/PATH/DERROR.A86 (07) | Verified build, enabled |
@@ -73,7 +73,7 @@ ASM86, GENCMD and SUBMIT were already copied locally. ASM80, REN, SYSTAT,
 WINDOW/WMENU, DATE.CMD, SDIR, SHOW, HEXCOM, PRINT, SET, TYPE, DIR, ED and
 DCOPY/DCOMP are now imported with their Makefiles. PRINT shares the Aztec C
 build with CCP/M-86.
-Existing 4.1 CHSET is retained. ERA and ERAQ share a directory and the local 4.1 startup.
+CHSET retains the 4.1 field set and the local TAIL extension. ERA and ERAQ share a directory and the local 4.1 startup.
 HELP.DAT uses the CCP/M baseline, with local SDIR option/directory updates.
 SDIR is recompiled from CCP/M-86 3.1 and adapted for parity: its OEM comparison,
 DOS directory display and restored SHORT/HELP options are documented in

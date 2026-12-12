@@ -176,15 +176,16 @@ BYTE *record;
 	    cur_rec = -1;		/* i.e. no record in DMA	*/
 	    for ( i=0; i < MAX_FIELD; i++)
 	    {
-		if ( cur_rec != com_tab[i].rec_num )
+		start = first_opt[i];
+		if ( cur_rec != com_tab[start].rec_num )
 		{
-		    if ( (error=get_rec(fcb,com_tab[i].rec_num,FALSE)) != 0)
+		    if ( (error=get_rec(fcb,com_tab[start].rec_num,FALSE)) != 0)
 		    {
 			f_close(fcb);
 			return(error);
 		    }
+		    cur_rec = com_tab[start].rec_num;
 		}
-		start = first_opt[i];
 		end = first_opt[i+1] - 1;
 		end = cmp_patterns(start,end,dma);
 		*field++ = end;
@@ -389,7 +390,9 @@ BYTE *record;
 #ifndef no_errors
 		    c_writestr(bdos_01_msg);
 #endif
-
+		    /* BDOS opened the file read-only. Release it before retry. */
+		    f_close(fcb);
+		    if (_EXTERR != 0) return(_EXTERR);
 		    return(PASSWORD);
 		}
 

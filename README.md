@@ -401,7 +401,7 @@ case handling.
 | `chkcpmfs` | CP/M allocation check and confirmed metadata repair | - | New shared PL/M-86 checker for CDOS, CCP/M-86 and CP/M-86 | Additional tool | — |
 | `chkdosfs` | FAT12/FAT16 check and confirmed size/EOF correction and lost-chain recovery | DOS Plus CHKDSK 1.0 | Recreated in C from the DOS Plus binary; [scope and tests](commands/chkdosfs/README.md) | Additional tool | — |
 | `rmdir` | Remove directories | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Equivalent | — |
-| `chset` | Inspect or change CMD header flags | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Behavior tested | — |
+| `chset` | Inspect or change CMD header flags | 4.11 | CDOS 4.1 source built with Aztec C, with MPMLOCK and TAIL support | Behavior tested | — |
 | `cls` | Clear the terminal screen | - | New; TMP built-in; VT52 ESC-E | Additional tool | — |
 | `copy.exe` | Copy files | 4.11 | Recompiled from CDOS 4.1 and adapted for parity | Equivalent | — |
 | `copymenu` | Copy menu definitions | 4.11 | CDOS 4.1 source built with Aztec C | Behavior tested | — |

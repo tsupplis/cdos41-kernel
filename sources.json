@@ -3063,30 +3063,50 @@
     {
       "path": "commands/chset/function.c",
       "origin": "41SRC_07.IMG.DIR/FUNCTION.C",
-      "sha256": "4d9e5b6d1ca6d8c976ef516bc451d68260397cb4e436352b4e2b4bb58f60bdba",
+      "sha256": "c20e592669edff2578888805bc18256c1fb98bfebe52304e8a1092748a3376e1",
       "original_sha256": "cd13003572a601b9abeb8c815d30f62180388178bc5140623fb950483b2a45fb",
       "modifications": [
-        "Treat unset CMD header fields as byte FFh."
+        "Treat unset CMD header fields as byte FFh.",
+        "Close a write-protected open before password retry and reuse each header record while querying flags."
       ]
     },
     {
       "path": "commands/chset/cpmfunc.h",
       "origin": "41SRC_07.IMG.DIR/CPMFUNC.H",
-      "sha256": "36391ad38e54b546c0b4c1780b147b29a1fec76f589d683942887b4e0e1a186d"
+      "sha256": "7b4e00851f600e5511d3c68d2292dd81ff1d5a40a95a1407ff1bd2ee66c0d54a",
+      "original_sha256": "36391ad38e54b546c0b4c1780b147b29a1fec76f589d683942887b4e0e1a186d",
+      "modifications": [
+        "Read the full AX result of F_DMAGET and F_PARSE."
+      ]
     },
     {
       "path": "commands/chset/chset.c",
       "origin": "41SRC_07.IMG.DIR/CHSET.C",
-      "sha256": "52d78e531c74c67f462ad743383b43099caab2d815841b6e52b0d8afc2aa433c",
+      "sha256": "d88867906cf6c76f7b9bd1b86084b29bbdc38ab84f30d8be347490ab7269478f",
       "original_sha256": "06d85afae9e1f2904495f70d82cffc4c44fed836f9afb99d6bc077b003310ee2",
       "modifications": [
-        "Compare empty option fields as byte values."
+        "Compare empty option fields as byte values.",
+        "Use Aztec string and allocation routines and retain password input through the BDOS retry."
       ]
     },
     {
       "path": "commands/chset/main.c",
       "origin": "41SRC_07.IMG.DIR/MAIN.C",
-      "sha256": "1dffcc1d5e9716eedffb9cba383f864ccd631b62bc36f2b8b970f9015fb57fa5"
+      "sha256": "dc879fe1d43960b359602db1d02df0865126d4bc281127abaeea347011bc9914",
+      "original_sha256": "1dffcc1d5e9716eedffb9cba383f864ccd631b62bc36f2b8b970f9015fb57fa5",
+      "modifications": [
+        "Use the Aztec Croot entry point and the original BDOS command tail."
+      ]
+    },
+    {
+      "path": "commands/chset/cpmif.c",
+      "origin": "commands/print/cpmif.c",
+      "sha256": "7bccf2ac9bbd1afd9db9dc2f6416fcb7a768ec0dfda78bf18a58ee126b7fb503"
+    },
+    {
+      "path": "commands/chset/portab.h",
+      "origin": "commands/print/portab.h",
+      "sha256": "339419816542473e7cbec8052c2d48c04b4bebd43c5d29664d169e89a6363567"
     },
     {
       "path": "commands/chdir/chdir.sub",

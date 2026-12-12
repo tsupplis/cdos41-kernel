@@ -1,7 +1,8 @@
 # CHSET
 
-Native DR C/RASM86 utility for CMD header settings: 8087, SHARED, SUSPEND,
-MPMLOCK and the local TAIL extension. The existing CHSET build is retained.
+CHSET displays and changes the 8087, SHARED, SUSPEND, MPMLOCK and TAIL
+settings of native CMD files. Run CHSET without arguments for usage and
+examples. Build with `make` using Aztec C.
 
 ```
 CHSET program.cmd

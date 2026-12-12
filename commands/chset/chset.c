@@ -1,4 +1,8 @@
 
+#include <string.h>
+#include <stdlib.h>
+/* The original source uses NULL for both zero bytes and pointers. */
+#undef NULL
 #include	<portab.h>
 #include	"cpmfunc.h"
 
@@ -51,14 +55,6 @@ BYTE	*getspass();
 
 struct	_fcblst	*expfcb();
 
-/**BYTE	*getpass();**/
-
-BYTE	*strncpy();
-BYTE	*index();
-BYTE	*strncmp();
-BYTE	*strcmp();
-/*	strlen(); */
-
 WORD	fisttonu();
 WORD	abrmatch();
 WORD	ok_ver();
@@ -98,7 +94,6 @@ BYTE	*err_14_msg  =  "Too many directory entries for query";
 BYTE	*pass_prompt  =  "  Password? ";
 BYTE	*set_to	      =  " set to ";
 BYTE	*setting_is   =  " settings are ";
-BYTE	*blanks	      =  "          ";		/* 10 blanks 		*/
 
 
 /***	GLOBAL VARIABLES    ***/
@@ -193,7 +188,7 @@ main()
 
 	token = &buff_01[0];
 	file_spec = &buff_02[0];
-	printf("\nThe file spec is %s\n",file_spec);
+
 
 	fcb = &buff_03[0];
 
@@ -296,7 +291,7 @@ BYTE *file_spec;
 
     record = &buffer[0];
 
-    if ( (index(file_spec,'?') == NULL) && (index(file_spec,'*') == NULL) ) {
+    if ( (strchr(file_spec,'?') == NULL) && (strchr(file_spec,'*') == NULL) ) {
 
 			/* O.K. no wild cards are present 	*/
 
@@ -459,7 +454,7 @@ BYTE *filespec;
 
 	add_cmd(token,filespec);
 
-	if ( (index(string,'[') == NULL) ) {
+	if ( (strchr(string,'[') == NULL) ) {
 		/* i.e. did not find it	*/
 
 			/* User wishes to show */
@@ -552,7 +547,7 @@ VOID	add_cmd(token,file_spec)
 		        {
 		            *spec_index++ = *token++;
 		        }
-		        found = strncpy(spec_index,cmd,4);
+		        strncpy(spec_index,cmd,4);
 		        spec_index = spec_index + 4;
 		        while ( (*token != NULL) )
 		        {
@@ -567,8 +562,7 @@ VOID	add_cmd(token,file_spec)
 		}
 	      else
 		{		/* User has specified extension		*/
-		    found = strncmp(found,cmd,4);	/* Is ext '.CMD' */
-		    if ( (found == NULL) )
+		    if (strncmp(found,cmd,4) == 0)
 		    {				/* Extension is 'CMD'	*/
 		        strncpy(file_spec,token,24);
 		    }
@@ -872,7 +866,7 @@ BYTE *filespec;
 	    }
 	    fcb[12] = 0;			/* extent number	*/
 	fcount = 0;
-	fhead = malloc( sizeof( struct _fcblst ) );
+	fhead = (struct _fcblst *)malloc( sizeof( struct _fcblst ) );
 	if (fhead == 0)
 	{			/* Out of room	*/
 	     print_err(err_14_msg,EXIT_PROGRAM);
@@ -887,7 +881,7 @@ BYTE *filespec;
 	{
 	   dindex = (dindex << 5) + 1;		/* dindex * 32, skip	*/
 	   fcount++;				/* user number field	*/ 
-	   flist = malloc( sizeof( struct _fcblst ) );
+	   flist = (struct _fcblst *)malloc( sizeof( struct _fcblst ) );
 	    if (flist == 0)
 	    {			/* Out of room	*/
 	         print_err(err_14_msg,EXIT_PROGRAM);
@@ -897,11 +891,11 @@ BYTE *filespec;
 	   if( fcount == 1 )
 	      ftail = flist;
 	   flist->fcb[0] = fcb[0];		/* insert drive code	*/
-	   for( findex=1; findex < FCB_LEN; findex++ )	/* copy FCB	*/
+	   for( findex=1; findex < 12; findex++ )	/* name and type */
 	      flist->fcb[findex] = dma[dindex++];
 	   for( findex=16; findex < 24; findex++ )	/* copy password*/
 	      flist->fcb[findex-4] = fcb[findex];
-     	   dindex = f_snext( fcb );
+	   dindex = f_snext();
 	}
 	flist->next_fcb = NULL;			/* end FCB list		*/
 	f_dmaset( save_dma );			/* reset DMA address	*/
@@ -927,8 +921,7 @@ VOID	passget(record)
 	    pass = getspass(pass_prompt);	/* C RTL routine	*/
 	    c_writestr("\n\r");
 	    upper_case(pass);		/* Convert to upper case	*/
-	    strncpy(record+12,blanks,8);		/* Blank out	*/
-	    strncpy(record+12,pass,strlen(pass));	/* Replace	*/
+	    memcpy(record+12,pass,8);
 	}
 
 /*----------------------------------------------------------------------*\
@@ -960,7 +953,7 @@ BYTE	*getspass(prompt)
 
 	{
 
-	 BYTE			pasword[8];
+	 static BYTE pasword[9];  /* Eight padded bytes and a string terminator. */
 	 WORD			pindex,xindex,ch;
 
 	    c_writestr(prompt);
