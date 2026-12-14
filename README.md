@@ -8,8 +8,10 @@ classic 16-bit software. It is also the last mainly CP/M-ish system produced. Th
 
 To keep compatibility with CCP/M-86 and CCP/M-816, on NEC V20/V30 systems, `RUN80` runs CP/M 2.2 8080 programs **concurrently** with native CMD and DOS applications. For example, with the tools disk in B:, use `B:RUN80 B:HELLO.COM`. Bare `.COM` names still launch DOS programs.
 
-On an 8086 or 8088, or for programs that use Z80 instructions, `RUNZ80 NAME.COM`
-runs CP/M 2.2 software with a 62 KiB TPA. Software emulation is slower than
+`RUNZ80` provides **ultra fast** Z80 emulation for CP/M 2.2 programs.
+On an 8086 or 8088, or whenever a program uses Z80 instructions, run
+`RUNZ80 NAME.COM` to give it a 62 KiB TPA.
+Software emulation is slower than
 V20/V30 hardware execution through RUN80. File and console calls use native
 Concurrent DOS services. RUNZ80 ships on the 320 KiB tools disk and the
 1.44 MB development disk.
