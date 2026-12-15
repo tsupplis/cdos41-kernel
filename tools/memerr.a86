@@ -1,0 +1,64 @@
+; Another active process cannot be the target of an allocation or free.
+; Check both the failure indicator and the extended error, then retry
+; a one-paragraph allocation and free for the calling process.
+        cseg
+        org     0
+        mov     cx,156                  ; P_PDADR
+        int     0e0h
+        mov     ax,es:1eh[bx]           ; parent PD
+        or      ax,ax
+        jz      failed
+        mov     owner,ax
+        mov     fpd,ax
+        mov     cx,128                  ; M_ALLOC
+        call    alloc
+        mov     cx,129                  ; relative memory request
+        call    alloc
+        mov     dx,offset mfpb
+        mov     cx,130                  ; M_FREE
+        call    reject
+
+        mov     owner,0
+        mov     dx,offset mpb
+        mov     cx,129
+        int     0e0h
+        or      bx,bx
+        jnz     failed
+        or      cx,cx
+        jnz     failed
+        mov     ax,mpb
+        mov     mfpb,ax
+        mov     fpd,0
+        mov     dx,offset mfpb
+        mov     cx,130
+        int     0e0h
+        or      bx,bx
+        jnz     failed
+        or      cx,cx
+        jnz     failed
+        mov     dx,offset passed
+        jmps    report
+
+alloc:  mov     dx,offset mpb
+reject: int     0e0h
+        cmp     bx,0ffffh
+        jne     failed
+        cmp     cx,34                   ; E_ACTIVE_PD
+        jne     failed
+        ret
+failed: mov     dx,offset failure
+report: mov     cx,9
+        int     0e0h
+        xor     dx,dx
+        xor     cx,cx
+        int     0e0h
+
+        dseg
+        org     100h
+mpb     dw      0,1,1
+owner   dw      0,0
+mfpb    dw      0
+fpd     dw      0
+passed  db      'MEMORY PASS',13,10,'$'
+failure db      'MEMORY FAILED',13,10,'$'
+        end

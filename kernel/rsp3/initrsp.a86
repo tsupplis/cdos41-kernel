@@ -355,79 +355,86 @@ bad_command:
 	call	conmsg
 	jmp	next_command
 
-get_filesize:		; get size of file
-	mov	cl,F_SIZE		
+get_filesize:
+; Size and open before reserving the largest available block. F_OPEN
+; uses the first 33 FCB bytes, leaving the random record count intact.
+	mov	cl,F_SIZE
 	mov	dx,offset device_fcb
-	int	BDOS			; file size returned in fcb rrec field
-	mov	bx,offset device_fcb
-	mov	ax,FCB_RREC[bx]		; get record count
+	int	BDOS
+	cmp	al,0ffh
+	je	FIDD_open_error
+	mov	dx,offset device_fcb
+	mov	cl,F_OPEN
+	int	BDOS
+	cmp	al,0ffh
+	jne	alloc_FIDD
 
-; now set up mpb for memory allocation
-	mov	cl,3
-	shl	ax,cl			; convert to paragraphs
+FIDD_open_error:
+	mov	dx,offset FIDD_open_err_msg
+	call	conmsg			; neither file is open
+	jmp	go_idle
 
-
-Load_FIDD:
-
-; allocate memory for the fidd.
 alloc_FIDD:
-	mov	bx,offset mpb		; get mpb
-	mov	MPB_START[bx],0		; clear start field
-	mov	MPB_MIN[bx],ax		; set minimum
-
-;	add	ax,400h			; allocate extra 16K for fidd
-	mov	ax, 0ffffh		; go for all of memory
-
-	mov	MPB_MAX[bx],ax		; and maximum fields
+	mov	bx,offset device_fcb
+; A 24-bit record count must fit in the 16-bit paragraph request.
+	cmp	byte ptr 23h[bx],0
+	jne	FIDD_too_big
+	mov	ax,FCB_RREC[bx]
+	cmp	ax,2000h
+	jae	FIDD_too_big
+	or	ax,ax
+	jz	FIDD_read_error		; no driver header
+	mov	cl,3
+	shl	ax,cl			; convert records to paragraphs
+	mov	bx,offset mpb
+	mov	MPB_START[bx],0
+	mov	MPB_MIN[bx],ax
+	mov	MPB_MAX[bx],0ffffh	; driver returns its break address at init
 	mov	dx,bx
 	mov	cl,M_ALLOC
-	int	BDOS			; and allocate memory
-	
-	cmp	al,0			; check for error
-	jz	open_FIDD		; jump on error
+	int	BDOS
+	cmp	al,0
+	jz	set_FIDD_DMA
 
+FIDD_too_big:
 	mov	dx,offset m_alloc_bad_msg
 	jmp	pmsg
 
-
-
-open_FIDD:
-	mov	dx,offset device_fcb	; get fcb for FIDD
-	mov	cl,F_OPEN		; and open it
-	int	BDOS
-	cmp	al,0ffh			; check for error
-	jne	set_FIDD_DMA		; jump if error occurred
-
-	mov	dx,offset FIDD_open_err_msg
-	jmp	pmsg
-
 set_FIDD_DMA:
-	mov	bx,offset mpb
-	mov	dx,mpb_start[bx]
-	mov	cl,F_DMASEG		; set up DMA address
+	mov	bx,offset device_fcb
+	mov	si,FCB_RREC[bx]		; records remaining
+	mov	di,mpb			; next DMA segment
+	xor	dx,dx
+	mov	cl,F_DMAOFF
 	int	BDOS
-	mov 	dx,0
-	mov	cl,F_DMAOFF		
+
+; SCAN initializes the sequential record. Let F_READ advance it.
+; Bound the last transfer by the file size, including exact 16K multiples.
+FIDD_read:
+	mov	dx,di
+	mov	cl,F_DMASEG
 	int	BDOS
-	mov	dx,128			; set multi-sector count to maximum 
+	mov	dx,si
+	cmp	dx,128
+	jbe	FIDD_count
+	mov	dx,128
+FIDD_count:
+	sub	si,dx
 	mov	cl,F_MULTISEC
 	int	BDOS
-
-FIDD_read:
-	mov	bx,offset device_fcb
-	mov	byte ptr 20h[bx],0	; set sector count to 0
-	mov	bx,dx			
-	mov	dx,offset device_fcb	; now do the read
+	mov	dx,offset device_fcb
 	mov	cl,F_READ
 	int	BDOS
-	cmp	al,0			; check for error or end of file
-	jz	FIDD_read		; jump back if not done yet
-	cmp	al,F_EOF		; end of file now?
-	je	close_FIDD		; jump if yes
+	or	al,al
+	jnz	FIDD_incomplete		; includes premature EOF
+	or	si,si
+	jz	close_FIDD
+	add	di,400h			; 128 records of 8 paragraphs
+	jmps	FIDD_read
 
-	call	free_FIDD_mem		; Couldn't read the FIDD, so deallocate 
-					;  its memory
-
+FIDD_incomplete:
+	call	free_FIDD_mem
+FIDD_read_error:
 	mov	dx,offset FIDD_read_err_msg
 	jmp	pmsg
 

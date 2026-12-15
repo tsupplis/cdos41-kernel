@@ -26,7 +26,7 @@ system and the live regression checks.
 | `make check-text40` | Booted 40-column text tests on CGA/EGA/VGA: cursor, wrapping, scrolling and restoration |
 | `make check-dos-switch` | DOS 37h get/set, native delimiter separation, EXEC sharing and launch persistence |
 | `make check-dos-allocation` | 1Bh/1Ch/36h geometry, FAT media pointer, invalid-drive rejection and default-drive preservation |
-| `make check-pce` | Boot, console switching, line editing/recall, DIR, PIP, CLS, USER and external SYSDISK.CMD |
+| `make check-pce` | Boot, console switching, line editing/recall, full-field completion, DIR, PIP, CLS, USER, external SYSDISK.CMD and optional CONFIDD driver loading |
 | `make check-type` | OEM/rebuilt TYPE comparison, DOS/CP/M EOF, passwords and paging |
 | `make check-set` | OEM/rebuilt SET comparison, persisted attributes, passwords and timestamp settings |
 | `make check-setenv` | DOS environment editing, mixed-case persistence, capacity and PATH interoperability |

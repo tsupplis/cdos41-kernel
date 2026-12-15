@@ -327,6 +327,7 @@ S_DMD	equ	01h		; DOS Memory Descriptor
 S_PD	equ	03h		; CDOS Process Descriptor
 S_PSP	equ	10h		; DOS PSP
 S_UDA	equ	18h		; CDOS User Default Area
+S_COMSTACK	equ	10h	; reserve the top 256 bytes for the COM stack
 
 
 ;
@@ -1071,6 +1072,11 @@ eject
 good_com_open:
 	mov com_type,TRUE
 	mov ax,ms_minmem		;get minimum memory allocation
+	; Require space for the process, PSP, stack and one file record.
+	cmp ax,S_UDA+S_PD+S_DMD+S_PSP+S_COMSTACK+8 ! jae com_alloc
+	    mov cx,62
+	    jmp ms_p_cli_err
+com_alloc:
 	mov m_length,ax
 	push es
 	mov es,sysdat
@@ -1103,8 +1109,9 @@ cont_com_open:
 	mov ms_sp,ax			;=sp
 	call setup_pd_uda_psp
 
-	sub es:dos_call_o,100h
-	add es:dos_call_seg,10h
+	; Keep the far call address unchanged as its offset becomes the load limit.
+	sub es:dos_call_o,S_COMSTACK*16
+	add es:dos_call_seg,S_COMSTACK
 	mov dx,es
 	mov cl,FSETDMAB
 	call bdos			;DONE
@@ -1112,31 +1119,43 @@ cont_com_open:
 	mov DMA_ADR,100H		;START HERE
 	mov di,offset fcb
 	mov CPM_CR[di],0		;zero current the current record field
-	mov dl,128
+
+; Size the transfer from the remaining space so a 16-bit end cannot wrap.
+; DI is the byte count, zero only for the final EOF probe.
+com_next_chunk:
+	mov di,es:dos_call_o
+	sub di,DMA_ADR
+	cmp di,128*128 ! jbe com_limit_chunk
+	    mov di,128*128
+com_limit_chunk:
+	and di,0ff80h ! jz com_probe_eof
+	mov dx,di
+	mov cl,7 ! shr dx,cl
 	call set_multi_sector
+	mov dx,DMA_ADR
+	mov cl,FSETDMA
+	call bdos
+	add DMA_ADR,di
+	jmps com_read
 
-	mov di,128*128	;CCPM BLOCK SIZE
+com_probe_eof:
+	; A full read gives no EOF indication. Probe into per-console scratch.
+	mov dx,1
+	call set_multi_sector
+	push ds ! pop es
+	mov dx,offset buffer
+	call set_dma_ptr
 
-read_loop:
-	    mov ax,DMA_ADR	;check FOR ROOM
-	    add ax,di
-	    cmp ax,es:dos_call_o ! jbe room_left	;SHOULD BE <=
-		mov cx,62			;not enough memory to load program error
-		jmp ms_p_cli_err
+com_read:
+	mov dx,offset fcb
+	mov cl,FREAD
+	call bdos
+	or al,al ! jnz com_read_done
+	or di,di ! jnz com_next_chunk
+	    mov cx,62			;extra record beyond the load limit
+	    jmp ms_p_cli_err
 
-room_left:
-	    mov dx,DMA_ADR
-	    mov cl,FSETDMA
-	    call bdos
-
-	    add DMA_ADR,di			;FOR NEXT
-	    mov dx,offset fcb
-	    mov cl,FREAD
-	    call bdos			;READ ONE SECTOR
-
-	or al,al ! jz read_loop		;NZ=DONE
-
-
+com_read_done:
 	push ax
 	mov dl,1	;RESET MULTI SECTOR COUNT
 	call set_multi_sector
@@ -1573,6 +1592,9 @@ set_multi_sector:
 
 compute_length:
 	mov ax,m_length
+	; A COM stack and its PSP limit are relative to the PSP, not m_base.
+	cmp com_type,TRUE ! jne compute_length_ax
+	    sub ax,S_UDA+S_PD+S_DMD
 
 compute_length_ax:
 	cmp ax,1000H ! jb over_65		;over 65?

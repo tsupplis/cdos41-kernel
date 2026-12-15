@@ -11,6 +11,9 @@ LINK86=pcdev_linkcmd
 CMDINFO=cmdinfo
 # Included files are local copies; no sibling repository participates.
 LOCAL_INCLUDES=$(wildcard *.def *.lib *.fmt *.cod *.sup *.rtm *.cio *.mem *.bdo *.dat *.equ *.mac *.h *.lit *.dcl)
+# POPFF is an include macro even though its source has an .a86 extension.
+conin.obj fdrw.obj hdisk.obj pcmode.obj serin.obj serout.obj servar.obj statline.obj: popf.a86
+
 # Assemble relocatable objects; retain the module-specific linker layout.
 %.obj: %.a86 $(LOCAL_INCLUDES) Makefile
 	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0

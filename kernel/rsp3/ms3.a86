@@ -13,7 +13,24 @@ prepare_exe_reader:
 	mov bx,exe_final
 	cmp bx,512 ! jbe $+5 ! jmp exe_reader_invalid
 	cmp bx,4 ! jne exe_reader_last_page
-	xor bx,bx			; retain the original loader convention
+
+; A four-byte tail fits in one record. Older linkers also wrote 4 for
+; a full page. Probe the second record in the open file: a directory
+; size lookup would miss user-zero SYS files opened from another user.
+	mov dx,offset exe_image_scratch
+	call set_dma_ptr
+	mov ax,exe_size ! dec ax
+	mov cx,4 ! mul cx ! inc ax	; zero-based record 4*(pages-1)+1
+	mov si,offset fcb
+	mov CPM_R01[si],ax ! mov CPM_R2[si],dl
+	mov dx,si ! mov cl,FRREAD
+	call bdos
+	xor bx,bx
+	or al,al ! jz exe_reader_four_done
+	cmp al,1 ! jne exe_reader_invalid
+	mov bx,4			; EOF here, still require the first record
+exe_reader_four_done:
+	mov ax,exe_size
 exe_reader_last_page:
 	or bx,bx ! jz exe_reader_full_pages
 	dec ax

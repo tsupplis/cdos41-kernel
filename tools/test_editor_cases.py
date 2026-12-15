@@ -65,6 +65,18 @@ def check_recall(type_command, key, current, shortcut):
     type_command('\n')
     current('')
 
+    # Filling the prompt by insertion must still allow another edit.
+    prefix = ';' + 'a' * 123
+    type_command(prefix + 'abd')
+    key('left')
+    type_command('c')
+    current(prefix + 'abcd')
+    key('backspace')
+    type_command('z')
+    current(prefix + 'abzd')
+    type_command('\n')
+    current('')
+
 
 def check_editor(type_command, key, current, shortcut):
     key('down')

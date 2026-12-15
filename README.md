@@ -208,8 +208,8 @@ load at segment `0400h`, with the application pool above the resident system.
 
 | Edition | Conventional RAM | Application memory | Per-process limit |
 | --- | --- | --- | --- |
-| Standard PCTMP | 640 KiB | 446.5 KiB | 256 KiB |
-| PCTMP with CONFIDD | 640 KiB | 434.3 KiB | 256 KiB |
+| Standard PCTMP | 640 KiB | 446.4 KiB | 256 KiB |
+| PCTMP with CONFIDD | 640 KiB | 434.1 KiB | 256 KiB |
 
 Available memory is the initial pool reported by GENCCPM. Running programs
 share it. A native process may receive less than its `memmax` limit depending on free

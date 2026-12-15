@@ -21,6 +21,9 @@ FIXTURE=ROOT/'kernel/rsp3/tests/exe_header.asm'
 CASES=[(h,337,'valid') for h in [32,48,64,80,96,112,128,144,256,512,528,65552]]
 CASES += [(32,65553,'valid'),(48,464,'full512'),(512,512,'full512'),
           (32,337,'truncated'),(32,337,'bad-header'),(32,337,'bad-signature')]
+if CDOS:
+    # MZ value 4 occurs in genuine short pages and in older full pages.
+    CASES += [(32,484,'shared4'),(512,516,'valid'),(512,1024,'full4')]
 
 
 def check(start):
@@ -50,6 +53,7 @@ def check(start):
             size=header_bytes+len(image)
             last=size%512
             if kind=='full512':last=512
+            if kind=='full4':last=4
             # Relocation at header byte 28 targets image offset 0, segment 0.
             header=struct.pack('<14H',0x5a4d,last,(size+511)//512,1,
                                header_bytes//16,0x200,0xffff,0,0x1800,0,0,1,28,0)
@@ -61,6 +65,8 @@ def check(start):
             target=folder/f'h{number:02}.exe'
             target.write_bytes(executable)
             run('cpmcp','-f','ccpm86-320',str(logical),str(target),'0:'+target.name)
+            if kind=='shared4':
+                run('cpmchattr','-f','ccpm86-320',str(logical),'s','0:'+target.name)
         # COM loading and post-failure recovery in every emulator batch.
         com=folder/'control.com'
         run('nasm','-f','bin',str(FIXTURE),'-DCOM','-DCASEID='+str(start),'-o',str(com))
@@ -76,12 +82,14 @@ def check(start):
         commands=['c f000000']
         def command(text,label):
             for char in text+'\n':
-                key={':':'+Shift Semicolon -Shift','.':'Period','\n':'Return'}.get(char,char)
+                key={':':'+Shift Semicolon -Shift','.':'Period',' ':'Space','\n':'Return'}.get(char,char)
                 commands.extend(['key '+key,'c 200000'])
             commands.extend(['c 8000000',f'save "{label}.bin" bin b800:0000 fa0'])
-        for local,_ in enumerate(cases):
+        for local,(_,_,kind) in enumerate(cases):
             number=start+local
+            if kind=='shared4':command('user 1','user1')
             command(f'b:h{number:02}.exe',f'h{number:02}')
+            if kind=='shared4':command('user 0','user0')
         command('b:control.com','control')
         commands.append('q')
         with (folder/'pce.log').open('wb') as log:
@@ -95,13 +103,17 @@ def check(start):
         for local,(header_bytes,image_bytes,kind) in enumerate(cases):
             number=start+local
             text=screen(f'h{number:02}')
+            lines=[line.strip() for line in text.splitlines() if line.strip()]
             expected=f'EXE H{number:02} PASS'
-            if kind in ['valid','full512']:
+            if kind in ['valid','full512','full4','shared4']:
                 assert expected in text and f'EXE H{number:02} FAIL' not in text,(header_bytes,image_bytes,text)
             else:
-                assert expected not in text,(kind,text)
-            lines=[line.strip() for line in text.splitlines() if line.strip()]
-            assert lines[-1]=='A>',(kind,text)
+                # The shell must reject this file before the EXE can report any result.
+                name=f'b:h{number:02}.exe'
+                assert lines[-4:]==['A>'+name,'Concurrent Error: Load Error',
+                                    'Command = '+name,'A>'],(kind,text)
+                assert f'EXE H{number:02} ' not in text,(kind,text)
+            assert lines[-1]==('1A>' if kind=='shared4' else 'A>'),(kind,text)
         text=screen('control')
         assert f'COM H{start:02} PASS' in text,text
         assert [line.strip() for line in text.splitlines() if line.strip()][-1]=='A>',text

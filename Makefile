@@ -60,6 +60,7 @@ check: all
 
 check-pce: all
 	$(MAKE) -C media check-pce
+	python3 tools/test_confidd.py
 
 test: all
 	$(MAKE) -C media test
@@ -209,7 +210,7 @@ check-retcode: retcode-media
 
 # Same independent loader fixtures in CCP/M and CDOS; disposable PCE disks only.
 .PHONY: check-exe
-check-exe: all
+check-exe: retcode-media
 	python3 tools/test_exe_header.py
 
 # Version-query and CON raw/cooked handle semantics; disposable PCE media.

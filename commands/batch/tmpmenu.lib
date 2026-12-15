@@ -1086,14 +1086,9 @@ batch_not_cls:
 		    mov di,offset usercmd
 		    call parser
 		    jnz notuser
-			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je pruser
-			    inc di
-			    call parsefilename
-			    cmp cx,0 ! jne pruser
-			      mov si,offset fcb
-			      inc si
+			cmp parseret,0 ! je pruser
+			    mov cx,2
+			    call setting_field ! jc usererr
 			      mov dx,[si]
 			      mov ch,'0'
 			      call a_to_b
@@ -1179,14 +1174,17 @@ notrd:
 		    jz preorder ! jmp not_order
 preorder:
 			mov bx,parseret
+			or bx,bx ! jnz po1
+			jmp prorder
+; ORDER takes bare types. Reject qualifiers before F_PARSE strips them.
 po1:
-			mov al,[bx]
-			cmp al,0 ! jz order
-			    cmp al,'.' ! jnz po2
-				mov al,'\'
-				mov [bx],al
-po2:
-			    inc bx ! jmp po1
+			inc bx ! mov al,[bx]
+			or al,al ! jz order
+			cmp al,'.' ! je badtype
+			cmp al,':' ! je badtype
+			cmp al,';' ! jne po1
+badtype:
+			jmp ordererr
 
 order:
 			mov si,offset fcb
@@ -1199,7 +1197,7 @@ loop:
 			    call parsefilename
 			    mov parseret,bx
 			    cmp cx,0 ! jz loop1
-				jmp doneprs
+				jmp ordererr
 loop1:
 			    cmp bx,0 ! je starto
 				mov al,[bx]
@@ -1336,14 +1334,9 @@ not_order:
 		    mov di,offset memcmd
 		    call parser
 		    jnz notmem
-			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je prmem
-			    inc di
-			    call parsefilename
-			    cmp cx,0 ! jne prmem
-			      mov si,offset fcb
-			      inc si
+			cmp parseret,0 ! je prmem
+			    mov cx,3
+			    call setting_field ! jc memerror
 			      mov ch,[si]
 			      inc si
 			      mov dx,[si]
@@ -1378,14 +1371,9 @@ EJECT
 notmem:	    	    mov di,offset addmemcmd
 		    call parser
 		    jnz notaddmem
-			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je praddmem
-			    inc di
-			    call parsefilename
-			    cmp cx,0 ! jne praddmem
-			      mov si,offset fcb
-			      inc si
+			cmp parseret,0 ! je praddmem
+			    mov cx,3
+			    call setting_field ! jc addmemerror
 			      mov ch,[si]
 			      inc si
 			      mov dx,[si]
@@ -1422,13 +1410,9 @@ notaddmem:	    mov di,offset at87cmd
 		    jz	is8087
 		    jmp not8087
 
-is8087:			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je pr8087
-			    call deblank	
-			    call parsefilename
-			    cmp cx,0 ! jne pr8087
-			      mov si,offset fcb + 1
+is8087:			cmp parseret,0 ! je pr8087
+			    mov cx,3
+			    call setting_field ! jc at87err1
 			      mov di,offset negatory	
 			      mov cx,2
 			      call cmpit
@@ -1549,13 +1533,9 @@ EJECT
 notpause:	    mov di,offset suspendcmd
 		    call parser
 		    jnz notsuspend
-			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je prsuspend
-			    call deblank
-			    call parsefilename
-			    cmp cx,0 ! jne prsuspend
-			      mov si,offset fcb + 1
+			cmp parseret,0 ! je prsuspend
+			    mov cx,3
+			    call setting_field ! jc suspenderr
 			      mov di,offset negatory	
 			      mov cx,2
 			      call cmpit
@@ -1662,14 +1642,9 @@ notstop:
 		    mov di,offset printercmd	
 		    call parser
 		    jnz transient
-			mov si,offset fcb
-			mov di,parseret
-			cmp di,0 ! je prprinter
-			    inc di
-			    call parsefilename
-			    cmp cx,0 ! jne prprinter
-			      mov si,offset fcb
-			      inc si
+			cmp parseret,0 ! je prprinter
+			    mov cx,2
+			    call setting_field ! jc printererr
 			      mov dx,[si]
 			      mov ch,'0'	
 			      call a_to_b
@@ -1677,17 +1652,20 @@ notstop:
 			      je printererr
 
 
-IF BATCH
-
-				mov dx,24h   		;address of lst in pd
-				call set_parents_pd	;set pd in TMP 
-
-ENDIF
-
-
 				mov dl,bl
+IF BATCH
+				push bx
+				call setlist
+				pop bx
+				or cx,cx ! jnz printererr
+				; Publish only a device accepted by L_SETNUM.
+				mov dx,24h
+				call set_parents_pd
+				jmps prprinter
+ELSE
 				call setlist
 				jcxz prprinter
+ENDIF
 printererr:		      mov dx,offset printemsg
 			      call print_string
 prprinter:		mov dx,offset printermsg
@@ -2973,6 +2951,42 @@ parsefilename:
 
 
 EJECT
+
+; Read one setting from the original command. F_PARSE would discard
+; a drive, extension or password, and SAVEBUF has a '$' at PARSERET.
+; CX = field width (2 or 3). Return SI -> blank-padded field, CF on error.
+setting_field:
+	mov si,parseret
+	sub si,offset savebuf ! add si,offset clicb_cmd
+	lodsb
+	cmp al,'=' ! je setting_start
+	cmp al,' ' ! je setting_start
+	cmp al,TAB ! je setting_start
+	cmp al,',' ! jne setting_error
+setting_start:
+	call lang_spaces
+	cmp byte ptr [si],0 ! je setting_error
+	mov di,offset fcb+1
+	mov word ptr [di],2020h ! mov word ptr 2[di],2020h
+setting_copy:
+	lodsb ! call lang_upper
+	mov [di],al ! inc di
+	mov al,[si]
+	or al,al ! jz setting_done
+	cmp al,' ' ! je setting_end
+	cmp al,TAB ! je setting_end
+	loop setting_copy
+setting_error:
+	stc
+	ret
+setting_end:
+	call lang_spaces
+	cmp byte ptr [si],0 ! jne setting_error
+setting_done:
+	mov si,offset fcb+1
+	clc
+	ret
+
 
 a_to_b:		;dl = 1st char, dh = 2nd char.
 		;ch = highest order character (for minmem only)

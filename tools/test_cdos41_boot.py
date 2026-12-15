@@ -30,9 +30,18 @@ def check(video):
         for name in ['cdos86.img', 'cdostools.img']:
             shutil.copyfile(MEDIA / name, folder / name)
         logical = folder / 'fixture.logical'
+        for name in ['field', 'memerr']:
+            source = (ROOT / f'tools/{name}.a86').read_text()
+            (folder / f'{name}.a86').write_bytes(source.replace('\n', '\r\n').encode('ascii') + b'\x1a')
+            subprocess.run(['cpm86_asm86', f'{name}.a86'], cwd=folder, check=True)
+            if not re.search(rb'NUMBER OF ERRORS:\s+0\.', (folder / f'{name}.lst').read_bytes()):
+                raise RuntimeError(f'ASM86 failed to assemble {name}.a86')
+            subprocess.run(['cpm86_gencmd', name], cwd=folder, check=True)
         for args in [
             ['python3', str(ROOT/'tools/pack_floppy_order.py'), 'untwist', str(folder/'cdostools.img'), str(logical)],
             ['cpmcp', '-f', 'ccpm86-320', str(logical), str(ROOT/'commands/sysdisk/sysdisk.cmd'), '0:SYSDISK.CMD'],
+            ['cpmcp', '-f', 'ccpm86-320', str(logical), str(folder/'field.cmd'), '0:FIELD.CMD'],
+            ['cpmcp', '-f', 'ccpm86-320', str(logical), str(folder/'memerr.cmd'), '0:MEMERR.CMD'],
             ['python3', str(ROOT/'tools/pack_floppy_order.py'), 'twist', str(logical), str(folder/'cdostools.img')],
         ]:
             subprocess.run(args, cwd=MEDIA, check=True, capture_output=True)
@@ -117,6 +126,21 @@ def check(video):
         save('sysdisk-off')
         type_command('b:sysdisk.cmd [on]\n')
         save('sysdisk-on')
+        # No Return between filling the field and the program's next read.
+        for case in ('append', 'insert'):
+            type_command('cls\nb:field\n')
+            save(case + '-ready')
+            if case == 'insert':
+                type_command('abd')
+                key('left')
+                type_command('c')
+            else:
+                type_command('abcd')
+            save(case + '-full')
+            type_command('x')
+            save(case + '-next')
+        type_command('cls\nb:memerr\n')
+        save('memerr')
         commands.append('q')
         with (folder / 'pce.log').open('wb') as log:
             result = subprocess.run([emulator, '-c', 'cdos86.cfg', '-t', 'null', '-g', video],
@@ -144,6 +168,14 @@ def check(video):
         assert "Can't Find Command" not in text['sysdisk'] and prompt(text['sysdisk']), text['sysdisk']
         assert 'The system drive is off' in text['sysdisk-off'], text['sysdisk-off']
         assert prompt(text['sysdisk-on']) and 'system drive is off' not in text['sysdisk-on'].split('b:sysdisk.cmd [on]')[-1], text['sysdisk-on']
+        for case in ('append', 'insert'):
+            for stage, expected in [('ready', 'FIELD READY'), ('full', 'FIELD ABCD'), ('next', 'NEXT X')]:
+                snapshot = text[case + '-' + stage]
+                assert expected in snapshot, (case, stage, snapshot)
+            assert prompt(text[case + '-next']), text[case + '-next']
+            print('PASS: Function 10 full field and next key', case, flush=True)
+        assert 'MEMORY PASS' in text['memerr'] and prompt(text['memerr']), text['memerr']
+        print('PASS: active process memory errors and caller allocation/free', flush=True)
         subprocess.run(['python3', str(ROOT / 'tools/pack_floppy_order.py'), 'untwist',
                         str(folder / 'cdostools.img'), str(folder / 'logical.img')], check=True)
         subprocess.run(['cpmcp', '-f', 'ccpm86-320', str(folder / 'logical.img'),

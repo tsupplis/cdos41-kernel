@@ -22,7 +22,8 @@ fill:
  stosb
  inc al
  loop fill
- mov byte [di],0
+ ; A full tail ends at offset FFh. The next byte is program data.
+ mov word [di],0071h
  mov ax,bp
  mov ch,al
  xor cl,cl
@@ -30,7 +31,7 @@ fill:
  call far [cs:target]
  cmp byte [80h],127
  jne failed
- cmp byte [0f17fh],0
+ cmp word [0f17fh],0071h
  jne failed
  mov di,0f100h
  mov si,1
@@ -54,6 +55,6 @@ compare:
  cmp bp,256
  jb next_flags
 ''')
-    print('PASS: CMD KEEP flags; 256 header-flag combinations x 127 non-NUL bytes through assembled CLI code')
+    print('PASS: 256 CMD header flag combinations preserve program data after a full 127-byte tail')
 
 if __name__=='__main__':check()

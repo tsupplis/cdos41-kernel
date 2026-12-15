@@ -55,11 +55,11 @@ The supported settings are 0 and 2; the default is 0.
 
 CIO reserves one 256-byte recall slot per configured console, rather than
 sixteen slots for the entire console-number range. With current sources the
-standard four-console `ccpm.sys` is 159,872 bytes; `ccpmfidd.sys` is 172,544
+standard four-console `ccpm.sys` is 160,000 bytes and `ccpmfidd.sys` is 172,544
 bytes. The original current build was 197,120 bytes. Console/recall allocation
 recovers 18,304 bytes; shared disk buffers recover another 10,752 stored bytes.
-Omitting CONFIDD from the default recovers 12,672 stored bytes
-(12,560 resident bytes, with file-size rounding).
+Omitting CONFIDD saves 12,592 bytes in memory and 12,544 bytes on disk
+after rounding to 128-byte records.
 
 `tools/test_console_footprint.py`, included in root `make check`, checks the
 assembled XIOS counts, UART AUX allocation, generated resident-process copies,

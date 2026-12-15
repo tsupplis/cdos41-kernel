@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check native PATH and external-only SYSDISK on disposable media."""
+"""Check resident and BATCH command handling on disposable media."""
 
 from pathlib import Path
 import tempfile, subprocess, shutil, re
@@ -16,7 +16,12 @@ def run(*args):
 shutil.copyfile(R / "media/diskdefs", F / "diskdefs")
 run("python3", str(R/"tools/pack_floppy_order.py"), "untwist", str(R/"media/cdos86.img"), "logical.img")
 (F/"native.bat").write_bytes(b"PATH=BatchValue\r\nB:XSYS.CMD [OFF]\r\nB:XSYS.CMD [ON]\r\nPATH\r\n")
-run("cpmcp", "-f", "ccpm86-320", "logical.img", "native.bat", "0:NATIVE.BAT")
+(F/"badnum.bat").write_bytes(b"USER 100\r\nCOMSIZE=1024\r\nADDMEM=1234\r\n")
+(F/"badopt.bat").write_bytes(b"PRINTER=0.5\r\nSUSPEND=ON EXTRA\r\n8087=OFF EXTRA\r\n")
+(F/"badprn.bat").write_bytes(b"PRINTER=1\r\nPRINTER=99\r\nPRINTER\r\n")
+(F/"badord.bat").write_bytes(b"ORDER=COM,INVALIDTYPE\r\nORDER\r\n")
+run("cpmcp", "-f", "ccpm86-320", "logical.img", "native.bat", "badnum.bat",
+    "badopt.bat", "badprn.bat", "badord.bat", "0:")
 run("python3", str(R/"tools/pack_floppy_order.py"), "twist", "logical.img", "cdos86.img")
 run("mformat", "-C", "-i", "fat.img", "-t", "40", "-h", "2", "-n", "8", "-c", "2", "::")
 run("mcopy", "-i", "fat.img", str(R/"commands/path/path.cmd"), "::NPATH.CMD")
@@ -79,6 +84,32 @@ cases = [
  ("a:native.bat", "batch", "PATH=BatchValue"),
  ("path", "batchpath", "PATH=BatchValue"),
  ("b:xsys.cmd a:", "reset", "A>"),
+ ("order=com,cmd,exe,bat", "reorder", "Search Order =  COM,CMD,EXE,BAT"),
+ ("order=com,invalidtype", "badorder", "Search Order =  COM,CMD,EXE,BAT"),
+ ("order=com,a:cmd", "badqual", "Search Order =  COM,CMD,EXE,BAT"),
+ ("a:badord.bat", "batchorder", "Invalid ORDER file type, IGNORED"),
+ ("order", "parentorder", "Search Order =  COM,CMD,EXE,BAT"),
+ ("b:xsys", "lookup", "A:"),
+ ("order=cmd,com,exe,bat", "restore", "Search Order =  CMD,COM,EXE,BAT"),
+ ("user   07", "seven", "User Number = 7"),
+ ("user 100", "baduser", "User Number = 7"),
+ ("user a:1", "baddrive", "User Number = 7"),
+ ("user 1.5", "baddecimal", "User Number = 7"),
+ ("user 1 0", "badextra", "User Number = 7"),
+ ("user 0", "zero", "User Number = 0"),
+ ("comsize = 128", "comsize", "Memory Allocation Size = 128K"),
+ ("comsize=1024", "badsize", "Memory Allocation Size = 128K"),
+ ("addmem=256", "addmem", "Additional Memory Allocation = 256K"),
+ ("addmem=1234", "badadd", "Additional Memory Allocation = 256K"),
+ ("printer=1", "printer", "Printer Number = 1"),
+ ("printer=0.5", "badprinter", "Printer Number = 1"),
+ ("suspend=off", "off", "Suspend = OFF"),
+ ("suspend=on extra", "badsuspend", "Suspend = OFF"),
+ ("8087=off extra", "bad8087", "Invalid 8087 State"),
+ ("a:badnum.bat", "batchnum", "Additional Memory Allocation = 256K"),
+ ("a:badopt.bat", "batchopt", "Suspend = OFF"),
+ ("a:badprn.bat", "batchprn", "Invalid Printer Number"),
+ ("printer", "parentprn", "Printer Number = 1"),
 ]
 for text,label,expected in cases: command(text,label)
 c += ["q"]
@@ -90,8 +121,18 @@ for text,label,expected in cases:
  (F/(label+".txt")).write_text(screen)
  assert expected in screen,(text,expected,screen)
  assert screen.rstrip().endswith("A>"),(text,screen)
+ if label.startswith("bad"):
+  assert "IGNORED" in screen,(text,screen)
+ if label in ("batchnum","batchopt"):
+  assert screen.count("IGNORED")==3,(text,screen)
+ if label=="batchorder":
+  assert "Search Order =  COM,CMD,EXE,BAT" in screen,screen
+ if label=="parentprn":
+  assert expected in screen.splitlines(),screen
  if label=="batch":
   assert "The system drive is off" in screen,screen
   assert "Can't Find Command" not in screen,screen
 print("PASS: TMP/BATCH PATH query/set/clear and PATH.CMD; SYSDISK is external-only and works from TMP/BATCH")
+print("PASS: TMP and BATCH settings reject partial operands and preserve the previous values")
+print("PASS: invalid ORDER preserves TMP and BATCH command lookup")
 shutil.rmtree(F)

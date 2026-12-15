@@ -466,7 +466,8 @@ ncmdchar:
 nlow:
 
 
-	    inc di ! inc cl ! jmps ncmdchar
+	    ; A full tail ends at FFh with no room for a NUL.
+	    inc di ! inc cl ! cmp cl,127 ! jb ncmdchar
 endtail:
 	mov bpg_dma,cl ! pop ds
 
