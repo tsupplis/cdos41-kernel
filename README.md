@@ -1,6 +1,6 @@
 # Concurrent DOS 4.11 Kernel and Tools
 
-Releases include ready-to-boot disk images. The distribution builds from source.
+Releases include ready-to-boot disk images. The distribution builds from source. Deep code reviews and bug fixing has been performed.
 
 This project preserves Digital Research's Concurrent DOS 4.11, multitasking OS (CCP/M-86 follow up),
 including PC-MODE DOS 2.0 Compatibility, as a usable, rebuildable system for running and exploring
