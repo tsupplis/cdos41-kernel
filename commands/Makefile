@@ -28,4 +28,10 @@ all clean:
 check: all
 	set -e; for d in $(SUBDIRS); do $(MAKE) -C $$d check; done
 	set -e; for f in $(CMDS); do cmdinfo $$f; done
-	python3 -c "from pathlib import Path; files='$(DOS_EXES)'.split(); assert all(Path(f).read_bytes()[:2]==b'MZ' for f in files), 'Expected DOS EXE header'; assert Path('loadccpm/loadccpm.com').read_bytes()[0]==0xe9, 'Expected LOADCCPM entry JMP'"
+	@set -e; for f in $(DOS_EXES); do \
+		python3 -c "import struct, sys; from pathlib import Path; \
+			p = Path(sys.argv[1]); data = p.read_bytes(); \
+			assert data[:2] == b'MZ', f'{p}: expected MZ header'; \
+			assert sum(w for w, in struct.iter_unpack('<H', data)) & 0xffff == 0, f'{p}: invalid LINK86 checksum'" "$$f"; \
+	done
+	python3 -c "from pathlib import Path; assert Path('loadccpm/loadccpm.com').read_bytes()[0]==0xe9, 'Expected LOADCCPM entry JMP'"

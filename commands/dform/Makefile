@@ -35,9 +35,10 @@ dform.obj: dform.a86 ccpmio.a86 fat12.a86 $(INCS) Makefile
 	rm -f $@
 	@$(RASM86) $< $$ pz sz > dform.log 2>&1; cat dform.log
 	@grep -qE 'Number of errors: +0\.' dform.log || { rm -f $@; exit 1; }
+
+# Reserve 32 KiB at buffer_space in the combined CODE group.
 dform.cmd: dform.obj Makefile
-	$(LINK86) dform '[$$sz,cod[ori[0]],dat[ori[0],max[0]]]'
-	@python3 -c "from pathlib import Path; p=Path('$@'); b=bytearray(p.read_bytes()); n=int.from_bytes(b[1:3],'little'); k=n-2048; assert k>0 and not any(b[128+16*k:128+16*n]); b[1:3]=k.to_bytes(2,'little'); p.write_bytes(b[:128+16*k])"
+	$(LINK86) dform '[$$sz,cod[ori[0],add[800]],dat[ori[0],max[0]]]'
 	$(CMDINFO) $@
 
 check: all

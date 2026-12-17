@@ -79,6 +79,12 @@ for a in range(0, len(b), 16):
     entries.append(e)
 else:
     raise AssertionError("Missing HELP index terminator")
+# The embedded HELP readers request these two-word topics on F1.
+menu_topics = {
+    "SETPORT": {"CONFIG", "PROTOCOL"},
+    "SETUP": {"PARAMS", "MDISK", "HDSTEP", "VERIFY", "SERIAL", "MAXMEM", "SCROLL", "UPDATE"},
+}
+parent = None
 for e in entries:
     name = e[:12].decode("ascii").strip()
     p = int.from_bytes(e[12:14], "little") * 128 + e[14]
@@ -86,6 +92,11 @@ for e in entries:
     indexed += 1
     if e[15] == 1:
         roots.add(name)
+        parent = name
+    elif e[15] == 2 and parent in menu_topics:
+        menu_topics[parent].discard(name)
+for parent, missing in menu_topics.items():
+    assert not missing, (parent, "missing F1 topics", sorted(missing))
 assert roots == {t[:12] for t in topics}, roots ^ topics
 assert indexed == len(re.findall(r"(?m)^\s*///[1-9]", s)), indexed
 for text in [

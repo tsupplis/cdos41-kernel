@@ -39,10 +39,9 @@ date.exe: pcdate.obj Makefile
 check-date: date.exe test/datecheck.asm test/test_date.py
 	$(PYTHON) test/test_date.py
 
-time.exe: pctime.obj Makefile normalize_time.py
+time.exe: pctime.obj Makefile
 	@$(LINK86) 'time=pctime[nop]' > time-link.log 2>&1; result=$$?; cat time-link.log; test $$result -eq 0
 	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' time-link.log
-	@$(PYTHON) normalize_time.py $@
 	@test -s $@
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
 

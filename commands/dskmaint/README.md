@@ -44,7 +44,7 @@ modified.
 `bootsect.a86` and `loader.a86` are identical local copies of the maintained
 CP/M/CCP/M sources. DSKMAINT owns their build; DFORM and media recipes use
 those same generated images. The loader recognizes 160K, 320K, 720K, 1200K
-and 1440K geometry markers and loads `CPM.SYS` or `CCPM.SYS`.
+and 1440K geometry markers and tries `CPM.SYS`, `CCPM.SYS`, then `MPM.SYS` on CP/M disks.
 
 HDMAINT's independent `DRIBIO.COM` and `DRIDOS.COM` references live in `base`;
 they are unrelated to the floppy boot path.

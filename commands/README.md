@@ -11,8 +11,9 @@ shared inputs avoid maintaining duplicate sources.
 - `make clean` removes generated outputs, preserving source and references.
 
 `make -C commands check` runs every enabled command's check and validates the
-aggregate CMD, EXE and COM outputs. HDMAINT is enabled; its recovered flat LBDOS and loader bundle are checked
-against the original command.
+aggregate CMD, EXE and COM outputs, including the MZ signature and LINK86
+checksum of each DOS EXE. HDMAINT checks its group lengths and boot bundle
+boundaries during assembly.
 
 Makefiles declare only the tools and recipes used locally. Source compilation
 uses `$<`; declarations, included files, linker control files and Makefiles are
@@ -21,10 +22,9 @@ header handling remain local and documented. `.PHONY` and `.DELETE_ON_ERROR`
 keep administrative targets reliable and remove failed outputs. Compiler logs
 are checked where the historical tools do not reliably report failure.
 
-Reconstructed commands keep a frozen reconstruction and explicit comparison
-rules. SETPORT's README lists its 39 equivalent ASM86 encoding exceptions;
-its check permits no other byte differences. PRINT and WINDOW use wildcard
-object cleanup like the other tools.
+SETUP and SETPORT use GENCMD's output directly. Their embedded HELP code
+uses the caller's DATA segment. HDMAINT embeds its boot loaders without
+editing the CMD header.
 
 ## Reference Makefiles
 
@@ -56,8 +56,10 @@ Only Pending and Known gap entries are active work.
 
 | Command/group | Parity | Remaining work |
 | --- | --- | --- |
-| CHDIR, MKDIR, SYSDISK, HDMAINT, REN.EXE, LOADCCPM, REDOS.COM, TIME.EXE | Byte-identical | None for release equivalence |
-| SETPORT | Equivalent | None; 39 equivalent instruction encodings checked |
+| CHDIR, MKDIR, SYSDISK, LOADCCPM, REDOS.COM | Byte-identical | None for release equivalence |
+| HDMAINT | Behavior tested | CP/M and DOS partition creation, loader installation, reboot and cold boot |
+| [REN.EXE](rename/README.md), [TIME.EXE](datetime/README.md) | Equivalent | Both retain LINK86 stack placement and checksums. TIME also retains a final page of zeros. |
+| SETUP, SETPORT | Behavior tested | Configuration menus, embedded HELP, system update and serial settings |
 | INITDIR | Behavior tested | The C command supports `[LEGACY]` password-record lookup. The [PL/I reference](initdir.pli/README.md) documents the runtime-word difference from the 4.11 release. |
 | COPY.EXE, ERASE.EXE | Equivalent | None; exact serial/header/padding exceptions checked |
 | RMDIR | Equivalent | None; copyright relocation checked, diagnostics aligned |

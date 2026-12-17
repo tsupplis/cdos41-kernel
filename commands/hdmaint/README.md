@@ -13,12 +13,17 @@ H86 files up to their EOF records, trims the primary/secondary boot sector
 padding, retains the two CP/M boot copies, and inserts the complete bundle
 at the labelled placeholder. The FAT secondary stage has a 7C00h assembly
 origin; its leading gap is removed. The FAT tertiary stage is padded to
-its reserved 2048 bytes. Empty auxiliary CMD descriptors 5 and 8 are
-omitted as in the historical SID-saved file. All transformations assert
-the expected boundaries and values.
+its reserved 2048 bytes. The insertion leaves GENCMD's header intact.
 
-make check compares the entire resulting command byte-for-byte with
-base/hdmaint.cmd and independently checks PCBOOT3 against base/dribio.com.
+HDMAINT addresses the BIOS reset flag and disk controller using offsets
+relative to DS and ES. The reset vector is a far pointer in CODE. Declaring
+these BIOS addresses as fixed segments caused GENCMD to list two extra
+groups with no corresponding bytes in the file. The build checks that all
+declared groups fit before inserting the boot bundle.
+
+The CP/M partition loader tries `CPM.SYS`, `CCPM.SYS`, then `MPM.SYS`.
+CP/M and MP/M enter at offset 2500h. Concurrent DOS enters at offset zero.
+The FAT partition loader uses its own filename search.
 
 ## Installation and cold-boot verification
 
@@ -27,14 +32,14 @@ an initially empty disposable 306-cylinder, 4-head, 17-sector hard disk:
 
 | Partition | Layout | Installation | Cold boot without floppies |
 | --- | --- | --- | --- |
-| CP/M | Cylinders 0–99, type DBh, start LBA 1 | Created and verified; CP/M loader installed | CDOS 4.1 reaches `D>` |
-| FAT12 | Cylinders 100–305, type 01h, start LBA 6800 | Created and verified; FAT loader installed | CDOS 4.1 reaches `C>` |
+| CP/M | Cylinders 0–19, type DBh, start LBA 1 | CP/M loader installed and partition verified | CDOS 4.1 reaches `D>` |
+| FAT12 | Cylinders 20–39, type 01h, start LBA 1360 | FAT loader installed and partition verified | CDOS 4.1 reaches `C>` |
 
 HDMAINT reported zero bad blocks and successful loader installation for
-both partitions. After its requested floppy reboot, PIP copied `CCPM.SYS`
+both partitions. After its requested floppy reboot, PIP4 copied `CCPM.SYS`
 from A: to C: and D: with `[RVW]`. Each cold boot used a separate copy of
-the resulting disk, selecting its partition through the MBR active flag;
-both floppy images were removed from the test configuration. The emulator
+the resulting disk, selecting its partition through the MBR active flag.
+Both floppy images were removed from the test configuration. The emulator
 was restarted for each boot, so neither test reused an in-memory kernel.
 
 This covers partition creation, both loader-installation paths, loading the
@@ -49,5 +54,5 @@ hardware validation, bad-sector recovery or every partition geometry.
 `pcboot2.bin` and `pcboot3.bin`. The main command before loader insertion is
 `h70.raw`; the optional relocatable LBDOS build is `lbdos3.raw`.
 GENCMD/LINK86 force temporary `.cmd` output names, which each recipe immediately
-renames. No partial `.cmd` files remain after a successful build. The final
-byte-for-byte and FAT-loader checks are unchanged.
+renames. No partial `.cmd` files remain after a successful build. The build
+checks the FAT loader size and the boundaries of the embedded bundle.

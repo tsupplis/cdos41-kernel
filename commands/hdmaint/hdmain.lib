@@ -208,7 +208,8 @@ REBOOT_NOCLEAR:
 	XSTOP
 	mov ax,IBM_DSEG ! mov ds,ax			;flag a warm start
 	mov ibm_rstcode,IBM_RPATTERN			;in ROM BIOS
-	jmpf IBM_RESET					;restart ROM BIOS
+	jmpf cs:dword ptr ibm_reset			;restart ROM BIOS
+ibm_reset	dw	0,0ffffh			;reset vector FFFF:0000h
 
 eject
 ;******************************************************************************

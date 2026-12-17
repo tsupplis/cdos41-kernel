@@ -783,5 +783,6 @@ stack_top:
 	include	ccpmio.a86
         include fat12.a86
         dseg
-buffer_space rs 8000h
+; Keep last. LINK86 reserves the DMA space here with CODE ADD.
+buffer_space:
 	end

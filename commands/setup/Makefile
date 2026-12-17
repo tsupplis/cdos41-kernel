@@ -3,7 +3,6 @@
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 CMDINFO=cmdinfo
-PYTHON=python3
 
 TOOLS=setup.cmd
 
@@ -11,10 +10,9 @@ TOOLS=setup.cmd
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
-# Assemble absolute groups, then generate the complete CMD image.
-%.cmd: %.h86 Makefile pack.py
-	$(GENCMD) $<
-	$(PYTHON) pack.py $@
+# Retain the 64 KiB DATA maximum for SETUP and its embedded HELP.
+%.cmd: %.h86 Makefile
+	$(GENCMD) $< 'data[x1000]'
 	$(CMDINFO) $@
 
 setup.h86: helpcode.lib helpdata.lib helpwork.lib

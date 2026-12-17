@@ -22,13 +22,12 @@ else:
     bundle = primary[:512] + cpm + fat[0x7c00:] + tertiary.ljust(2048, b'\0')
     assert len(bundle) == 0x2c80
     output = bytearray(Path('h70.raw').read_bytes())
+    # BIOS addresses must not introduce loadable groups beyond the file.
+    paragraphs = sum(int.from_bytes(output[i+1:i+3], 'little')
+                     for i in range(0, 72, 9) if output[i])
+    if 128 + 16 * paragraphs > len(output):
+        raise ValueError('H70 group lengths exceed the CMD file size')
     start = output.index(b'XTLBL DEFAULT FILE GOES HERE')
     assert output[start+len(bundle):].startswith(b'CPM/DOS SYSTEM TRACKS SHOULD HAVE ENDED BY NOW!')
     output[start:start+len(bundle)] = bundle
-    # GENCMD emits empty auxiliary groups for the source's reserved ESEG
-    # and SSEG. The OEM SID save omitted their descriptors. No body bytes
-    # are changed by restoring that historical header representation.
-    for offset, kind in ((36, 5), (63, 8)):
-        assert output[offset:offset+9] == bytes((kind, 1, 0, 0, 0, 1, 0, 0, 0))
-        output[offset:offset+9] = bytes(9)
     Path('hdmaint.cmd').write_bytes(output)

@@ -11,12 +11,7 @@ Host scripts used by `make dist`, including imported packaging helpers. Paths ar
 
 ## Command builds
 
-- [`commands/datetime/normalize_time.py`](../commands/datetime/normalize_time.py)
 - [`commands/dskmaint/embed_boot.py`](../commands/dskmaint/embed_boot.py)
 - [`commands/hdmaint/rebuild.py`](../commands/hdmaint/rebuild.py)
 - [`commands/helphlp/test/test_help_style.py`](../commands/helphlp/test/test_help_style.py)
 - [`commands/n/encodings.py`](../commands/n/encodings.py)
-- [`commands/rename/header.py`](../commands/rename/header.py)
-- [`commands/setport/header.py`](../commands/setport/header.py)
-- [`commands/setup/pack.py`](../commands/setup/pack.py)
-- [`commands/window/trim.py`](../commands/window/trim.py)

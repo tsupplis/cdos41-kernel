@@ -11,11 +11,8 @@ make check
 make clean
 ```
 
-The build uses `cpm86_asm86`, `cpm86_gencmd`, `cmdinfo` and Python 3.
-SETPORT assembles the local `helpcode.lib`, `helpdata.lib` and `helpwork.lib`
-files for its HELP code, initialized data and workspace. Every one of the 2,950 loaded instructions is
-written as assembly. Data directives contain copyrights, strings, tables,
-workspace and padding only.
+The build uses ASM86, GENCMD and CMDINFO. The local `helpcode.lib`,
+`helpdata.lib` and `helpwork.lib` files supply HELP code, data and workspace.
 
 ## Usage
 
@@ -57,28 +54,12 @@ assembly is reconstructed from SETPORT and SETUP; it is not the archived
 PL/M compiled into these commands. The version test requires BDOS 163 value
 1441h.
 
-## Original CMD layout
+## CMD layout
 
-| File offset | Size | Contents |
-| --- | ---: | --- |
-| 0000h | 0080h | CMD header |
-| 0080h | 1CC0h | CODE |
-| 1D40h | 2780h | DATA |
-| 44C0h | 0130h | STACK |
-| 45F0h | 0010h | Disk-record padding |
-| 4600h | 0080h | Relocation records, terminator and unloaded residue |
-
-Within CODE, the copyright occupies 0003h–0047h, utility alignment
-0AEAh–0AEFh, HELP copyright 0AF3h–0B30h, and final padding 1CBDh–1CBFh.
-All other CODE bytes are instructions, including retained unused interfaces.
-
-GENCMD emits an empty EXTRA descriptor before STACK. `header.py` validates
-that exact output layout, removes the empty descriptor, restores the original
-relocation header fields and appends the original final disk record. Its two
-relocations refer to DATA segment words at CODE 0B53h and 0B60h. The zero
-terminator is followed by stale linker-buffer bytes, which resemble older
-protocol code but lie outside every loaded group and are never executed.
-They are preserved explicitly as file-format data. No payload patching occurs.
+GENCMD emits CODE, DATA and STACK. The CDOS loader skips the empty EXTRA
+slot before STACK. HELP receives the topic in DS:DX and loads ES from DS
+to copy it into its workspace in the same DATA group. The resulting CMD
+needs no relocation record or post-link edits.
 
 ## Source organization
 

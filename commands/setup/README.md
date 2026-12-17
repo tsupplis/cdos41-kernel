@@ -22,6 +22,9 @@ The comparison uses the supplied tail length and uppercase bytes. A prefix
 selects the first matching entry. An unmatched tail falls through to the
 main menu.
 
+For example, `SETUP /VERIFY` opens the same menu as F6. F1 there looks
+up the two-word topic `SETUP VERIFY` in HELP.HLP.
+
 ## Relationship to CCP/M SETUP
 
 The two programs share the function-key menu design, MDisk arithmetic,
@@ -33,16 +36,12 @@ block. The CDOS program also has serial-console assignment, a per-process
 memory limit, scroll modes and a linked HELP reader. The utility displays
 version 4.1 on the 4.11 release disk.
 
-## Rebuilding the release
+## Build
 
-`setup.a86` builds the maintained command.
+ASM86 assembles `setup.a86` and the local HELP sources. GENCMD sets the
+DATA maximum to 64 KiB with `data[x1000]` and emits the final CMD.
 
-CODE contains SETUP through 0A94h and embedded HELP from 0AA0h. The nine
-menu dispatch tables are symbolic words. Two instructions at 0202h and
-0207h have an explicit 2Eh CS prefix followed by a mnemonic MOV. Combining
-the override and MOV in ASM86 selects a longer displacement. In HELP,
-ASM86 selects 39 equivalent encodings. Each is annotated in the source.
-`pack.py` checks and restores those encodings, restores the linker's DATA
-maximum, compacts the group descriptors and emits the two CODE-to-DATA
-relocations at 0B03h and 0B10h. The build reads the reference only for
-the final comparison.
+The menu passes the topic in DS:DX. HELP copies it within DATA by loading
+ES from DS, so the loader has no segment addresses to patch. GENCMD leaves
+the unused EXTRA slot empty before STACK. The CDOS loader scans all eight
+descriptor slots.

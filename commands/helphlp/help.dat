@@ -1418,11 +1418,9 @@
     Syntax:
 
     HDMAINT
-    The retained OEM hard-disk maintenance utility. Use its menus for the
-    supported partition/format/system-disk operations. This is the CDOS 4.1
-    program, not the CP/M-86 HDMAINT 1.1N rebuild. It is rebuilt from source
-    and checked byte-for-byte against the original command.
-    The original detailed operating reference is retained in base/help.hlp.
+    Use the menus to manage CP/M and DOS partitions on a hard disk.
+    Press F1 to display the partition table. Back up your files before
+    changing partitions or formatting a disk.
 
 ///1HELP
     Syntax:
@@ -2194,34 +2192,75 @@
     Syntax:
 
     SETPORT
-    Configures installed serial ports for modems, printers and terminals.
-    Run without arguments for its menus. Select the port, then configure
-    baud rate, data bits, stop bits, parity and handshaking to match the
-    connected device. Only installed ports are offered.
+    SETPORT HELP
 
     Explanation:
 
-    SETPORT changes the running configuration. Use SETUP to save serial-port
-    settings as boot defaults in CCPM.SYS. This is the retained OEM utility;
-    its original detailed reference remains in base/help.hlp in the source
-    tree. Refer to its menus for the complete supported parameter choices.
+    Configure serial ports for the current session. Enter SETPORT HELP
+    for command-line syntax. Use SETUP to save the settings in CCPM.SYS.
+
+    ///2CONFIG
+    Press F3 to cycle through baud rates, F5 for word length, F7 for
+    parity and F9 for stop bits. Match the settings on the connected
+    device. Escape applies the settings and returns to the main menu.
+
+    ///2PROTOCOL
+    Select flow control for each direction. F3 and F4 toggle DTR/DSR,
+    F5 and F6 toggle RTS/CTS, and F7 and F8 toggle XON/XOFF. The odd
+    keys control input and the even keys control output. Escape applies
+    the settings and returns to the main menu.
 
 ///1SETUP
     Syntax:
 
-    SETUP
-    Menu-driven OEM system configuration. It can save function-key and
-    serial-port settings, change disk head-step time, install additional
-    terminals or an MDisk, configure floppy write verification and set a
-    maximum program-memory allocation.
+    SETUP {/PARAM|/MDISK|/HEAD|/VERIFY|/SERIAL|/MEMORY|/PFKSAVE|/PORTSAV}
 
     Explanation:
 
-    SETUP modifies CCPM.SYS for use at the next boot. That file must be
-    available when saving changes. Use the menus for supported settings.
-    The 4.1 SETUP command is rebuilt from source and checked byte-for-byte
-    against the original binary. The complete original reference is retained
-    in base/help.hlp in the source tree.
+    SETUP /VERIFY opens the diskette write verification menu. /PFKSAVE
+    and /PORTSAV select the current function keys or serial settings
+    for saving. F10 opens the update menu. Escape at the main menu
+    exits without writing CCPM.SYS. Changes take effect at next boot.
+
+    ///2PARAMS
+    Press F3 to include the current function keys in the system update
+    or F5 to include the current serial port settings. Press the same
+    key again to cancel that selection.
+
+    ///2MDISK
+    F3 increases the memory disk size and F5 decreases it. F7 lets you
+    enter its starting address. The MDisk uses the contiguous memory
+    above that address, leaving less memory for programs.
+
+    ///2HDSTEP
+    F3 decreases the diskette head step time and F5 increases it.
+    Choose a value from 2 to 32 milliseconds that your drives support.
+    Too short a step time can cause seek errors.
+
+    ///2VERIFY
+    F3 enables readback after diskette writes. F5 disables it.
+    Verification takes extra time but allows the system to detect
+    write errors and retry the operation.
+
+    ///2SERIAL
+    Choose whether each serial port serves a terminal or an auxiliary
+    device such as a printer. F3 changes port 0 and F5 changes port 1.
+    Use SETPORT to configure baud rate, parity and flow control.
+
+    ///2MAXMEM
+    Press F3 and enter the maximum memory per process in kilobytes.
+    Use three digits from 064 to 999. A limit below a program's memory
+    requirement prevents it from loading.
+
+    ///2SCROLL
+    Press F3 to cycle through Fast/Flicker, Slow/Smooth and Wide Open.
+    Choose the balance of speed and display stability that works best
+    on your color monitor.
+
+    ///2UPDATE
+    Check the displayed update drive. F3 lets you select another drive.
+    F5 writes the settings to CCPM.SYS on that drive and exits SETUP.
+    Escape returns to the main menu without writing the file.
 
 ///1SHOW
     Syntax:

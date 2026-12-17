@@ -28,12 +28,8 @@ title  'CP/M-86 & CCP/M-86 System Loader 19-MAY-84'
 ;	by the partition bootstrap loader to load initiate CP/M-86
 ;	or CCP/M-86.
 ;
-;	It first trys opening the file 'CPM.SYS' using the LDRBDOS 
-;	and XTLDBIOS and then reads it into memory. If 'CPM.SYS' is
-;	not present on disk the same procedure is again tried using
-;	the file 'CCPM.SYS'. If one of the above files is successfully 
-;       read into memory a jump to the respective initialization entry
-;	point starts CP/M-86 or CCP/M-86. ON entry to either operating
+;	Try CPM.SYS, CCPM.SYS, then MPM.SYS. CP/M and MP/M enter at
+;	2500h and Concurrent CP/M enters at zero. On entry to the
 ;	system DL must contain the physical IBM drive number from which
 ;	it was loaded. In the case of the hard disk this value is 80h.
 ;
@@ -150,22 +146,22 @@ start:	cld
 	call	seldsk				;select disk
 
 	call 	openfnc				;open CPM.SYS
-	mov	ccpm_flag,0
 	cmp	al,255
-	jne 	open_ok				; insure good file
-	
-	mov 	si,offset ccpm_file		;init FCB for CCPM.SYS
-	mov	di,offset fcb+1
-	mov	cx,8/2
-	rep	movsw
-
-	call 	openfnc				;open CCPM.SYS
-	mov	ccpm_flag,-1
-	cmp 	al,255
-	jne 	open_ok				; insure good file
+	jne	open_ok
+	mov	si,offset ccpm_file
+	call	open_alternate
+	cmp	al,255
+	je	try_mpm
+	mov	sys_off,0
+	jmps	open_ok
+try_mpm:
+	mov	si,offset mpm_file
+	call	open_alternate
+	cmp	al,255
+	jne	open_ok
 
 	mov 	dx,offset no_file_msg
-	call 	msg				; no CPM.SYS or CCPM.SYS file
+	call 	msg				; no matching system file
 	jmp	stop				;  then halt the machine
 
 open_ok:
@@ -260,11 +256,6 @@ readit1:
 	jmp 	stop				; hard stop on any error
 
 done:	mov	dl,BOOTDRV+80h			;indicate hard disk load
-	cmp	ccpm_flag,0
-	jz	boot_sys			;if default (CPM.SYS)
-	mov	sys_off,0			;else CCPM.SYS
-
-boot_sys:
 	cmp	GD2_form,2			;small model data segment?
 	jnz	boot_sys1			;if 8080
 	mov	ds,GD2_base
@@ -274,7 +265,7 @@ boot_sys1:
 
 ;	Vector for jmpf indirect to start CP/M
 ;
-sys_off		dw	biosoff			;CPM.SYS value (0 IF CCPM.SYS)
+sys_off		dw	biosoff			;CP/M and MP/M entry offset
 sys_seg		dw	0
 BIOS		equ	dword ptr sys_off
 
@@ -335,6 +326,10 @@ seldsk:
 	jmps 	sys_vec
 
 ;*******
+open_alternate:
+	mov	di,offset fcb+1
+	mov	cx,8/2
+	rep	movsw
 openfnc:
 ;*******
 	mov 	cl,OPENF
@@ -918,20 +913,19 @@ data_offset	equ 	offset $
 ;
 signon_msg	db	CR,LF,'Loading $'
 
-no_file_msg	db	CR,LF,'Can''t find file: CPM.SYS / CCPM.SYS$'
+no_file_msg	db	CR,LF,'Can''t find file: CPM.SYS / CCPM.SYS / MPM.SYS$'
 
 read_err_msg	db	CR,LF,LF,'Disk error in reading $'
 
-head_err_msg	db	CR,LF,LF,'System file is defective: CCPM.SYS$'
+head_err_msg	db	CR,LF,LF,'System file is defective$'
 
 mem_err_msg	db	CR,LF,LF,'Not enough memory to load system.$'
 
 
-ccpm_flag	db	0
-
 fcb		db	0,'CPM     ','SYS',0,0,0,0,0,0,0,0,0,0,0
 		db	0,0,0,0,0,0,0,0,0,0
 ccpm_file	db	'CCPM    '
+mpm_file	db	'MPM     '
 
 active_cnt	db	0
 

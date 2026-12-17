@@ -1,6 +1,9 @@
 # DSP — Aztec C, small-model CP/M-86 command.
 CC=aztec43_acc
 CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
+# Keep the stack space from the 3,136-byte resident build.
+# LN raises MAX to MIN as it adds static DATA to the stack allowance.
+LDFLAGS=-Wl,-S590 -Wl,-X59
 TOOLS=dsp.cmd
 OBJECTS=dsp.o dspm.o native.o
 
@@ -18,9 +21,7 @@ endef
 all: $(TOOLS)
 
 $(TOOLS): $(OBJECTS)
-	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
-	# Preserve the resident server's original data and stack allocation.
-	cmdmod -n c40 -m c40 $@ 1
+	$(call aztec,-target=cpm86 $(LDFLAGS) -o $@ $(OBJECTS))
 
 %.o: %.c Makefile $(wildcard *.h)
 	$(call aztec,$(CFLAGS) -c -o $@ $<)
@@ -44,4 +45,4 @@ output.o: test/output.c Makefile $(wildcard *.h)
 	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
 output.cmd: dsp.o dspm.o output.o
-	$(call aztec,-target=cpm86 -o $@ $^)
+	$(call aztec,-target=cpm86 $(LDFLAGS) -o $@ $^)

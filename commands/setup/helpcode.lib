@@ -7,8 +7,7 @@ help_copyright	db	'COPYRIGHT(C)1983,84,DIGITAL RESEARCH(05/02/84)1031-0000-00937
 
 ; -----------------------------------------------------------------------------
 ; Save caller flags/registers, obtain the system drive, and copy the topic.
-; The zero immediates loading ES and DS are loader-relocated DATA segments
-; at the per-command relocation offsets; their on-disk words remain zero.
+; DS:DX points to a topic in the same DATA group as the HELP workspace.
 ; -----------------------------------------------------------------------------
 help_save_context:
 	pushf
@@ -31,13 +30,11 @@ help_save_context:
 	pop	es
 	cld
 	mov	si,dx
-	mov	ax,0h
-	mov	es,ax
+	push	ds
+	pop	es
 	mov	di,offset help_input_text
 	mov	cx,7fh
 	rep	movsb
-	mov	ax,0h
-	mov	ds,ax
 	mov	bx,offset help_input_buffer
 measure_help_topic:
 	inc	bx
@@ -539,7 +536,7 @@ help_system_drive:
 	push	bp
 	mov	bp,sp
 	call	help_get_version
-	mov	al,ah	; 0E54h: original 88E0, ASM86 8AC4 (same instruction/length)
+	mov	al,ah
 	and	al,0fdh
 	cmp	al,14h
 	jz	return_help_system_drive
@@ -609,7 +606,7 @@ compare_topic_character:
 load_topic_character:
 	mov	cl,byte ptr help_compare_index
 	mov	ch,0h
-	mov	si,cx	; 0EBEh: original 89CE, ASM86 8BF1 (same instruction/length)
+	mov	si,cx
 	mov	bx,word ptr 6h[bp]
 	mov	dl,byte ptr [bx+si]
 	push	ax
@@ -707,7 +704,7 @@ next_index_entry:
 	mov	ax,word ptr [bx]
 	inc	ax
 	mov	word ptr [bx],ax
-	cmp	ax,3fh	; 0F9Ch: original 83F83F, ASM86 3D3F00 (same instruction/length)
+	cmp	ax,3fh
 	jna	count_forward_step
 	mov	ax,word ptr help_index_block
 	mov	cl,byte ptr help_records_per_block
@@ -743,10 +740,10 @@ load_index_record:
 	mov	cl,80h
 	mul	cl
 	mov	cx,10h
-	xor	dx,dx	; 0FE4h: original 31D2, ASM86 33D2 (same instruction/length)
+	xor	dx,dx
 	div	cx
 	mul	cx
-	mov	bx,ax	; 0FEAh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_index_cache[bx]
 	push	ax
 	call	help_set_dma
@@ -909,7 +906,7 @@ normalize_next_separator:
 	cmp	al,byte ptr help_input_buffer
 	ja	begin_leading_space_scan
 	mov	ah,0h
-	mov	bx,ax	; 1126h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_input_buffer[bx],9h
 	jz	replace_separator_with_space
 	mov	bl,byte ptr help_parse_index
@@ -965,10 +962,10 @@ clear_next_topic_slot:
 	push	ax
 	mov	cx,offset help_blank_topic
 	push	cx
-	mov	cx,ax	; 11A9h: original 89C1, ASM86 8BC8 (same instruction/length)
+	mov	cx,ax
 	mov	al,byte ptr help_parse_index
 	mul	cl
-	mov	bx,ax	; 11B0h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_topic_tokens[bx]
 	push	ax
 	call	help_move
@@ -1063,9 +1060,9 @@ compute_help_token_address:
 	mov	cl,byte ptr help_input_buffer[bx]
 store_help_token_character:
 	mov	dl,byte ptr help_token_character_index
-	mov	bx,ax	; 1279h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	dh,0h
-	mov	si,dx	; 127Dh: original 89D6, ASM86 8BF2 (same instruction/length)
+	mov	si,dx
 	mov	byte ptr help_topic_tokens[bx+si],cl
 	inc	byte ptr help_input_index
 	inc	byte ptr help_token_character_index
@@ -1091,7 +1088,7 @@ test_help_option_bracket:
 	dec	al
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 12BEh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens[bx],20h
 	jnz	store_help_option_token
 	mov	al,byte ptr help_parse_index
@@ -1101,7 +1098,7 @@ store_help_option_token:
 	mov	al,byte ptr help_parse_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 12D6h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	byte ptr help_topic_tokens[bx],5bh
 	inc	byte ptr help_input_index
 	inc	byte ptr help_parse_index
@@ -1130,7 +1127,7 @@ next_help_option_slot:
 test_help_option_marker:
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 131Bh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens[bx],5bh
 	jnz	advance_help_option_slot
 	cmp	byte ptr help_topic_tokens+0fh[bx],43h
@@ -1141,7 +1138,7 @@ test_help_list_option:
 	mov	al,byte ptr help_token_character_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 1339h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens+0fh[bx],45h
 	jnz	test_help_no_page_option
 	mov	byte ptr help_extract_mode,0ffh
@@ -1152,13 +1149,13 @@ test_help_no_page_option:
 	mov	al,byte ptr help_token_character_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 1355h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens+0fh[bx],4eh
 	jz	enable_help_no_page
 	mov	al,byte ptr help_token_character_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 1365h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens+0fh[bx],4ch
 	jnz	test_help_create_option
 	mov	byte ptr help_list_mode,0ffh
@@ -1169,7 +1166,7 @@ test_help_create_option:
 	mov	al,byte ptr help_token_character_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 1381h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens+0fh[bx],20h
 	jnz	remove_help_option_tokens
 	dec	byte ptr help_parse_index
@@ -1231,7 +1228,7 @@ load_index_entry_level:
 	mov	ax,word ptr help_listing_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 140Eh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_index_cache[bx],24h
 	jnz	load_index_entry_name
 	mov	byte ptr help_listing_top_level,0ffh
@@ -1239,7 +1236,7 @@ load_index_entry_name:
 	mov	ax,word ptr help_listing_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 1424h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	al,byte ptr help_index_cache+0fh[bx]
 	cmp	al,byte ptr help_listing_level
 	jz	test_subtopic_heading_printed
@@ -1291,7 +1288,7 @@ scan_previous_index_entry:
 	mul	cx
 	pop	bx
 	mov	cl,byte ptr help_index_cache+0fh[bx]
-	mov	bx,ax	; 149Eh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	cl,byte ptr help_index_cache+0fh[bx]
 	jz	scan_previous_index_entry
 	mov	ax,offset help_listing_cursor
@@ -1323,7 +1320,7 @@ begin_index_display_page:
 test_topic_column_boundary:
 	mov	ax,word ptr help_displayed_topics
 	mov	cx,6h
-	xor	dx,dx	; 14E6h: original 31D2, ASM86 33D2 (same instruction/length)
+	xor	dx,dx
 	div	cx
 	cmp	dx,0h
 	jnz	prepare_topic_output_buffer
@@ -1351,7 +1348,7 @@ terminate_topic_output_buffer:
 	mov	ax,word ptr help_listing_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 152Ch: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_index_cache[bx]
 	push	ax
 	mov	ax,offset help_listing_text
@@ -1366,7 +1363,7 @@ load_next_index_level:
 	mov	ax,word ptr help_listing_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 154Fh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	al,byte ptr help_index_cache+0fh[bx]
 	cmp	al,byte ptr help_listing_level
 	jnc	advance_display_index
@@ -1419,7 +1416,7 @@ find_last_topic_token:
 	mov	al,byte ptr help_last_token
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 15C6h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens[bx],20h
 	jnz	prepare_parent_topic_search
 	dec	byte ptr help_last_token
@@ -1431,12 +1428,12 @@ prepare_parent_topic_search:
 	mov	al,byte ptr help_last_token
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 15E4h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_topic_tokens[bx]
 	push	ax
 	mov	al,byte ptr help_parent_level
 	mul	cl
-	mov	bx,ax	; 15F0h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_topic_tokens[bx]
 	push	ax
 	call	help_compare
@@ -1444,7 +1441,7 @@ prepare_parent_topic_search:
 	mov	al,byte ptr help_parent_level
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 1604h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	al,byte ptr help_topic_tokens+0fh[bx]
 	mov	byte ptr help_parent_token_saved,al
 test_parent_search_restart:
@@ -1459,7 +1456,7 @@ select_parent_topic_level:
 	mov	al,byte ptr help_parent_level
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 162Ch: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	byte ptr help_topic_tokens+0fh[bx],20h
 test_search_completion:
 	mov	al,byte ptr help_search_done
@@ -1474,7 +1471,7 @@ load_search_index_entry:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 164Fh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_index_cache[bx],24h
 	jnz	test_search_child_level
 	jmp	mark_search_not_found
@@ -1488,7 +1485,7 @@ compute_search_token_offset:
 	mov	al,byte ptr help_level
 	mov	dl,0fh
 	mul	dl
-	mov	si,ax	; 1670h: original 89C6, ASM86 8BF0 (same instruction/length)
+	mov	si,ax
 	lea	ax,word ptr help_topic_tokens[si]
 	push	ax
 	lea	ax,word ptr help_index_cache[bx]
@@ -1504,13 +1501,13 @@ compare_search_topic:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 1697h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_index_cache[bx]
 	push	ax
 	mov	al,byte ptr help_level
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 16A5h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_topic_tokens[bx]
 	push	ax
 	call	help_move
@@ -1530,7 +1527,7 @@ test_search_depth_limit:
 	ja	mark_search_match
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 16D6h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	cmp	byte ptr help_topic_tokens[bx],20h
 	jz	mark_search_match
 	cmp	byte ptr help_topic_tokens[bx],5bh
@@ -1554,7 +1551,7 @@ test_search_order_result:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 1713h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	cl,byte ptr help_compare_byte
 	cmp	cl,byte ptr help_index_cache+0fh[bx]
 	jc	advance_search_index
@@ -1581,7 +1578,7 @@ load_matched_topic_position:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 174Dh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_index_cache+0ch[bx]
 	push	ax
 	mov	ax,offset help_random_record
@@ -1592,7 +1589,7 @@ load_matched_topic_position:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 1766h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_index_cache+0ch[bx]
 	inc	ax
 	push	ax
@@ -1603,7 +1600,7 @@ load_matched_topic_position:
 	mov	ax,word ptr help_search_cursor
 	mov	cx,10h
 	mul	cx
-	mov	bx,ax	; 1782h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	cl,byte ptr help_index_cache+0eh[bx]
 	mov	byte ptr help_file_status,cl
 	mov	al,byte ptr help_index_cache+0fh[bx]
@@ -1614,7 +1611,7 @@ restore_parent_topic_token:
 	mov	al,byte ptr help_parent_level
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 17A1h: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	mov	cl,byte ptr help_parent_token_saved
 	mov	byte ptr help_topic_tokens+0fh[bx],cl
 	jmps	return_topic_search_result
@@ -1666,7 +1663,7 @@ print_topic_token:
 	mov	al,byte ptr help_token_display_index
 	mov	cl,0fh
 	mul	cl
-	mov	bx,ax	; 180Bh: original 89C3, ASM86 8BD8 (same instruction/length)
+	mov	bx,ax
 	lea	ax,word ptr help_topic_tokens[bx]
 	push	ax
 	call	help_print_string

@@ -43,10 +43,10 @@ in the linked PCTMP image.
 | `dsp` | DSP/DSPM.C, UTLASM.A86 (09) | Verified build, enabled |
 | `spl` | Reconstructed SPLC.C/SPLC.H, DSP's UTLASM.A86 | Default DRC 1.11 build; paired machine-code and live CDOS tests; byte-identical ASM86 reference retained |
 | `era` | 4.1 ERAQ.PLM/SCD3 + adapted CCP/M ERA.PLM | ERA and ERAQ build together; old eraq directory consolidated |
-| `help` | SCD3.A86 + HELP3.PLM (11/09) | Verified build and HELP.HLP indexing; text starts from unchanged CCP/M HELP.DAT |
+| `help` | SCD3.A86 + HELP3.PLM (11/09) | Native HELP indexes the maintained CDOS HELP.DAT, including SETUP and SETPORT menu topics |
 | `function` | FUNC1/2/3, screen modules, HELP1/2, FUNC10 (09/10) | Verified build, enabled |
 | `dskmaint` | SQUIDDM1/2/3 + screen/help modules (08/09) | Verified build, enabled; DOSBOOT insertion checked |
-| `hdmaint` | H70.A86 and HD*.LIB, boot/load sectors (10/11) | Pending: flat LBDOS.H86 absent; no older loader substitution, by decision |
+| `hdmaint` | H70.A86 and HD*.LIB, boot/load sectors (10/11) | Local flat LBDOS and boot stages embedded with the GENCMD header intact |
 | `initdir.pli` | INITDIR.PLI, INITDIRA/DIOMOD (11) | Original PL/I build retained. The active `initdir` command builds with Aztec C. |
 | `genldr` | GENLDR/LDRBUF.PLM, GENMSG.A86 (10) | Verified build, enabled; missing SCD2 supplied from CCP/M 3.1 archive |
 | `loadccpm` | LOADCCPM.A86 (11) | Verified build, enabled; DOS .COM output |
@@ -54,9 +54,9 @@ in the linked PCTMP image.
 | `copymenu` | CMED*.C + screen/window/attribute helpers (07/08/09) | Verified build, enabled |
 | `editmenu` | MED*.C + shared screen/window helpers (08/09) | Verified build, enabled |
 | `copy` | PCCOPY.A86, COPY.BAT (07) | Verified build, enabled; DOS .EXE output |
-| `datetime` | PCDATE.A86, DATE.BAT (08); TIME reconstructed from the 4.11 executable | Verified DATE.EXE build; TIME.EXE matches the complete 4.11 file |
+| `datetime` | PCDATE.A86, DATE.BAT (08) and TIME reconstructed from the 4.11 executable | Verified DATE.EXE build. TIME.EXE retains LINK86 stack placement, padding and checksum. |
 | `stop` | Reconstructed 4.11 PL/M and assembly; the PL/M build reuses HELP's SCD3 startup interface | Default PL/M behavior is tested with synthetic BDOS and live CDOS; assembly matches the complete 4.11 file |
-| `setport`, `setup` | Reconstructed 4.11 assembly with a shared HELP engine and workspace | SETUP matches the complete reference; SETPORT retains only 39 checked equivalent encodings |
+| `setport`, `setup` | Reconstructed 4.11 assembly with a shared HELP engine and workspace | Direct GENCMD output. Embedded HELP copies topics within DATA |
 | `date` | Unchanged CCP/M DATE.PLM and source-build Makefile | Native DATE.CMD build |
 | `erase` | PCERASE/MEDIA.A86, ERASE.BAT (09) | Verified build, enabled; DOS .EXE output |
 | `path` | PATHX.A86, PATH.BAT (11) | Verified build, enabled; DOS .EXE output |
@@ -111,13 +111,11 @@ its historical recipe needs, following the existing per-command layout.
 - LOADCCPM retains the original `$fi` assembler option, `NHEAD 8080 CODE[B10]`
   conversion, and raw `.COM` output. Its entry JMP is checked at file offset
   zero; using DRI HEX records here would incorrectly retain 256 leading zeros.
-- HELP.CMD builds, but the 4.1 HELP.DAT content is absent. No 3.1 text has
-  been silently substituted and no HELP.HLP is advertised as built.
-- HDMAINT's program and individual loader components assemble under the
-  optional `make -C commands/hdmaint components` target. The final command
-  remains pending: the recipe requires flat LBDOS.H86, while the supplied
-  LBDOS3.A86 is a different relocatable interface. The decision is to leave
-  HDMAINT pending rather than substitute the older loader source.
+- HELP.CMD indexes the maintained HELP.DAT using its native [C] option.
+  SETUP and SETPORT use the resulting HELP.HLP for context-sensitive help.
+- HDMAINT uses the recovered flat loader BDOS. Its local build inserts the
+  CP/M and FAT boot stages into the space reserved by H70.A86. See the
+  [HDMAINT build notes](commands/hdmaint/README.md) for provenance and tests.
 - REDOS builds from a labelled reconstruction using the archived REDOS.SUB recipe.
 
 Build/header checks establish compilable local outputs, not OEM byte identity
@@ -154,7 +152,7 @@ than copied as a binary template. cdos86.img contains the system and minimal
 commands; cdostools.img is a data-only development disk. `make test` uses
 media/cdos86 and cdos86.cfg, adapted from the CCP/M launcher/configuration
 with the two local image names and two drives. Build rules read no sibling
-project. HDMAINT's missing loader is not on this floppy boot path.
+project.
 
 GENCCPM applies the existing CCP/M workaround for DRC 1.11's `char = -1`
 miscompilation. It emits each RTM flag as FF FF FF and uses literal FF for

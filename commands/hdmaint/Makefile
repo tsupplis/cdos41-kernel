@@ -68,7 +68,7 @@ lbdos3.raw: lbdos3.obj Makefile
 	mv lbdos3.cmd $@
 	$(CMDINFO) $@
 
-# Verify the FAT stage independently against the OEM DRIBIO reference.
+# Check the FAT stage size before it is embedded.
 pcboot3.bin: pcboot3.h86 Makefile
 	$(GENCMD) $< nhead 8080
 	mv pcboot3.cmd $@

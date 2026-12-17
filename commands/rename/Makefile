@@ -4,8 +4,6 @@
 RASM86=pcdev_rasm86
 LINK86=pcdev_linkexe
 
-PYTHON=python3
-
 TOOLS=ren.exe
 OBJECTS=pcren.obj
 
@@ -27,10 +25,8 @@ clean:
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	rm -f *.mp? *.lnk *.map *.exe *.com
 
-# Restore only the documented OEM MZ SS/checksum words; code/data are untouched.
-ren.exe: $(OBJECTS) Makefile header.py
+ren.exe: $(OBJECTS) Makefile
 	@$(LINK86) 'ren=pcren[nop]' > ren-link.log 2>&1; result=$$?; cat ren-link.log; test $$result -eq 0
 	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' ren-link.log
 	@test -s $@
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
-	$(PYTHON) header.py

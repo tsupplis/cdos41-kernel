@@ -3,7 +3,6 @@
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 CMDINFO=cmdinfo
-PYTHON=python3
 
 TOOLS=setport.cmd
 
@@ -11,11 +10,8 @@ TOOLS=setport.cmd
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
-# Generate absolute groups, compact GENCMD's empty EXTRA descriptor, and append
-# the documented relocation record. No code/data payload is patched.
-%.cmd: %.h86 Makefile header.py
+%.cmd: %.h86 Makefile
 	$(GENCMD) $<
-	$(PYTHON) header.py $@
 	$(CMDINFO) $@
 
 setport.h86: helpcode.lib helpdata.lib helpwork.lib

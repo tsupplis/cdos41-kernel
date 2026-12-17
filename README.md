@@ -427,7 +427,7 @@ case handling.
 | `get` | Feed console input from a text file | - | New; shared putget.lib engine, imported from the CCP/M project | Additional tool | KEEP |
 | `genccpm` | Generate and configure the system image | - | CDOS 4.1 source built with Aztec C | No reference | — |
 | `genldr` | Generate a system loader | - | Recompiled from CDOS 4.1; carried-over SCD2 startup | No reference | — |
-| `hdmaint` | Hard-disk maintenance | 4.11 | Recompiled from CDOS 4.1 with recovered flat LBDOS | Byte-identical | — |
+| `hdmaint` | Hard-disk maintenance | 4.11 | Recompiled from CDOS 4.1 with recovered flat LBDOS | Behavior tested | BIOS addresses use explicit offsets and a far reset pointer |
 | `help` | Browse indexed command help | 4.11 | Recompiled from CDOS 4.1; maintained help.dat | Behavior tested | — |
 | `hexcom` | Convert Intel HEX to COM binaries | - | HEXCOM 3.00-compatible C from [tpzasm](https://github.com/johnsonjh/tpzasm) | Additional tool | — |
 | [`initdir`](commands/initdir/README.md) | Enable, clear or remove directory timestamps | 4.11 | Aztec C with an 8086 XIOS interface. [Original PL/I](commands/initdir.pli/README.md) | Behavior tested | `[LEGACY]` selects historical password-record handling |
@@ -441,12 +441,12 @@ case handling.
 | `rdr` | Redirect console input and output together | - | New; shared putget.lib engine, imported from the CCP/M project | Additional tool | KEEP |
 | `redos.com` | Install PC DOS system files on a prepared hard disk | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
 | `ren` | Rename files | - | Recompiled from CCP/M-86 3.1 and adapted for parity | Additional tool | — |
-| `ren.exe` | Rename files through DOS | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
+| `ren.exe` | Rename files through DOS | 4.11 | Reverse engineered from CDOS 4.11 | Equivalent | LINK86 stack placement and checksum |
 | `sdir` | Detailed, sorted directory listing | 4.11 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
 | `set` | Set file, drive and label attributes | 4.11 | Recompiled from CCP/M-86 3.1, adapted for parity and enhanced with FAT labels and HIDDEN control | Equivalent | — |
 | `setenv` | Display and edit the 1 KB per-console DOS environment | None | Native Aztec C implementation for CDOS 4.11 | Additional tool | KEEP |
-| `setport` | Configure serial ports and protocols | 4.11 | Reverse Engineered from CDOS 4.11 and patched | Equivalent | — |
-| `setup` | Customize system hardware settings | 4.11 | Reverse Engineered from CDOS 4.11 | Byte-identical | — |
+| `setport` | Configure serial ports and protocols | 4.11 | Reconstructed from CDOS 4.11 | Behavior tested | Embedded HELP uses caller DATA |
+| `setup` | Customize system hardware settings | 4.11 | Reconstructed from CDOS 4.11 | Behavior tested | Embedded HELP uses caller DATA |
 | `show` | Display disk space, drive and label information | 4.11 | Recompiled from CCP/M-86 3.1, adapted for parity and enhanced with FAT labels and HIDDEN control | Equivalent | — |
 | `submit` | Run SUB command files | - | Recompiled from CCP/M-86 3.1 and adapted | Additional tool | — |
 | `spl` | Manage the print spool queues and dispatch jobs to DSP | 4.11 | Reconstructed C from CDOS 4.11; Aztec C build, ASM86 reference retained | Behavior tested | — |
@@ -454,7 +454,7 @@ case handling.
 | [`ver`](commands/ver/) | Display the OS, BDOS version, CPU family, PC-MODE and memory limits | — | Standalone ASM86 command | — | — |
 | `sysdisk` | Display or change the system search path | 4.11 | Recompiled from CDOS 4.1; SD-mode D.A86 wrapper | Byte-identical | — |
 | `systat` | Inspect processes and system resources | 4.1 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
-| `time.exe` | Display or set the time through DOS | 4.11 | Reconstructed assembly from CDOS 4.11; release MZ fields restored | Byte-identical | — |
+| `time.exe` | Display or set the time through DOS | 4.11 | Reconstructed assembly from CDOS 4.11 | Equivalent | LINK86 stack placement, checksum and 512 bytes of padding |
 | `tree` | Directory tree with per-directory file counts and byte totals | None | New C implementation of the DOS Plus interface | Additional tool | — |
 | `type` | Display a text file | 4.11 | Recompiled from CCP/M-86 3.1 and adapted for parity | Behavior tested | — |
 | `window` | Control console windows from commands | 4.11 | Aztec C rewrite, adapted for parity; shared modules in commands/window | Behavior tested | — |
@@ -467,8 +467,7 @@ DOS DATE.EXE has the same short-year pivot as native DATE.CMD: 00–79 maps to
 The regression runs 54 command-line/interactive cases without changing a clock.
 Native DATE.CMD is in `commands/date`; DOS DATE.EXE and its tests are in
 `commands/datetime`. TIME.EXE is rebuilt from the reconstructed `pctime.a86`.
-Its complete file is compared with the 4.11 reference, and its time/prompt
-formatting is tested; see the tool README for coverage.
+Its tests check the time display and prompt at five synthetic times.
 
 ## Kernel and RSP patches
 
@@ -479,8 +478,8 @@ Only changes made for this 4.1 rebuild are recorded there.
 
 The default build uses the IBM SQUID XIOS. `make -C kernel xios-alt` builds
 the modular CompuPro 86/87 XIOS with hardware 8087 support.
-HDMAINT is rebuilt byte-for-byte, including its embedded CP/M and FAT boot
-stages, and supplied with its manual on the maintenance disk. See
+HDMAINT includes the rebuilt CP/M and FAT boot stages and ships with its
+manual on the maintenance disk. See
 [HDMAINT build notes](commands/hdmaint/README.md) for loader provenance and checks.
 Installation and cold boot from both CP/M and FAT12 hard-disk partitions
 have passed under PCE with the rebuilt kernel. HELP text and imported commands

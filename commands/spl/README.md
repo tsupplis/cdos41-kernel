@@ -45,8 +45,8 @@ make check-live  # PRINTMGR/DSP workflows under CDOS in PCE
 ```
 
 `all` and distribution images use the C-built `spl.cmd`. The C command does not need encoding patches and is not expected to
-match the original bytes. Its DATA allocation is capped at 5 KB, including
-stack space, rather than the linker's default 64 KB.
+match the original bytes. The linker reserves 800 bytes of stack in addition
+to static data. The current build occupies 5 KiB of DATA, including the stack.
 
 | C routines | Assembly behavior |
 | --- | --- |

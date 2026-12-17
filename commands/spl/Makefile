@@ -1,6 +1,9 @@
 # SPL — Aztec C, small-model CP/M-86 command.
 CC=aztec43_acc
 CFLAGS=-target=cpm86 -Ospeed -squeeze -I.
+# Keep the stack space from the 5,120-byte resident build.
+# LN raises MAX to MIN as it adds static DATA to the stack allowance.
+LDFLAGS=-Wl,-S320 -Wl,-X32
 TOOLS=spl.cmd
 OBJECTS=splc.o native.o
 
@@ -18,9 +21,7 @@ endef
 all: $(TOOLS)
 
 splc.cmd: $(OBJECTS)
-	$(call aztec,-target=cpm86 -o $@ $(OBJECTS))
-	# Preserve the resident server's original data and stack allocation.
-	cmdmod -n 1400 -m 1400 $@ 1
+	$(call aztec,-target=cpm86 $(LDFLAGS) -o $@ $(OBJECTS))
 
 spl.cmd: splc.cmd
 	cp $< $@

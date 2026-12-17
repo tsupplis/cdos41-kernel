@@ -1,8 +1,7 @@
 ;*****************************************************************************
 ; SETPORT - Concurrent DOS 4.1 serial configuration (26 Aug 84).
 ;
-; Reconstructed from ../../base/setport.cmd. setporg.a86 is the frozen source.
-; Build: make. Verify: make check (39 documented equivalent ASM86 encodings).
+; Reconstructed from Concurrent DOS 4.11. Build with ASM86 and GENCMD.
 ; Usage: SETPORT                         interactive function-key menus
 ;        SETPORT HELP                    command-line usage
 ;        SETPORT P3 1200 7 ODD 2 INRX ODNX
@@ -13,12 +12,6 @@
 ; Interactive mode requires a local console; command tails allow terminals.
 ; F1 provides context help through HELP.HLP; Escape returns/applies settings.
 ;
-; CODE=1CC0h, DATA=2780h, STACK=0130h. Every loaded instruction is mnemonic
-; assembly. DB/DW contain only strings, tables, workspace and padding.
-; ASM86 chooses 39 equivalent same-length encodings inside embedded HELP.
-; test/check.py validates each exception and every other byte, including headers.
-; header.py compacts the empty EXTRA descriptor and restores loader metadata
-; and the unloaded final record. It never patches instruction or data bytes.
 ;*****************************************************************************
 
 ; Concurrent DOS 4.1 private system layout; these are interface offsets.

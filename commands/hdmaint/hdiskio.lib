@@ -26,16 +26,9 @@ IBM_GPARMSF	equ	8		;return disk parameters
 IBM_RESETF	equ	0dh		;reset only hard disk system
 
 IBM_BADTRACK_ERR equ	0Bh		;ROS error code for bad track
-;	XT hard disk vector segment
-	ESEG	0
-
-	org	13h * 4
-hd_o	rw	1
-hd_s	rw	1
-HD_PTR	equ dword ptr hd_o
-
-	org	476h
-hd_control_byte	rb	0		;controller option byte in ROS data seg
+;	INIT_DISKIO and RESTORE_DISKIO set ES to zero for these BIOS addresses.
+HD_PTR		equ	dword ptr .4ch	;INT 13h vector
+hd_control_byte	equ	byte ptr .476h	;controller option byte
 
 ;	XT HARD DISK DATA STRUCTURE DEFINITIONS
 	DSEG	
@@ -386,10 +379,10 @@ init_diskio1:
 ;
 	push es ! xor ax,ax ! mov es,ax		;point to vector segment
 ;
-	mov	al,hd_control_byte		;turn fast step option off
+	mov	al,es:hd_control_byte		;turn fast step option off
 	  mov	old_control_byte,al
 	and	al,11111000b or (not SLOW_SEEK)
-	  mov	hd_control_byte,al
+	  mov	es:hd_control_byte,al
 ;
 	test is_ccpm,1 ! jz init_for_cpm		;get rom BIOS entry
 ;
@@ -401,7 +394,7 @@ init_diskio1:
 	  pop ds ! jmps save_rom_addr
 ;
 init_for_cpm:
-	les cx,HD_PTR				;if cp/m get addr from int vctr
+	les cx,es:HD_PTR				;if cp/m get addr from int vctr
 	mov dx,es
 save_rom_addr:
 	mov hd_rom_ofs,cx			;in either case save it for use
@@ -416,7 +409,7 @@ RESTORE_DISKIO:
 	xor	ax,ax
 	mov	es,ax				;point to vector segment
 	mov	al,old_control_byte		;restore original step rate
-	mov	hd_control_byte,al
+	mov	es:hd_control_byte,al
 	pop	es
 
 	mov	ah,IBM_RESETF
