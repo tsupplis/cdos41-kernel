@@ -37,15 +37,13 @@ The tools disk carries HELP.CMD and the maintained HELP.HLP.
 `cdos86.cfg` sets the PCE escape key to F12; PCE's default Esc prefix would
 swallow Esc and turn the following key release into an emulator command.
 
-`make check` (or `make check-media`) extracts every selected payload and
-compares all source bytes, allowing only CP/M record padding. It also checks
-image sizes, boot code and loader contents for all ten disks. `make test` runs the same
-PCE launcher/configuration convention as CCP/M, with system/tools on A:/B:.
-The default adapter is VGA; `./cdos86 cga` selects CGA. `make check-pce` uses
-disposable system/tools copies for the shell and keyboard regression.
+Run `make` at the root, then `make -C media test` to extract the declared
+payloads, compare their bytes and check record padding, image sizes, boot
+code and loader contents. Run `./cdos86` in this directory for an interactive
+session with the system and tools disks. VGA is the default. Use `./cdos86 cga`
+for CGA. Root `make test` runs the shell and keyboard checks on private
+kernel disks.
 
-From the project root, `make dist` copies the ten images to the root and
-creates disks.zip with both license files and the project/command/patch notes.
-`make check-dist` checks that disk archive. Source distribution stays in Git.
-`make clean` removes generated media/releases, including the locally generated
-base images; source and OEM inputs remain.
+From the project root, `make dist` copies the ten images to the root,
+creates `disks.zip` with both licenses and the project notes and checks
+the archive. `make clean` removes generated media and releases.

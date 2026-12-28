@@ -32,7 +32,7 @@ The explicit A: dialog skips hashing because SQUID fixes that field; the
 wildcard still asks it. The final `no` answers that wildcard question.
 The OS label is Enhanced Capability. GENCCPM's transcript is sysgen.log.
 
-`make check` validates the fixed-address CODE/DATA headers and the system
+`make test` validates the fixed-address CODE/DATA headers and the system
 memory boundary. The DATA file group contains separately segmented RSPs
 and can exceed 64 KB; the older 3.1 check imposing a 64 KB group limit is
 not applicable here. Live boot validation belongs to the media check.
@@ -40,7 +40,7 @@ not applicable here. Live boot validation belongs to the media check.
 GENCCPM applies the existing CCP/M workaround for DRC 1.11's `char = -1`
 miscompilation. It emits each RTM flag as FF FF FF and uses literal FF for
 true byte settings. The old output was 00 FF FF, an invalid waiter pointer.
-The SYSGEN `make check` target runs `tools/test_sysgen.py` on both system
+The SYSGEN `make test` target runs `tests/test_sysgen.py` on both system
 images. It rejects that table and checks the resident-process chain and
 conventional-memory bounds. The build itself uses GENCCPM and pcdev_cmdinfo.
 Original/current hashes for these source changes are retained in sources.json.
@@ -62,7 +62,7 @@ recovers 18,304 bytes; shared disk buffers recover another 10,752 stored bytes.
 Omitting CONFIDD saves 12,592 bytes in memory and 12,544 bytes on disk
 after rounding to 128-byte records.
 
-`tools/test_console_footprint.py`, included in root `make check`, checks the
+`tests/test_console_footprint.py`, included in root `make test`, checks the
 assembled XIOS counts, UART AUX allocation, generated resident-process copies,
 recall storage and all 256 byte console IDs against the production selector.
 Eight assembled UART-startup cases also cover present/missing ports and
@@ -77,7 +77,7 @@ and process limits. The reviewed standard SYS budgets are:
 
 The four-console limits include a temporary 3 KiB increase per image. It changes only the test threshold.
 
-`tools/test_sysgen_profiles.py` verifies identical kernel CODE and matched
+`tests/test_sysgen_profiles.py` verifies identical kernel CODE and matched
 settings, with CONFIDD as the only resident-process difference. A future budget increase requires reviewing and documenting its
 resident cost. File bytes and the runtime memory boundary are distinct:
 GENCCPM also reserves XIOS disk buffers beyond the stored SYS image.
@@ -101,10 +101,10 @@ Keep each process maximum between one and its pool total. Leave the following
 A:'s pool instead of allocating another pool per drive. Drive letters are
 pool references here, not a limit on the number of usable drives.
 
-Rebuild with root `make`, then run `make check`. The footprint check reads the
+Rebuild with root `make`, then run `make test`. The footprint check reads the
 selected pool counts and limits from the corresponding response file and verifies the
 actual DPH/BCB chains. Directory buffers increase both stored SYS size and
 resident memory; data-buffer contents are reserved at runtime, outside the
 stored image. If a deliberate increase exceeds the reviewed SYS size budget,
 review the resulting footprint and update the budget in
-`tools/test_console_footprint.py` and this document together.
+`tests/test_console_footprint.py` and this document together.

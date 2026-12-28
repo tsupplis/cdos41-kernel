@@ -16,5 +16,5 @@ The same presentation rules apply to all three kernel projects.
   differences explicitly; do not advertise another build's unsupported options.
 - Keep common DIR help identical; resident extensions belong in DIR RESIDENT.
 
-`make check` verifies this style. `help.hlp` is always generated from `help.dat`;
+`make test` verifies this style. `help.hlp` is always generated from `help.dat`;
 do not edit the indexed binary. Style checking does not assert runtime parity.

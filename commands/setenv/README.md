@@ -37,8 +37,8 @@ and edits a bounded snapshot. `native.asm` confines PCTMP discovery and
 segmented memory access to the native adapter. The CMD reserves space for
 its linked data, both 1 KiB buffers, and a 1 KiB stack.
 
-`make check` validates the CMD header and case-preservation flag and runs
+`make test` validates the CMD header and case-preservation flag and runs
 the editor tests with the host compiler. From the repository root,
-`make check-setenv` exercises the built command and DOS PATH on disposable
+`make -C commands/setenv test` exercises the built command and DOS PATH on disposable
 disks, including replacement, deletion, literal spaces and equals signs,
 listing, and an environment larger than 128 bytes.

@@ -5,15 +5,16 @@ project. SETPORT and SETUP share their reconstructed HELP assembly; STOP's
 PL/M build reuses HELP's startup interface. These
 shared inputs avoid maintaining duplicate sources.
 
-- `make` / `make all` builds the local outputs.
-- `make check` builds first and validates them; documented behavioral or
-  reconstruction checks are included where available.
-- `make clean` removes generated outputs, preserving source and references.
+- `make` builds the local command.
+- `make test` checks that command and cleans disposable test outputs.
+- `make clean` removes generated outputs and preserves sources and references.
 
-`make -C commands check` runs every enabled command's check and validates the
-aggregate CMD, EXE and COM outputs, including the MZ signature and LINK86
-checksum of each DOS EXE. HDMAINT checks its group lengths and boot bundle
-boundaries during assembly.
+Run `make kernel` at the project root before running standalone PCE tests.
+Then `make -C commands test` visits the enabled commands and PL/I INITDIR.
+The component tests check CMD groups, COM entry bytes and DOS EXE signatures
+and checksums. Host programs and guest fixtures live in local `tests/`
+directories. Generated test files go under `tests/work/`. Integration checks
+run from the project root with `make test`.
 
 Makefiles declare only the tools and recipes used locally. Source compilation
 uses `$<`; declarations, included files, linker control files and Makefiles are
@@ -28,16 +29,10 @@ editing the CMD header.
 
 ## Reference Makefiles
 
-SYSTAT, PIP, SUBMIT, REN, ED, ASM86, DDT86, ASM80, HEXCOM, GENCMD and
-DISK are the reference models for the corresponding toolchains. Their
-Makefiles are excluded from this CDOS cleanup; alignment across the CP/M,
-CCP/M and CDOS projects is a separate pass. The other command Makefiles
-follow their all/check/clean, declared-tool and local-prerequisite conventions
-without changing linker order or memory sizing.
-
-DDT86 is built locally from Concurrent CP/M-86 3.1 sources and distributed
-as DDT86.CMD on cdostools.img alongside ASM86. GENTAB.CMD is a build helper,
-not a separate development-disk payload.
+The shared commands use the CCP/M-86 reference Makefiles and local tests.
+Each project builds its own copies and supplies its own private kernel images.
+DDT86 and ASM86 ship on the development disk. GENTAB generates the DDT86
+tables and is excluded from distribution.
 
 ## 4.11 reference assessment
 

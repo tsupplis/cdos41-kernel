@@ -26,7 +26,7 @@ functional patch is needed. ERAQ remains the unchanged native CDOS source.
 
 The light ERA check also passed eight OEM/rebuilt command cases on disposable
 CP/M/FAT media, including wildcard deletion, passwords, retry, missing files
-and preservation of unrelated files. `make check-era` repeats these checks.
+and preservation of unrelated files. `make test` repeats these checks.
 
 ## FAT HIDDEN files
 

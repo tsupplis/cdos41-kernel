@@ -96,8 +96,8 @@ commands/putget/
 ```
 
 The tools are shipped on `cdostools.img`, alongside PIP.
-`make check-redirection` runs native CMD and DOS stream/error-recovery tests on
-disposable CP/M and FAT disks. `make check-pctmp-live` also checks nested EXEC
+`make -C commands/putget test` runs native CMD and DOS stream/error-recovery tests on
+disposable CP/M and FAT disks. `make test` also checks nested EXEC
 and Ctrl-C return. NASM builds test fixtures only; production commands use ASM86.
 
 ## 4.1 adaptation
@@ -126,6 +126,6 @@ CMDMOD edits raw bits without interpreting their operating-system meaning. cpmch
 retain their old uppercasing behaviour; KEEP requires this project's patched
 native launcher. The flag is a local extension, not a historical DRI setting.
 
-`make check-cmdtail` checks header-bit isolation, the assembled conversion loop,
+`make test` checks header-bit isolation, the assembled conversion loop,
 CHSET changes and DOS COM/EXE execution through all three wrappers, including
 mixed-case filenames/flags/extensions and lowercase append options.

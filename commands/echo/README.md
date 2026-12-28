@@ -11,4 +11,4 @@ invoke the standalone command. It has no state controls: `ECHO.CMD ON` prints
 ON. Only BATCH accepts `ECHO=ON/OFF` and `@ECHO`. The command uses the normal
 native RASM86/LINKCMD build without a C or DOS runtime; no ECHO.EXE is built.
 
-Run `make check` and root `make check-batch-language` for live verification.
+Run `make test` at the project root for live verification.

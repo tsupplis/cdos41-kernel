@@ -88,3 +88,8 @@ that do not require a live kernel. PCE runs hardware and guest interactions.
 When a suite has a nested Makefile, the parent runs its default build,
 `test` and `clean`, preserving a failing status. The root follows the same
 sequence for integration tests.
+
+The root records checksums of the built commands, kernel files and private
+disks before running command and integration tests. A changed or missing
+file fails the suite and the comparison shows its path. The temporary
+lists are removed with the integration work directory.

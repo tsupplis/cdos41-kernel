@@ -7,7 +7,7 @@ Annotated assembly reconstruction of Concurrent DOS 4.1 `base/setport.cmd`
 
 ```
 make
-make check
+make test
 make clean
 ```
 

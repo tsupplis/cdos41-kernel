@@ -147,11 +147,11 @@ image against the exact expected FAT and directory changes. Intentional safety d
 | `check.c` | Ownership scan, corrections and recovered root files |
 | `fat.c` | Cached FAT12/FAT16 reads and guarded mirrored writes |
 | `native.c`, `os.asm` | CDOS locking, physical I/O and state restoration |
-| `test/` | Synthetic image/parameter tests and disposable native checks |
+| `tests/` | Synthetic image/parameter tests and disposable native checks |
 
-`make` builds `chkdosfs.cmd` with Aztec C and its assembler using the CP/M-86 small model. `make check` runs the synthetic FAT12/FAT16 checks.
+`make` builds `chkdosfs.cmd` with Aztec C and its assembler using the CP/M-86 small model. `make test` runs the synthetic FAT12/FAT16 checks.
 
-`make check-live` runs the bounded headless PCE FAT12 and FAT16 checks on
+`make test` runs the bounded headless PCE FAT12 and FAT16 checks on
 disposable images.
 Build the local kernel and boot track first; this target does not rebuild the
 full distribution.
@@ -167,7 +167,7 @@ The replacement's added detection must not authorize speculative writes.
 Repair requires a complete ownership scan, F and confirmation. Conflicting
 FAT copies, live-chain cross-links and uncertain ownership prevent writes.
 
-`make check` runs the production checker/writer against exact expected image
+`make test` runs the production checker/writer against exact expected image
 bytes. Its safety matrix fails every physical write in representative FAT12
 and FAT16 corrections, release, and recovery operations. It verifies the exact
 successful write prefix and that no later write is attempted. Read failures

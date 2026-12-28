@@ -37,16 +37,16 @@ smaller than one track. The COPY loop uses a zero-based last track index.
 
 ## Verification
 
-`make check` checks the independent 4.11 sector, verifies unchanged FUNC10,
+`make test` checks the independent 4.11 sector, verifies unchanged FUNC10,
 HELP data and constants against 4.11, and inspects the linked extended format
 profiles, BPBs, metadata, CHRN table and family and F4–F8 capacity menu bindings. The extended
 format/menu module intentionally differs from the release; whole-executable
 byte equivalence is not claimed.
 
-`make check` also runs the linked COPY buffer routines under emu2 with
+`make test` also runs the linked COPY buffer routines under emu2 with
 a temporary RASM-86 driver and synthetic CP/M and DOS disk parameters.
 
-`make check-dskmaint-live` runs each DOS 360K/720K/1.2M/1.44M choice on
+`make -C commands/dskmaint test` runs each DOS 360K/720K/1.2M/1.44M choice on
 disposable images, checks the written sector/FAT, then cold-boots both system
 filenames using the normal distribution kernel. No release image is
 modified.

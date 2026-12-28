@@ -33,7 +33,7 @@ temporary INT 1Eh table and restores the vector before releasing the disk.
 CMD MIN reserves 32K for a 16K-aligned head buffer (18 sectors fit); its
 zero-filled storage is omitted from CMD LEN.
 
-`make check-dform-live` at the project root exercises the CDOS format and
+`make -C commands/dform test` at the project root exercises the CDOS format and
 verify path and reads and writes the FAT filesystem with mtools. It also
 checks empty-disk recovery and cold-boots a normal distribution kernel
 on disposable PCE images. The 1.44M case writes/reads a 1,433,600-byte

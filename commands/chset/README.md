@@ -16,4 +16,4 @@ and builds default FCBs normally; this setting only changes the tail delivered
 to the program. Other header bits and directory attributes are unchanged.
 Querying all fields includes TAIL; the settings buffer accommodates the extra
 field. KEEP is a project extension and needs the patched native CLI. The stock
-loader has no case-preservation control. See root `make check-cmdtail`.
+loader has no case-preservation control. See root `make test`.

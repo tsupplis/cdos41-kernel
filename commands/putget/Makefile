@@ -13,7 +13,9 @@ TOOLS=put.cmd get.cmd rdr.cmd
 
 all: $(TOOLS)
 
-%.cmd: %.h86 Makefile
+# The TAIL flag belongs only to PUT, GET and RDR. A generic %.cmd rule
+# would also relink prerequisites such as ../set/set.cmd during make test.
+$(TOOLS): %.cmd: %.h86 Makefile
 	$(GENCMD) $<
 	$(CMDMOD) -f 1=1 $@
 	$(CMDINFO) $@

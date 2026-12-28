@@ -51,9 +51,7 @@ test: all
 	cmdinfo n.cmd
 	@cmdinfo n.cmd | grep -q 'TYPE(02,DATA).*MIN([^)]*=32768)' || \
 	  { echo "n.cmd: expected 32 KiB DATA minimum"; exit 1; }
-	mkdir -p tests/work
+	$(MAKE) tests/work/nkey.cmd tests/work/nprobe.cmd || { $(RM) -r tests/work; exit 1; }
 	@set -e; trap '$(RM) -r tests/work' EXIT; \
-	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
-	$(MAKE) tests/work/nkey.cmd tests/work/nprobe.cmd; \
 	cmdinfo tests/work/nkey.cmd; \
 	cmdinfo tests/work/nprobe.cmd

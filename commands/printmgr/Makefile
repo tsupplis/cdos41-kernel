@@ -38,9 +38,8 @@ tests/work/packet.cmd: spool.o spoolm.o sncheck.o tests/work/packet.o
 
 test: all
 	cmdinfo printmgr.cmd
-	mkdir -p tests/work
+	$(MAKE) tests/work/packet.cmd || { $(RM) -r tests/work; exit 1; }
 	@set -e; trap '$(RM) -r tests/work' EXIT; \
 	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
-	$(MAKE) tests/work/packet.cmd; \
 	cmdinfo tests/work/packet.cmd; \
 	python3 tests/test_packets.py

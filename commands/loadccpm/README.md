@@ -1,8 +1,8 @@
 # LOADCCPM
 
 DOS-hosted loader for CCPM.SYS, rebuilt from OEM assembly and aligned with
-4.11. `make check` pins the independent reference hash and compares every
-byte of the 1,536-byte COM file. Production tools remain ASM86/GENCMD.
+4.11. `make test` checks the COM entry jump. The production tools are
+ASM86 and GENCMD.
 
 ## Interface
 

@@ -13,5 +13,5 @@ size test checks the low word of the DRIBIO slot against 1200h. The floppy
 reads request 1400h records and pass the returned count to each block write.
 
 The labelled ASM86 source reconstructs the executable from the CDOS 4.11
-release. The historical REDOS.SUB supplies the build recipe. `make check`
-compares the complete 1,664-byte COM file with ../../base/redos.com.
+release. The historical REDOS.SUB supplies the build recipe. `make test`
+checks the initial COM opcode.

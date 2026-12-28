@@ -20,6 +20,14 @@ media: kernel
 xios-alt:
 	$(MAKE) -C kernel xios-alt
 
+# Tests may add fixtures, but must preserve built commands, kernels and boot
+# disks. PL/I INITDIR and GENDEF can be built on demand outside the release.
+SNAPSHOT = find commands kernel -type f \
+    ! -path 'commands/*/tests/*' ! -path 'commands/initdir.pli/*' ! -path 'commands/gendef/*' \
+    \( -name '*.cmd' -o -name '*.exe' -o -name '*.com' -o -name '*.hlp' \
+    -o -name '*.bin' -o -name '*.con' -o -name '*.rsp' -o -name '*.sys' -o -name '*.img' \) \
+    -exec cksum {} + | LC_ALL=C sort
+
 # Packaging and interactive PCE sessions are independent of this suite.
 test: commands tests/banner.txt tests/help.txt tests/fat-refusal.txt tests/test_window_color.py
 	@set -e; for file in Makefile $$(find commands kernel media tests -name Makefile); do \
@@ -35,10 +43,18 @@ test: commands tests/banner.txt tests/help.txt tests/fat-refusal.txt tests/test_
 	cmp commands/path/npath.lib kernel/rsp3/npath.lib
 	cmp commands/path/npath.lib commands/batch/npath.lib
 	$(MAKE) -C kernel test
-	$(MAKE) -C commands test
-	@result=0; \
-	$(MAKE) -C tests && $(MAKE) -C tests test || result=$$?; \
-	$(MAKE) -C tests clean || exit 1; \
+	@mkdir -p tests/work
+	@set -e; \
+	trap '$(MAKE) -C tests clean || exit 1' EXIT; \
+	before=$$($(SNAPSHOT)); \
+	result=0; \
+	$(MAKE) -C commands test && $(MAKE) -C tests && $(MAKE) -C tests test || result=$$?; \
+	after=$$($(SNAPSHOT)); \
+	if test "$$before" != "$$after"; then \
+		echo "Test changed a build output or kernel disk"; \
+		printf '%s\n' "$$before" > tests/work/before; \
+		printf '%s\n' "$$after" | diff tests/work/before -; exit 1; \
+	fi; \
 	exit $$result
 
 # Remove generated outputs only; preserve sources and reference files.

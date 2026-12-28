@@ -38,10 +38,8 @@ The reconstructed C server is the default build and distribution payload:
 
 ```sh
 make            # Aztec C + assembler + linker -> splc.cmd -> spl.cmd
-make check      # C behavior checks
 make cbuild     # build the C intermediate splc.cmd only
-make check-c     # machine-code behavioral tests under emu2
-make check-live  # PRINTMGR/DSP workflows under CDOS in PCE
+make test       # emu2 machine-code cases and PCE printer workflows
 ```
 
 `all` and distribution images use the C-built `spl.cmd`. The C command does not need encoding patches and is not expected to
@@ -70,7 +68,7 @@ out-of-bounds memory accesses are not reproduced.
 
 ### Validation
 
-[test/check.py](test/check.py) loads the built `spl.cmd`, including its startup runtime, into [the emu2 harness](test/splcheck.asm). It compares
+[tests/test_check.py](tests/test_check.py) loads the built `spl.cmd`, including its startup runtime, into [the emu2 harness](tests/splcheck.asm). It compares
 queue payloads, spool-record writes, index writes, deletions and retry delays.
 Twenty-two scenarios cover submission, defaults, length clamping, capacity,
 priority/FIFO scheduling, two devices, cancellation, DSP reports, recovery,
@@ -78,15 +76,9 @@ job-number wrap, truncated indexes, shutdown and injected errors.
 Additional C-only cases check malformed-message guards. This requires Python 3,
 NASM and emu2; no Python packages are needed.
 
-[test/live.py](test/live.py) additionally checks eleven screens from real
+[tests/test_live.py](tests/test_live.py) additionally checks eleven screens from real
 PRINTMGR/DSP startup, submission, status, reset, restart and termination in PCE.
-It requires the normal built system components, GENCCPM, PRINTMGR, DSP, the
-system image, PCE/ROMs, mtools and cpmtools. All disk writes go to temporary copies. The test captures CDOS printer 1 at
-port 0x378 and verifies all 1,024 output bytes of an exact-block job.
-
-The default system image's 1 KB queue pool cannot start even the original SPL
-in this workflow. The live test therefore generates a disposable system with
-`qbufsize=800` (hex: 2 KB) and `nqcbs=20` (hex: 32). It validates that system
-before booting it and does not change the repository's system configuration
-or distribution images. Synthetic tests are not a substitute for testing real
-printer hardware or every possible BDOS failure.
+Run `make kernel` at the project root before the local suite. The live test
+boots a private copy of `kernel/tests/work/os.img`, adds PRINTMGR, DSP and
+SPL to a disposable FAT disk and uses the kernel's PCE configuration. It
+captures printer 1 at port 0x378 and checks all 1,024 bytes of the print job.

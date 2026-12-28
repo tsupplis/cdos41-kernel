@@ -8,7 +8,7 @@ sources. The missing flat loader BDOS is recovered from ossrc/ccpmv31/D8/
 LBDOS.A86. Its executable code matches the loader embedded in the original
 HDMAINT. The serial text is set to 1031-0000-009373 to match that reference.
 
-Run `make` here to build `hdmaint.cmd` and `make check` to verify it.
+Run `make` here to build `hdmaint.cmd` and `make test` to verify it.
 The Makefile uses `doscat` to concatenate the LBDOS and CPMBOOT3 H86
 records for GENCMD. It uses `dd` and `cat` to assemble `loaders.bin`
 in the order specified by `hddseg2.lib`. The bundle contains a 512-byte

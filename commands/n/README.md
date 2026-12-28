@@ -26,13 +26,13 @@ and per-port printer selections, and ask whether to save or discard them.
 nsave.c implements the directory-based writes and nvers.asm returns the
 complete BDOS version word to C. The menu uses a compact text layout.
 
-`make check` builds and validates N, NKEY and NPROBE. From the repository root,
-`python3 tools/test_release_commands.py n-save n-discard` exercises both exit
-paths on disposable system files in CDOS.
+`make test` builds and validates N, NKEY and NPROBE. The root integration
+suite exercises the save and discard paths on disposable copies of the
+system file.
 
 ## Read-only C probe
 
-Build with `make nprobe.cmd`. Run NPROBE with the target 4.11 CCPM.SYS in
+Build with `make tests/work/nprobe.cmd`. Run NPROBE with the target 4.11 CCPM.SYS in
 the current directory. It opens the file read-only, prints the 24 directory
 entries relative to DATA, then prints the keyboard/screen choice in English.
 The release disk 1 file selects index 1 (U.K., 8 Bit). The rebuilt kernel defaults to index 0 (U.S., 8 Bit).

@@ -44,10 +44,8 @@ tests/work/output.cmd: dsp.o dspm.o tests/work/output.o
 
 test: all
 	cmdinfo $(TOOLS)
-	mkdir -p tests/work
+	$(MAKE) tests/work/output.cmd || { $(RM) -r tests/work; exit 1; }
 	@set -e; trap '$(RM) -r tests/work' EXIT; \
-	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
-	$(MAKE) tests/work/output.cmd; \
 	cmdinfo tests/work/output.cmd; \
 	emu2 tests/work/output.cmd > tests/work/result.txt; \
 	grep -F 'PASS: 16 printer copies' tests/work/result.txt

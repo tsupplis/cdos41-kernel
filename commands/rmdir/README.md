@@ -21,8 +21,5 @@ The shared error mappings otherwise remain unchanged.
 
 Command syntax and deletion rules are unchanged. No kernel changes are needed.
 
-`make check` verifies the complete header/data and all executable code against
-4.11, allowing only the exact longer OEM copyright header, entry displacement
-and consequent 14-byte code relocation. Twelve original/rebuilt routine tests
-exercise extended-error messages, including AH=03h. This does not claim live
-coverage of every physical filesystem error.
+`make test` checks the CMD groups and exercises six extended-error mappings
+under emu2, including the read-only directory case.

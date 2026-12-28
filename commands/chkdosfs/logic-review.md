@@ -31,7 +31,7 @@ changed command interface; it does not mean unrestricted original compatibility.
 Safety refusals are intentional: nesting is bounded to 32 frames; L/R plans to
 256 candidates; ambiguous repairs are left to manual recovery.
 
-`make check` checks the reference bytes/disassembly, compiled option parsing,
+`make test` checks the reference bytes/disassembly, compiled option parsing,
 production C image checks and exact metadata changes, fault-injected write
 prefixes, B read coverage, and the reporting regressions added by this audit.
 Native FAT12/FAT16 tests exercise the CDOS adapter; they do not execute every

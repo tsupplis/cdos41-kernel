@@ -24,18 +24,17 @@ from relocated addresses and the serial number. The compiled command is not
 byte-identical: its CODE group is 2,144 bytes versus 3,600 in the release,
 and its DATA group is 3,392 bytes versus 3,408.
 
-`make check` exercises the maintained command with synthetic kernel structures and intercepted BDOS calls.
+`make test` exercises the maintained command with synthetic kernel structures and intercepted BDOS calls.
 
-`make check-live` exercises the maintained command under
+`make test` exercises the maintained command under
 Concurrent DOS in PCE and requires every captured VGA text frame, including
 attributes, to match exactly; only the status line with its clock is excluded.
 The script covers the report, entry 99, a non-numeric entry, a command tail,
 Return, and a real stop: PIP is started on console 2, stopped as entry 1 from
 console 1, absent from the next report, and its console returns to a working
-shell. The test uses temporary copies of the system disk and requires PCE,
-mtools, the system image and its configured ROMs. To use another bootable
-system image, run `python3 test/live.py --system-image /path/to/cdos86.img`;
-add `--dump DIR` to keep the screens as text.
+shell. The live test uses the standard kernel image with PIP added to its
+private copy. Run `make kernel` from the repository root before testing
+this component.
 
 The release and PL/M binaries contain the same message strings. Their constant
 order and the SCD3 serial number differ, and the "abort failed" and
