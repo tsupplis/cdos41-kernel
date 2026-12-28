@@ -1,5 +1,5 @@
 # RSP1 — Intel PL/M-86 / Intel ASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 INTEL_PLM86=intel_plm86
 INTEL_ASM86=intel_asm86
@@ -8,7 +8,7 @@ INTEL_LOC86=intel_loc86
 INTEL_OH86=intel_oh86
 GENCMD=cpm86_gencmd
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: pin.rsp
@@ -32,8 +32,10 @@ pin.loc: rhpin.obj pxios.obj pin.obj Makefile
 	mv $*.hex $@
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.rsp *.cmd *.loc *.lnk *.mp?
 
 # Validate the structure of each rebuilt command/component.
-check: all
-	@set -e; for f in pin.rsp; do cmdinfo $$f; done
+
+test: all
+	cmdinfo pin.rsp

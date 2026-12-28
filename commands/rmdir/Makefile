@@ -1,5 +1,5 @@
 # RMDIR — RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 PYTHON=python3
 CMDINFO=cmdinfo
@@ -9,7 +9,7 @@ LINK86=pcdev_linkcmd
 TOOLS=rmdir.cmd
 OBJECTS=rmdir.obj path.obj derror.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
@@ -29,10 +29,16 @@ derror.obj: derror.a86 Makefile
 	@$(RASM86) $< > $*.log 2>&1; result=$$?; cat $*.log; test $$result -eq 0
 	@grep -qiE 'Number of errors: +0\.' $*.log
 
-check: all test/check.py
-	$(CMDINFO) $(TOOLS)
-	$(PYTHON) test/check.py
-
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.cmd *.loc *.lnk *.mp? *.map
+
+test: all tests/groups.txt
+	$(CMDINFO) $(TOOLS)
+	@report=$$(cmdinfo rmdir.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_check.py

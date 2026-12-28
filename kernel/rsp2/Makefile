@@ -1,7 +1,7 @@
 # RSP2 — ASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: clock.rsp
@@ -22,8 +22,10 @@ LOCAL_INCLUDES=$(wildcard *.def *.lib *.fmt *.cod *.sup *.rtm *.cio *.mem *.bdo 
 	$(CMDINFO) $@
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.con *.rsp *.cmd *.loc *.lnk *.mp? *.map
 
 # Validate the structure of each rebuilt command/component.
-check: all
-	@set -e; for f in clock.rsp; do cmdinfo $$f; done
+
+test: all
+	cmdinfo clock.rsp

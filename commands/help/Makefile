@@ -1,6 +1,6 @@
 # HELP — Intel PL/M-86 / RASM86 build.
 # The indexed database (help.hlp) is built by ../helphlp.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -10,12 +10,10 @@ INTEL_PLM86=intel_plm86
 TOOLS=help.cmd
 OBJECTS=scd3.obj help3.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all
-	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
@@ -32,6 +30,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	rm -f *.mp? *.lnk *.map *.exe *.com
 
@@ -41,3 +40,10 @@ help.cmd: $(OBJECTS) Makefile
 	@test -s $@
 	$(CMDINFO) $@
 
+KERNEL ?= ../../kernel/tests/work
+test: all $(KERNEL)/os.img
+	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_help_live.py

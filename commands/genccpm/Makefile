@@ -12,7 +12,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: genccpm.cmd
 
@@ -22,8 +22,16 @@ genccpm.cmd: $(OBJECTS)
 %.o: %.c Makefile $(wildcard *.h)
 	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
-check: all
-	cmdinfo genccpm.cmd
-
 clean:
+	$(RM) -r tests/work
 	$(RM) $(OBJECTS) genccpm.cmd
+
+test: all tests/missing.txt
+	cmdinfo genccpm.cmd
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	(cd tests/work && emu2 ../../genccpm.cmd </dev/null > report 2>&1); \
+	tr -d '\r' < tests/work/report | sed 's/ *$$//; /^$$/d' | diff tests/missing.txt -; \
+	test ! -e tests/work/ccpm.sys; \
+	echo "GENCCPM passed (seven missing modules, no CCPM.SYS)"

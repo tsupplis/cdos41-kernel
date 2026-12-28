@@ -16,7 +16,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
@@ -29,20 +29,25 @@ $(TOOLS): $(OBJECTS)
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all
-	cmdinfo $(TOOLS)
-
 clean:
-	$(RM) $(OBJECTS) $(TOOLS) output.o output.cmd
+	$(RM) -r tests/work
+	$(RM) $(OBJECTS) $(TOOLS)
 
 # Link the production despooler to a deterministic queue and printer.
-check: check-output
-.PHONY: check-output
-check-output: output.cmd
-	@out=$$(emu2 ./output.cmd) && printf '%s\n' "$$out" && printf '%s\n' "$$out" | grep -q 'PASS: 16 printer copies'
 
-output.o: test/output.c Makefile $(wildcard *.h)
+tests/work/output.o: tests/output.c Makefile $(wildcard *.h)
+	mkdir -p tests/work
 	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
-output.cmd: dsp.o dspm.o output.o
+tests/work/output.cmd: dsp.o dspm.o tests/work/output.o
 	$(call aztec,-target=cpm86 $(LDFLAGS) -o $@ $^)
+
+test: all
+	cmdinfo $(TOOLS)
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	$(MAKE) tests/work/output.cmd; \
+	cmdinfo tests/work/output.cmd; \
+	emu2 tests/work/output.cmd > tests/work/result.txt; \
+	grep -F 'PASS: 16 printer copies' tests/work/result.txt

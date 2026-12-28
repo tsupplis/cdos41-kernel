@@ -1,7 +1,7 @@
 # XIOS — RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: cpxios.con
@@ -20,6 +20,7 @@ conin.obj fdrw.obj hdisk.obj pcmode.obj serin.obj serout.obj servar.obj statline
 	@grep -qiE 'Number of errors: +0\.' $*.log
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.con *.rsp *.cmd *.loc *.lnk *.mp? *.map
 
 OBJECTS=headentr.obj intvec.obj pic.obj np8087.obj ctc.obj tick.obj conout.obj serout.obj auxio.obj vscreen.obj conin.obj serin.obj ssint.obj i3int.obj servar.obj pcmode.obj statline.obj list.obj switch.obj vccb.obj serdata.obj dentry.obj reskew.obj mdisk.obj dpbs.obj fdsel.obj fdrw.obj fdfmt.obj hdisk.obj
@@ -30,5 +31,6 @@ cpxios.con: $(OBJECTS) cpxios.inp Makefile
 	$(CMDINFO) $@
 
 # Validate the structure of each rebuilt command/component.
-check: all
-	@set -e; for f in cpxios.con; do cmdinfo $$f; done
+
+test: all
+	cmdinfo cpxios.con

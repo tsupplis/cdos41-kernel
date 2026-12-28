@@ -1,7 +1,7 @@
 # RSP3 — RASM86 resident processes.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: pctmp.rsp confid.rsp
@@ -20,6 +20,7 @@ LOCAL_INCLUDES=$(wildcard *.def *.lib *.fmt *.cod *.sup *.rtm *.cio *.mem *.bdo 
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.obj *.h86 *.hex *.lst *.sym *.log *.con *.rsp *.cmd *.loc *.lnk *.mp? *.map
 
 PCTMP=tmppc.obj dispmenu.obj runmenu.obj rmenuio.obj dmsubs.obj wwcall.obj ms1.obj ms2.obj
@@ -37,5 +38,7 @@ confid.rsp: $(CONFID) confid.inp Makefile
 	$(CMDINFO) $@
 
 # Validate the structure of each rebuilt command/component.
-check: all
-	@set -e; for f in pctmp.rsp confid.rsp; do cmdinfo $$f; done
+
+test: all
+	cmdinfo pctmp.rsp
+	cmdinfo confid.rsp

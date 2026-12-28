@@ -1,24 +1,18 @@
 # INITDIR
 
-Built from the CDOS 4.1 OEM PL/I sources. The independent release reference
-is `../../base/initdir.cmd`, extracted from `cdos-4.11-4.img`; image and
-file checksums are recorded in `../../base/cdos411.json`.
+This optional command builds from the CDOS 4.1 OEM PL/I sources.
+The distribution uses the [C version](../initdir/README.md).
 
-## 4.11 assessment
+## Memory and timestamps
 
-Closed: no command-logic change is needed. All 36,992 bytes match except
-file offsets 8A55h–8A56h: the original contains 0000h and our PL/I runtime
-contains FFFFh. This is DATA:3C25h, the runtime stack-limit word, not code.
+The loaded DATA occupies 0420h paragraphs. PL/I startup needs another
+0041h paragraphs. Rounding up in 8 KiB steps gives a 24 KiB DATA minimum.
 
-Entry at CODE:0005h calls runtime initialization at 1EB8h. On first entry,
-the runtime computes DATA:3C32h + 0400h and writes DATA:3C25h at CODE:1EEBh,
-then installs SS:SP and returns to INITDIR. The alternate allocation-error
-path terminates startup. The initial 0000h/FFFFh value therefore does not
-change the command's normal execution. The read at CODE:2608h belongs to
-runtime stack-space accounting, after initialization.
+GETXFCB saves a 21-byte record only when another slot fits. A full buffer
+defers that entry. Further passes resume by XFCB count and write the sector
+they updated. Matching a file marks its slot without hiding later entries.
+The table index and match result use 15-bit precision.
 
-`make check` pins the reference checksum and compares the complete file,
-allowing only these two exact values at that word. It also verifies the
-entry and initialization instructions supporting the exception. No bytes
-are patched or broad ranges ignored. This is binary/runtime equivalence
-validation, not a fresh destructive disk-stamping test.
+`make check` validates the CMD structure and 24 KiB DATA minimum. A
+temporary RASM-86 driver exercises the linked GETXFCB and COMPARE under
+emu2 at capacity and after resetting the table.

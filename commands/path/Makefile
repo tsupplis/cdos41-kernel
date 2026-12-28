@@ -1,5 +1,5 @@
 # PATH — RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 # NPATH.LIB is shared with TMP/BATCH; PATHX.A86 remains the legacy DOS reference.
 RASM86=pcdev_rasm86
 LINK86=pcdev_linkcmd
@@ -8,7 +8,7 @@ CMDMOD=cmdmod
 TOOLS=path.cmd
 OBJECTS=path.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
@@ -24,11 +24,21 @@ path.cmd: $(OBJECTS) Makefile
 	$(CMDINFO) $@
 
 # Validate native format, case-preserving tail.
-check: all
-	$(CMDINFO) path.cmd
-	@python3 -c "from pathlib import Path; assert Path('path.cmd').read_bytes()[127]&2"
-	python3 test/test_path_unit.py
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	$(RM) *.cmd *.obj *.h86 *.hex *.sym *.lst *.log *.lin *.prn *.lnk *.map *.mp? *.exe *.com
+
+test: all tests/groups.txt
+	$(CMDINFO) path.cmd
+	@set -e; for file in path.cmd; do \
+	    flags=$$(od -An -tu1 -j127 -N1 "$$file"); \
+	    test $$((flags & 2)) -eq 2 || { echo "$$file: missing TAIL=KEEP"; exit 1; }; \
+	done
+	@report=$$(cmdinfo path.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_path_unit.py

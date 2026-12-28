@@ -19,12 +19,21 @@ three-column format screen. Esc returns to the previous menu.
 ## DOS boot
 
 The formatter installs the shared, header-aware `dosbootx.a86` bootstrap.
+The Makefile extracts its 512-byte CODE group and uses `pcdev_bin2asm`
+to generate `dosbootx.inc`. SQUIDDM3 includes it at `pc_loader` alongside
+BOOT and LDR. LINK86 produces the final command directly.
 Copy the normal distribution `CCPM.SYS` as the first file on the newly
 formatted DOS floppy, then boot it. No special kernel build is required.
 The system file must be contiguous from cluster 2; `CPM3.SYS` is also
 accepted. Formatting installs the bootstrap, while copying the system file
 remains the user's responsibility. No DRIBIO/DRIDOS files are needed on
 floppies. The original 4.11 `dosboot.a86` is retained as a checked reference.
+
+## COPY and VERIFY
+
+The base page gives the inclusive last byte of EXTRA. DSKMAINT adds one
+with carry before counting whole tracks. COPY and VERIFY reject a buffer
+smaller than one track. The COPY loop uses a zero-based last track index.
 
 ## Verification
 
@@ -33,6 +42,9 @@ HELP data and constants against 4.11, and inspects the linked extended format
 profiles, BPBs, metadata, CHRN table and family and F4–F8 capacity menu bindings. The extended
 format/menu module intentionally differs from the release; whole-executable
 byte equivalence is not claimed.
+
+`make check` also runs the linked COPY buffer routines under emu2 with
+a temporary RASM-86 driver and synthetic CP/M and DOS disk parameters.
 
 `make check-dskmaint-live` runs each DOS 360K/720K/1.2M/1.44M choice on
 disposable images, checks the written sector/FAT, then cold-boots both system

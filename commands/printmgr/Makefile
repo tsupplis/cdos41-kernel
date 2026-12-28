@@ -12,7 +12,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: printmgr.cmd
 
@@ -25,19 +25,22 @@ printmgr.cmd: $(OBJECTS)
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all
-	cmdinfo printmgr.cmd
-
 clean:
-	$(RM) $(OBJECTS) printmgr.cmd packet.o packet.cmd
+	$(RM) -r tests/work
+	$(RM) $(OBJECTS) printmgr.cmd
 
-.PHONY: check-packets
-check: check-packets
-check-packets: packet.cmd
-	python3 test/packets.py
-
-packet.o: test/packet.c Makefile $(wildcard *.h)
+tests/work/packet.o: tests/packet.c Makefile $(wildcard *.h)
+	mkdir -p tests/work
 	$(call aztec,$(CFLAGS) -c -o $@ $<)
 
-packet.cmd: spool.o spoolm.o sncheck.o packet.o
+tests/work/packet.cmd: spool.o spoolm.o sncheck.o tests/work/packet.o
 	$(call aztec,-target=cpm86 -o $@ $^)
+
+test: all
+	cmdinfo printmgr.cmd
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	$(MAKE) tests/work/packet.cmd; \
+	cmdinfo tests/work/packet.cmd; \
+	python3 tests/test_packets.py

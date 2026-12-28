@@ -1,5 +1,5 @@
 # DFORM — CDOS native floppy formatter.
-# all builds the declared tools; check validates them; clean removes generated files.
+# all builds the declared tools; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -8,13 +8,15 @@ BIN2ASM=bin2asm
 
 TOOLS=dform.cmd
 INCS=bootsect.inc loader.inc fatboot.inc
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: $(TOOLS) fatboot.bin
 bootsect.inc loader.inc: %.inc: ../dskmaint/%.bin
 	$(BIN2ASM) -m -f $@ $<
 	unix2dos $@
-# Let DSKMAINT check its inputs on every build. Consumers track the binary timestamps.
+# Approved exception B13. DFORM may invoke DSKMAINT to refresh
+# bootsect.bin, loader.bin and dosbootx.bin for the formatter.
+# DSKMAINT owns these files. DFORM tracks their timestamps.
 .PHONY: FORCE
 FORCE:
 
@@ -41,9 +43,18 @@ dform.cmd: dform.obj Makefile
 	$(LINK86) dform '[$$sz,cod[ori[0],add[800]],dat[ori[0],max[0]]]'
 	$(CMDINFO) $@
 
-check: all
+clean:
+	$(RM) -r tests/work
+	$(RM) *.cmd *.obj *.log *.bin *.inc *.sym *.lst *.h86
+
+KERNEL ?= ../../kernel/tests/work
+test: all $(KERNEL)/os.img tests/groups.txt
 	$(CMDINFO) dform.cmd
 	@test "$$(wc -c < fatboot.bin)" -eq 512
 	cmp fatboot.bin ../dskmaint/dosbootx.bin
-clean:
-	$(RM) *.cmd *.obj *.log *.bin *.inc *.sym *.lst *.h86
+	@report=$$(cmdinfo dform.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	for size in 360 720 1200 1440; do python3 tests/test_dform_live.py --format $$size; done

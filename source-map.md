@@ -104,10 +104,9 @@ its historical recipe needs, following the existing per-command layout.
 - COPYMENU/EDITMENU retain the original RASM `$nc` option on MENUIO to
   preserve the C symbol spelling. Their serial-terminal mode also needs
   TERM.DAT or TERMx.DAT at runtime; these data files are not supplied here.
-- DSKMAINT uses the original link input via a generated input file to avoid
-  DOS command-tail truncation. `commands/dskmaint/embed_boot.py` reproduces the original SID
-  insertion of DOSBOOT.CMD bytes 80h..27Fh and verifies that all other bytes
-  remain unchanged. Extra zero padding in DOSBOOT is deliberately excluded.
+- DSKMAINT copies the original link input to `dskmaint.inp` to avoid DOS
+  command-tail truncation. SQUIDDM3 includes DOSBOOTX bytes 80h..27Fh at
+  PC_LOADER before linking, excluding the header and record padding.
 - LOADCCPM retains the original `$fi` assembler option, `NHEAD 8080 CODE[B10]`
   conversion, and raw `.COM` output. Its entry JMP is checked at file offset
   zero; using DRI HEX records here would incorrectly retain 256 leading zeros.
@@ -157,8 +156,9 @@ project.
 GENCCPM applies the existing CCP/M workaround for DRC 1.11's `char = -1`
 miscompilation. It emits each RTM flag as FF FF FF and uses literal FF for
 true byte settings. The old output was 00 FF FF, an invalid waiter pointer.
-`tools/test_sysgen.py` rejects that table before accepting CCPM.SYS and
-also checks the resident-process chain and conventional-memory bounds.
+The SYSGEN `make check` target runs `tools/test_sysgen.py` on both system
+images. It rejects that table and checks the resident-process chain and
+conventional-memory bounds. The build itself uses GENCCPM and pcdev_cmdinfo.
 Original/current hashes for these source changes are retained in sources.json.
 
 ## Complete media and release packaging

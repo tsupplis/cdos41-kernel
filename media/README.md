@@ -1,9 +1,10 @@
 # Concurrent DOS 4.1 media
 
 Eight 320 KB images and two 1.44MB images are built locally.
-The 320K recipes generate an empty filesystem with pack_floppy_320.py, populate it,
-then twist to physical track order. The 1.44MB recipe uses mkfs.cpm and the
-same source-built boot sector/loader, without the 320K twist.
+Make formats a blank template for each size using `mkfs.cpm` and installs
+the source-built boot sector and loader. Each disk recipe populates its
+own copy. Only the 320 KiB disks need physical track conversion.
+See the [shared packaging tools](../tools/README.md#shared-floppy-packaging).
 All disks include PIP.CMD. System, maintenance and consolidated disks boot.
 
 | Image | Bootable | Contents |

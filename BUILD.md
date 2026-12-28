@@ -1,49 +1,90 @@
-# Building and testing
+# Building Concurrent DOS 4.1
 
-## Build and checks
+Run `make` from the repository root to build the commands, both kernel
+profiles and ten distribution disks. Use `make kernel` to prepare a working
+system for command tests without building release disks. Run `make test`
+for regression and `make dist` for the binary distribution.
 
-Build: [cpm86-crossdev](https://github.com/tsupplis/cpm86-crossdev), make,
-cpmtools, Python 3 and zip. The Makefiles use the installed `cpm86_*`,
-`pcdev_*`, Intel PL/M, DRC and PL/I tools; emu2 runs the build-time programs.
-The boot build also uses `h862bin` from cpm86-cmdtools. PCE runs the interactive
-system and the live regression checks.
+## Root targets
 
-| Command | Result |
+The [root Makefile](Makefile) orders the builds. Each component owns the
+outputs in its directory. All inputs come from this checkout or the host
+toolchain.
+
+| Target | Build order | Outputs |
+| --- | --- | --- |
+| `make commands` | Visit the 62 entries in [SUBDIRS](commands/Makefile) in order | Local CMD, COM and EXE files, the indexed help file and disk boot stages |
+| `make kernel` | Commands → CON → RSP1 → RSP2 → RSP3 → SYSGEN → private disks | `kernel/sysgen/ccpm.sys`, `kernel/sysgen/ccpmfidd.sys` and five files in `kernel/tests/work/` |
+| `make`, `make all`, `make media` | Kernel build → [media](media/Makefile) | Two blank templates, eight 320 KiB disks and two 1,440 KiB disks in `media/` |
+| `make dist` | `all` → copy disks to the root → archive and check ZIP integrity | Ten root disk copies and `disks.zip` with the disks, both licenses, README, CCP, BATCH and patch notes |
+| `make xios-alt` | Assemble and link the alternative XIOS independently | `kernel/xios/cpxios.con` |
+| `make test` | Build commands, check project structure and shared path definitions, then test kernel, commands and integration in order | Terminal results. The kernel retains its reusable disks and PCE configuration. |
+| `make clean` | Clean integration, commands, kernel, alternate XIOS, media and distribution | Removes the generated outputs owned by those targets |
+
+## Project structure and dependencies
+
+| Owner | Published outputs and consumers |
 | --- | --- |
-| `make` | Commands, kernel/RSPs, boot sources and ten images |
-| `make check` | Command headers, DATE parser, system layout, cursor, boot track and every packaged file/size |
-| `make check-tree` | TREE statistics and private FAT directory traversal |
-| `make check-batch-strings` | Case-sensitive IF equality, quotes, empty operands and variable concatenation |
-| `make check-batch-status` | Native/DOS return-status thresholds and persistence in BATCH |
-| `make check-batch-for` | FOR lists, ranges, file snapshots and ordinary command dispatch |
-| `make check-batch-call` | Child BAT return, arguments, loop state, status and failure handling |
-| `make check-batch-if` | File/directory predicates, full FAT paths and directory-state preservation |
-| `make check-batch-expand` | Environment/argument expansion, bounds and per-console isolation |
-| `make check-batch-exit` | Explicit/default BATCH status through native BDOS 108 |
-| `make check-batch-language` | ECHO forms, script control, SHIFT/GOTO and DOS redirection |
-| `make check-graphics` | Assembled graphics guards and adapter gates; PCE VGA/EGA/CGA, EGA monochrome and Hercules checks: pixels, palettes, graphics text/TTY and restoration |
-| `make check-hercules` | Native and DOS Hercules graphics, text/cursor/scrolling, exit restoration and plain-MDA rejection |
-| `make check-text40` | Booted 40-column text tests on CGA/EGA/VGA: cursor, wrapping, scrolling and restoration |
-| `make check-dos-switch` | DOS 37h get/set, native delimiter separation, EXEC sharing and launch persistence |
-| `make check-dos-allocation` | 1Bh/1Ch/36h geometry, FAT media pointer, invalid-drive rejection and default-drive preservation |
-| `make check-pce` | Boot, console switching, line editing/recall, full-field completion, DIR, PIP, CLS, USER, external SYSDISK.CMD and optional CONFIDD driver loading |
-| `make check-type` | OEM/rebuilt TYPE comparison, DOS/CP/M EOF, passwords and paging |
-| `make check-set` | OEM/rebuilt SET comparison, persisted attributes, passwords and timestamp settings |
-| `make check-setenv` | DOS environment editing, mixed-case persistence, capacity and PATH interoperability |
-| `make check-show` | OEM/rebuilt SHOW comparison, media guards, capacity/free space, users and labels |
-| `make check-rtc` | Built-XIOS BIOS RTC, calendar bounds, fallback and write-back checks |
-| `make check-fat-case` | FAT case-insensitive names, PIP copy/import, ERA and CP/M F4 preservation |
-| `make check-fat-labels` | Raw-label isolation, DIR/SDIR counts, SET label protection and DOS label search/open |
-| `make check-fat-batch` | FAT-hosted BAT/CMD loading, case flags, EOF forms and buffer refills |
-| `make check-sdir` | OEM/rebuilt SDIR comparison on CP/M/FAT12, directory markers/counts, options and paging |
-| `make check-redirection` | Native/DOS capture, append, input/echo, binary EOF, failure recovery and return to shell |
-| `make check-aliases` | TMP/BATCH DEL execution, argument preservation and common PAUSE text |
-| `make test` | Launch PCE with system/tools disks on A:/B: |
-| `make dist` | Root-level disk images and disks.zip |
-| `make check-release-commands` | Compare 4.11 and rebuilt command behavior in PCE and run the DATE parser cases |
-| `make check-dskmaint-live` | Format a disposable FAT floppy and verify empty-disk recovery and both system filenames at cold boot |
-| `make check-dform-live` | Format/verify DOS 360K–1.44M, test native FAT I/O and cold boot with the normal distribution kernel |
-| `make check-floppy-boot` | Cold boot DOS 180K–1.44M with the normal distribution kernel |
-| `make check-floppy-bios` | DOS last-sector, cross-head and cross-cylinder reads on 360K–1.44M media |
-| `make check-dist` | Build and verify the disk archive |
-| `make clean` | Remove generated build outputs, media and releases |
+| [commands/](commands/Makefile) | Each command directory builds its own programs. [HELP](commands/help/Makefile) provides `help.cmd` to [HELPHLP](commands/helphlp/Makefile), which runs it under emu2 to build `help.hlp`. |
+| [DSKMAINT](commands/dskmaint/Makefile) | Builds `bootsect.bin`, `loader.bin`, `dosbootx.bin` and `boottrack.bin`. [DFORM](commands/dform/Makefile) converts boot stages to assembler includes. Kernel and media use the local boot stages to prepare disks. |
+| [kernel/con/](kernel/con/Makefile) | Builds BDOS, CIO, MEM, RTM, SUP, SYSDAT and XIOS. The production XIOS is assembled from the modules under `kernel/con/xios/`. |
+| [RSP1](kernel/rsp1/Makefile), [RSP2](kernel/rsp2/Makefile), [RSP3](kernel/rsp3/Makefile) | Supply PIN, CLOCK, PCTMP and CONFID to SYSGEN. |
+| [kernel/sysgen/](kernel/sysgen/Makefile) | Stages the declared CON and RSP modules separately for each run of [GENCCPM](commands/genccpm/Makefile) under emu2. `genccpm.in` excludes CONFID. `genfidd.in` retains it. |
+| [kernel/](kernel/Makefile) | Builds the reusable boot fixtures described below. Media takes the standard system file directly from SYSGEN. |
+| [media/](media/Makefile) | Owns release payload lists, `diskdefs`, PCE machine configuration and ROMs. Its disk recipes combine local builds with supplied files from `base/`, `extra/` and `dev/`. |
+| [tools/](tools/README.md) | Local packaging utilities for disk geometry, boot sectors and track order. |
+| [tests/](tests/Makefile) | Integration fixtures, guest expectations and emulator tests, including the `816/` processor cases and `retcode108/` return-code probes. |
+| `<component>/tests/` | Local test sources, expected results and optional fixture Makefile. The component owns its disposable `tests/work/`. |
+
+For a local rebuild, run the component's default target. Rebuild consumers
+from the root. For example, `make kernel` regenerates both systems after a
+GENCCPM change and `make media` refreshes their distribution consumers.
+HELPHLP can request a missing HELP executable and DFORM can refresh the
+DSKMAINT boot stages. The PL/I INITDIR alternative is outside the release
+list. Use `make -C commands/initdir.pli clean` for its local build outputs.
+
+## Host tools
+
+Make the [cpm86-crossdev](https://github.com/tsupplis/cpm86-crossdev)
+tools available on `PATH`. The Makefiles specify the individual tool names.
+
+| Use | Dependencies |
+| --- | --- |
+| Programs and kernel | Make, Unix utilities, `unix2dos`, CP/M-86 and PC development tools, Intel ASM86 and PL/M-86, Digital Research PL/I, Aztec C and emu2 |
+| Boot stages and disk construction | `h862bin` from cpm86-cmdtools, `bin2asm`, cpmtools and Python 3 for the local packaging tools |
+| Distribution | `zip` and `unzip` |
+| Tests | Depending on the suite, a host C compiler, `nm`, NASM, Python 3, mtools, emu2 and PCE (`pce-ibmpc`) |
+
+## Test targets
+
+Run `make test` from a clean checkout or `make kernel` before running a
+standalone live suite. The production programs and distribution disks do
+not consume test results. No release disk is needed for command or kernel
+tests.
+
+The kernel prepares `blank.raw` in logical sector order and `blank.img` in
+physical order. It installs the standard system on `os.img` and the CONFID
+profile on `fidd.img`. The private `pce.cfg` retains the machine and ROM
+settings from `media/cdos86.cfg` and assigns the suite's writable copies
+`os.img` and `data.img` to drives A and B.
+
+Shared command tests require `kernel/tests/work/os.img` and also exercise
+`os-native.img` when the kernel supplies one. CDOS supplies only the standard
+image for these tests. The dedicated FIDD validation boots `fidd.img` with
+a missing driver and four driver sizes. The suite uses its own memory probe.
+
+| Target | Scope |
+| --- | --- |
+| `make -C kernel test` | Build the kernel from prepared command inputs and verify CON, all three RSP directories, both system layouts and disk sizes. |
+| `make -C commands test` | Visit each production command directory and the separate PL/I INITDIR implementation. |
+| `make -C commands/genccpm test` | Exercise missing-module diagnostics under emu2 and verify that no system is emitted. |
+| `make -C commands/fm test` | Run host tests and dependency checks, then exercise file operations in PCE. |
+| `make -C tests test` | Build private integration fixtures and run processor, disk, graphics, shell, DOS compatibility and FIDD checks. Use `make -C tests clean` after a direct invocation. |
+| `make -C media test` | After `make`, compare the ten release disks with their declared inputs and check boot data and padding. |
+| `make -C kernel/xios test` | Inspect the independently built alternative XIOS. |
+
+Each component exposes one `test` target. Host checks and emu2 cover cases
+that do not require a live kernel. PCE runs hardware and guest interactions.
+When a suite has a nested Makefile, the parent runs its default build,
+`test` and `clean`, preserving a failing status. The root follows the same
+sequence for integration tests.

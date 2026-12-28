@@ -2,7 +2,7 @@
 ASM86=cpm86_asm86
 GENCMD=cpm86_gencmd
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: redos.com
@@ -15,7 +15,9 @@ redos.com: redos.h86 Makefile
 	$(GENCMD) $< nhead 8080 'code[b10]'
 	mv redos.cmd $@
 
-check: all
-
 clean:
+	$(RM) -r tests/work
 	$(RM) redos.com redos.cmd redos.h86 redos.log redos.lst redos.sym
+
+test: all tests/header.txt
+	od -An -tx1 -N1 redos.com | tr -d ' ' | sed '/^$$/d' | diff tests/header.txt -

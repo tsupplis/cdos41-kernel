@@ -159,6 +159,7 @@ copy_disk:
 	mov loop_index,zero ! mov format_index,-1	;intialize counters
 	mov bx,stop_op ! call show_esc_key
 	call	size_disk		;set up the parameters for the copy
+	jc	cd_err_1		;no complete track fits
 ;
 	mov	cur_op,io_read		;playing it safe
 	call ask_for_source ! jz cd_done
@@ -351,6 +352,7 @@ verify_disk:
 	jmp	bad_verify		;error path - 5 JAN 84 changed
 vd:
 	call	size_disk		;figure out how many tracks
+	jc	bad_verify		;do not read into a short buffer
 	call	start_params		;intialize READ parameters
 	call	blank_box		;erase the verify menu
 	mov	al,warn_disk		;get ASCII drive letter
@@ -556,7 +558,7 @@ eject
 ;
 ;	ENTRY	NONE
 ;
-;	EXIT	NONE
+;	EXIT	Carry set if EXTRA cannot hold a complete track
 ;
 size_disk:
 	mov	bx,offset source_dpb
@@ -572,18 +574,23 @@ cpm_dpb_found:
 	mov	sectors_per_track,cx	;stash physical sector count
 	mov	mcnt,cl			;multi sector count
 	mul	cx			;finally we have bytes in a track
+	or	dx,dx ! jnz size_bad	;track size must fit in a word
+	or	ax,ax ! jz size_bad	;reject a zero divisor
 	mov	track_size,ax		;stash it for later use
 	shr ax,1 ! shr ax,1 ! shr ax,1 ! shr ax,1
 	mov	track_size_para,ax	;track size in paragraphs
 ;
 	mov	ax,cmd_eseg_base	;start of buffer
 	mov	start_dma,ax		;initialize dma segment
-	mov	ax,cmd_eseg_len		;get low 16 bits of eseg length
-	xor dx,dx ! mov dl,cmd_eseg_high ;get high 8 bits of eseg length
-	div	track_size		;divide buffer size by track size
+;	The base page gives the last byte of EXTRA, inclusive.
+	mov	ax,cmd_eseg_len
+	xor dx,dx ! mov dl,cmd_eseg_high
+	add	ax,1
+	adc	dx,0			;carry across each 64K boundary
+	div	track_size		;whole tracks in the buffer
+	or	ax,ax ! jz size_bad	;check before converting to an index
 	dec	ax
-	mov	tracks_per_buf,ax	;that's how many track ops to do
-					;per pass
+	mov	tracks_per_buf,ax	;last index accepted by adjust_params
 ;
 	xor dx,dx ! xor cx,cx
 	mov ax,dsm[bx] ! inc ax		;blocks per disk
@@ -608,7 +615,10 @@ size_track_count_ready:
 	mov	max_track,ax		;stash it
 	mov	track,zero		;always starting with track 0
 	mov	sector,first_sector	;initialize to sector 0
-;
+	clc
+	ret
+size_bad:
+	stc
 	ret
 eject
 ;
@@ -993,7 +1003,7 @@ dos_dpb		equ	source_dpb+12	;point to spt field
 ;
 track_size	dw	0		;bytes per track
 track_size_para	dw	0		;paragraphs per track
-tracks_per_buf	dw	0		;tracks per buffer
+tracks_per_buf	dw	0		;last track index in buffer
 max_track	dw	0		;highest track
 sectors_per_track dw	0		;physical sectors per track
 ;

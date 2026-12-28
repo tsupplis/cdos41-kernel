@@ -18,7 +18,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: setenv.cmd
 
@@ -32,13 +32,20 @@ setenv.cmd: $(OBJECTS)
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all hostcheck
-	cmdinfo setenv.cmd
-	@$(PYTHON) -c "from pathlib import Path; assert Path('setenv.cmd').read_bytes()[127] & 2, 'Expected TAIL=KEEP'"
-	./hostcheck
-
-hostcheck: setenv.c env.c setenv.h hostcheck.c Makefile
-	$(HOSTCC) -std=c89 -Wall -Wextra -Werror setenv.c env.c hostcheck.c -o $@
-
 clean:
-	$(RM) $(OBJECTS) setenv.cmd hostcheck
+	$(RM) -r tests/work
+	$(RM) $(OBJECTS) setenv.cmd
+
+KERNEL ?= ../../kernel/tests/work
+test: all $(KERNEL)/os.img
+	cmdinfo setenv.cmd
+	@set -e; for file in setenv.cmd; do \
+	    flags=$$(od -An -tu1 -j127 -N1 "$$file"); \
+	    test $$((flags & 2)) -eq 2 || { echo "$$file: missing TAIL=KEEP"; exit 1; }; \
+	done
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	$(HOSTCC) -I. -std=c89 -Wall -Wextra -Werror setenv.c env.c tests/hostcheck.c -o tests/work/hostcheck; \
+	tests/work/hostcheck; \
+	python3 tests/test_setenv.py

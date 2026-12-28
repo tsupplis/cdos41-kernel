@@ -60,7 +60,7 @@ Only Pending and Known gap entries are active work.
 | HDMAINT | Behavior tested | CP/M and DOS partition creation, loader installation, reboot and cold boot |
 | [REN.EXE](rename/README.md), [TIME.EXE](datetime/README.md) | Equivalent | Both retain LINK86 stack placement and checksums. TIME also retains a final page of zeros. |
 | SETUP, SETPORT | Behavior tested | Configuration menus, embedded HELP, system update and serial settings |
-| INITDIR | Behavior tested | The C command supports `[LEGACY]` password-record lookup. The [PL/I reference](initdir.pli/README.md) documents the runtime-word difference from the 4.11 release. |
+| INITDIR | Behavior tested | The C command supports `[LEGACY]` password-record lookup. The [optional PL/I build](initdir.pli/README.md) documents its memory and timestamp handling. |
 | COPY.EXE, ERASE.EXE | Equivalent | None; exact serial/header/padding exceptions checked |
 | RMDIR | Equivalent | None; copyright relocation checked, diagnostics aligned |
 | SDIR | Behavior tested | No known fix pending; 27 option and 7 path/current-directory cases |

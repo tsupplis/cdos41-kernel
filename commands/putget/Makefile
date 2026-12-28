@@ -1,5 +1,5 @@
 # PUTGET — ASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 ASM86=cpm86_asm86
@@ -8,7 +8,7 @@ CMDMOD=cmdmod
 
 TOOLS=put.cmd get.cmd rdr.cmd
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
@@ -24,10 +24,30 @@ all: $(TOOLS)
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.sys *.cmd *.obj *.h86 *.sym *.lst *.prn *.loc *.lnk *.mp?
 
-# Validate the structure of each rebuilt command/component.
-check: all
-	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+KERNEL ?= ../../kernel/tests/work
+ORDER ?= ../../tools/pack_floppy_order.py
+GUEST_COMMANDS = ../batch/batch.cmd ../type/type.cmd ../show/show.cmd ../set/set.cmd ../era/era.cmd ../dir/dir.cmd
 
-	@python3 -c "from pathlib import Path; assert all(Path(f).read_bytes()[127] & 2 for f in '$(TOOLS)'.split()), 'Expected CMD TAIL=KEEP flag'"
+test: all $(KERNEL)/os.img $(KERNEL)/blank.raw $(ORDER) $(GUEST_COMMANDS) ../pip/pip4.cmd
+	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+	@set -e; for file in $(TOOLS); do \
+	    flags=$$(od -An -tu1 -j127 -N1 "$$file"); \
+	    test $$((flags & 2)) -eq 2 || { echo "$$file: missing TAIL=KEEP"; exit 1; }; \
+	done
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	cp ../../media/diskdefs tests/work/; \
+	python3 -B $(ORDER) untwist $(KERNEL)/os.img tests/work/system.raw; \
+	(cd tests/work && cpmcp -f ccpm86-320 system.raw $(abspath $(GUEST_COMMANDS)) 0:); \
+	(cd tests/work && cpmchattr -f ccpm86-320 system.raw s 0:BATCH.CMD); \
+	(cd tests/work && cpmcp -f ccpm86-320 system.raw $(abspath ../pip/pip4.cmd) 0:PIP.CMD); \
+	python3 -B $(ORDER) twist tests/work/system.raw tests/work/os.img; \
+	cp $(KERNEL)/blank.raw tests/work/tools.raw; \
+	(cd tests/work && cpmcp -f ccpm86-320 tools.raw $(abspath put.cmd get.cmd rdr.cmd) 0:); \
+	python3 -B $(ORDER) twist tests/work/tools.raw tests/work/data.img; \
+	python3 tests/test_redirection.py; \
+	python3 tests/test_dos_redirection.py

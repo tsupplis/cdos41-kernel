@@ -1,0 +1,5 @@
+GENCCPM  v4.1  [4/17/85]
+GENerate SYStem image for Concurrent DOS 4.1
+Can't find these modules:
+SYSDAT.CON SUP.CON RTM.CON MEM.CON CIO.CON BDOS.CON XIOS.CON
+Please find the correct modules

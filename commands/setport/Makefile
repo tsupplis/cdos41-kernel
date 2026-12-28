@@ -6,7 +6,7 @@ CMDINFO=cmdinfo
 
 TOOLS=setport.cmd
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
@@ -22,8 +22,11 @@ setport.h86: helpcode.lib helpdata.lib helpwork.lib
 	@grep -qiE 'NUMBER OF ERRORS: +0' $*.log
 	@test -s $@
 
-check: all
-	$(CMDINFO) setport.cmd
-
 clean:
+	$(RM) -r tests/work
 	rm -f *.cmd *.h86 *.lst *.sym *.obj *.log
+
+test: all tests/groups.txt
+	$(CMDINFO) setport.cmd
+	@report=$$(cmdinfo setport.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -

@@ -16,7 +16,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean cbuild check-c check-live
+.PHONY: all test clean cbuild
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
@@ -32,16 +32,18 @@ spl.cmd: splc.cmd
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all
-	cmdinfo $(TOOLS)
-	cmp spl.cmd splc.cmd
-
-check: check-c
 cbuild: splc.cmd
-check-c: all
-	python3 test/check.py
-check-live: all
-	python3 test/live.py
 
 clean:
+	$(RM) -r tests/work
 	$(RM) $(OBJECTS) $(TOOLS) splc.cmd
+
+KERNEL ?= ../../kernel/tests/work
+test: all $(KERNEL)/os.img $(KERNEL)/pce.cfg ../printmgr/printmgr.cmd ../dsp/dsp.cmd
+	cmdinfo $(TOOLS)
+	cmp spl.cmd splc.cmd
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_check.py; \
+	python3 -B tests/test_live.py $(KERNEL)/os.img

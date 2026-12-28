@@ -1,5 +1,5 @@
 # GENLDR — Intel PL/M-86 / RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -9,12 +9,10 @@ INTEL_PLM86=intel_plm86
 TOOLS=genldr.cmd
 OBJECTS=scd2.obj genldr.obj ldrbuf.obj genmsg.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all
-	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
@@ -31,6 +29,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	rm -f *.mp? *.lnk *.map *.exe *.com
 
@@ -38,3 +37,8 @@ genldr.cmd: $(OBJECTS) Makefile
 	@$(LINK86) 'genldr=scd2,genldr,ldrbuf,genmsg[dat[ori[0],add[400],max[0]]]' > genldr-link.log 2>&1; result=$$?; cat genldr-link.log; test $$result -eq 0
 	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' genldr-link.log
 	$(CMDINFO) $@
+
+test: all tests/groups.txt
+	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+	@report=$$(cmdinfo genldr.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -

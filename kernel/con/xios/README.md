@@ -18,14 +18,17 @@ RASM86 does not support nested INCLUDE. Keep their order: it determines layout.
 Assembly uses consistent label, operation and operand columns and CRLF endings.
 Preserve spaces inside string operands.
 
-Run `make -C kernel/con xios.con`. tools/build_cdos41_xios.py stages sources in
-kernel/con/.xios/xios and retains assembler/linker logs and result.json there.
-Published diagnostics remain squid.sym and squid.map for existing tools.
+Run `make -C kernel/con xios.con`. Make stages sources and keeps assembler
+and linker logs in `kernel/con/.xios/xios/`. The published diagnostics are
+`squid.sym` and `squid.map`.
 
-The build checks fixed SYS-DATA/header/SETUP offsets in abi.json, entry jumps,
-and that the two UART input buffers fit wholly inside reclaimable startup code.
+Run `make -C kernel/con check-xios` to verify the fixed SYS-DATA, header and
+SETUP offsets in `abi.json`, the entry jumps and the published files.
+The check verifies that both UART input buffers fit inside reclaimable
+startup code and writes sizes and use factors to `.xios/xios/result.json`.
+
 HARD8087 prevents emulator substitution; the published header preserves
 optional-NDP behaviour because XIOS probes hardware itself.
 
 Default assembler use factors are 46/69/54 percent (core/console/devices).
-The component remains 37,760 file bytes and 37,568 loaded bytes.
+The default component occupies 38,144 file bytes and 37,888 loaded bytes.

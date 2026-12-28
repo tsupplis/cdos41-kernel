@@ -1,5 +1,5 @@
 # FUNCTION — Intel PL/M-86 / RASM86 / Intel ASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -10,12 +10,10 @@ INTEL_ASM86=intel_asm86
 TOOLS=function.cmd
 OBJECTS=func1.obj func2.obj func3.obj display.obj pccrt.obj system.obj screen.obj help1.obj help2.obj func10.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all
-	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
@@ -32,6 +30,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	rm -f *.mp? *.lnk *.map *.exe *.com
 
@@ -43,3 +42,8 @@ function.cmd: $(OBJECTS) Makefile
 
 help1.obj: help1.a86 Makefile
 	$(INTEL_ASM86) $<
+
+test: all tests/groups.txt
+	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+	@report=$$(cmdinfo function.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -

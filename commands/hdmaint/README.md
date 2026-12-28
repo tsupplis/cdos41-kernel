@@ -8,12 +8,14 @@ sources. The missing flat loader BDOS is recovered from ossrc/ccpmv31/D8/
 LBDOS.A86. Its executable code matches the loader embedded in the original
 HDMAINT. The serial text is set to 1031-0000-009373 to match that reference.
 
-rebuild.py reproduces the SID insertion in hdmaint.sub. It merges the two
-H86 files up to their EOF records, trims the primary/secondary boot sector
-padding, retains the two CP/M boot copies, and inserts the complete bundle
-at the labelled placeholder. The FAT secondary stage has a 7C00h assembly
-origin; its leading gap is removed. The FAT tertiary stage is padded to
-its reserved 2048 bytes. The insertion leaves GENCMD's header intact.
+Run `make` here to build `hdmaint.cmd` and `make check` to verify it.
+The Makefile uses `doscat` to concatenate the LBDOS and CPMBOOT3 H86
+records for GENCMD. It uses `dd` and `cat` to assemble `loaders.bin`
+in the order specified by `hddseg2.lib`. The bundle contains a 512-byte
+primary sector, an 8192-byte CP/M area with two boot copies, a 640-byte
+FAT secondary stage after removing its 7C00h origin gap, and a FAT
+tertiary stage padded to 2048 bytes. The build checks both markers
+before overwriting the reserved bytes in a copy of `h70.raw`.
 
 HDMAINT addresses the BIOS reset flag and disk controller using offsets
 relative to DS and ES. The reset vector is a far pointer in CODE. Declaring
@@ -51,7 +53,8 @@ hardware validation, bad-sector recovery or every partition geometry.
 
 `hdmaint.cmd` is the only final command. Headerless loader fragments are
 `pcboot1.bin`, `cpmboot2.bin`, `hsetup.bin`, `label.bin`, `cpmlod.bin`,
-`pcboot2.bin` and `pcboot3.bin`. The main command before loader insertion is
+`pcboot2.bin` and `pcboot3.bin`. The two trimmed sectors are `primary.bin`
+and `second.bin`. The padded FAT stages form `fatboot.bin`. The main command before loader insertion is
 `h70.raw`; the optional relocatable LBDOS build is `lbdos3.raw`.
 GENCMD/LINK86 force temporary `.cmd` output names, which each recipe immediately
 renames. No partial `.cmd` files remain after a successful build. The build

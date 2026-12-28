@@ -1,5 +1,5 @@
 # ERASE — RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 RASM86=pcdev_rasm86
 LINK86=pcdev_linkexe
@@ -8,12 +8,10 @@ PYTHON=python3
 TOOLS=erase.exe
 OBJECTS=pcerase.obj media.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all
-	@for f in $(TOOLS); do test -s "$$f" || { echo "error: $$f is missing or empty" >&2; exit 1; }; done
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
@@ -25,6 +23,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	$(RM) *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	$(RM) *.mp? *.lnk *.map *.exe *.com
 
@@ -33,3 +32,15 @@ erase.exe: $(OBJECTS) Makefile
 	@! grep -qiE 'undefined|unresolved|syntax error|unable|fatal' erase-link.log
 	@test -s $@
 	@test "$$(od -An -tx1 -N2 $@ | tr -d ' \n')" = 4d5a
+
+test: all tests/header.txt
+	@for f in $(TOOLS); do test -s "$$f" || { echo "error: $$f is missing or empty" >&2; exit 1; }; done
+	@set -e; for file in erase.exe; do \
+	    od -An -tx1 -N2 "$$file" | tr -d ' ' | sed '/^$$/d' | diff tests/header.txt -; \
+	    mkdir -p tests/work; trap '$(RM) -r tests/work' EXIT; \
+	    od -An -v -tu1 "$$file" > tests/work/bytes; \
+	    sum=0; shiftbits=0; while read -r line; do for byte in $$line; do \
+	        sum=$$(((sum + (byte << shiftbits)) & 65535)); shiftbits=$$((8 - shiftbits)); \
+	    done; done < tests/work/bytes; \
+	    test "$$sum" -eq 0 && test "$$shiftbits" -eq 0 || { echo "$$file: invalid LINK86 checksum"; exit 1; }; \
+	done

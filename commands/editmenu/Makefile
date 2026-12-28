@@ -13,7 +13,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: $(TOOLS)
 
@@ -26,8 +26,11 @@ $(TOOLS): $(OBJECTS)
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all
-	cmdinfo $(TOOLS)
-
 clean:
+	$(RM) -r tests/work
 	$(RM) $(OBJECTS) $(TOOLS)
+
+test: all tests/groups.txt
+	cmdinfo $(TOOLS)
+	@report=$$(cmdinfo editmenu.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -

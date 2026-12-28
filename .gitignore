@@ -31,7 +31,7 @@
 
 **/*.lin
 **/*.prn
-/commands/dskmaint/dskraw.inp
+/commands/dskmaint/dskmaint.inp
 
 /media/*.lock
 /media/*.cas
@@ -79,3 +79,10 @@
 # Generated CP/M boot stages embedded by DSKMAINT.
 /commands/dskmaint/bootsect.inc
 /commands/dskmaint/loader.inc
+
+# Generated DDT86 source tables. Keep the bootstrap inputs tracked.
+/commands/ddt86/build/optab.dat
+/commands/ddt86/build/optab.lit
+
+# Private boot disks and disposable local test results.
+**/tests/work/

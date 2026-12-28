@@ -1,5 +1,5 @@
 # CHDIR — RASM86 build.
-# all builds local outputs; check validates them; clean removes generated files.
+# all builds local outputs; test validates them; clean removes generated files.
 
 CMDINFO=cmdinfo
 RASM86=pcdev_rasm86
@@ -8,12 +8,10 @@ LINK86=pcdev_linkcmd
 TOOLS=chdir.cmd
 OBJECTS=chdir.obj path.obj derror.obj
 
-.PHONY: all check clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: $(TOOLS)
-check: all
-	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
 
 LOCAL_INCLUDES=$(wildcard *.a86 *.lib *.equ *.dat *.def *.h *.dcl)
 $(OBJECTS): $(LOCAL_INCLUDES) Makefile
@@ -25,6 +23,7 @@ $(OBJECTS): $(LOCAL_INCLUDES) Makefile
 
 # Remove generated outputs only; preserve sources and reference files.
 clean:
+	$(RM) -r tests/work
 	rm -f *.sys *.loc *.cmd *.obj *.h86 *.hex *.sym *.lin *.lst *.prn *.log
 	rm -f *.mp? *.lnk *.map *.exe *.com
 
@@ -35,3 +34,8 @@ chdir.cmd: $(OBJECTS) Makefile
 	$(CMDINFO) $@
 
 chdir.obj: d.a86 Makefile
+
+test: all tests/groups.txt
+	@set -e; for f in $(TOOLS); do $(CMDINFO) $$f; done
+	@report=$$(cmdinfo chdir.cmd) && \
+	    printf '%s\n' "$$report" | sed -n 's/.*TYPE(\([^)]*\)).*/\1/p' | diff tests/groups.txt -

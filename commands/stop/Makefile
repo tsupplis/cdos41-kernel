@@ -6,7 +6,7 @@ LINK86=pcdev_linkcmd
 INTEL_PLM86=intel_plm86
 PYTHON=python3
 
-.PHONY: all check check-plm check-live clean
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 
 all: stop.cmd
@@ -28,14 +28,21 @@ stop.cmd: scd3.obj stop.obj Makefile
 	@! grep -qiE 'undefined|unresolved|error|unable|cannot|invalid|fatal' stop-link.log
 	@test -s $@
 
-check: all check-plm
-
-check-plm: stop.cmd test/stopcheck.asm test/stop_check.py
-	$(PYTHON) test/stop_check.py stop.cmd
-
-check-live: stop.cmd test/live.py
-	$(PYTHON) test/live.py
-
 clean:
+	$(RM) -r tests/work
 	$(RM) stop.cmd stop.obj stop.log stop.lst stop.lin stop.sym stop-link.log
 	$(RM) scd3.obj scd3.log scd3.lst scd3.sym
+
+KERNEL ?= ../../kernel/tests/work
+ORDER ?= ../../tools/pack_floppy_order.py
+
+test: all $(KERNEL)/os.img
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_stop_check.py stop.cmd; \
+	cp ../../media/diskdefs tests/work/; \
+	python3 -B $(ORDER) untwist $(KERNEL)/os.img tests/work/system.raw; \
+	(cd tests/work && cpmcp -f ccpm86-320 system.raw $(abspath ../pip/pip4.cmd) 0:PIP.CMD); \
+	python3 -B $(ORDER) twist tests/work/system.raw tests/work/os.img; \
+	python3 tests/test_live.py

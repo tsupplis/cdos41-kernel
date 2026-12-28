@@ -13,7 +13,7 @@ define aztec
  test $$? -eq 0 && test $$status -eq 0
 endef
 
-.PHONY: all check clean check-c check-live
+.PHONY: all test clean
 .DELETE_ON_ERROR:
 all: chkdosfs.cmd
 
@@ -26,34 +26,36 @@ chkdosfs.cmd: $(OBJECTS)
 %.o: %.asm Makefile
 	$(call aztec,-target=cpm86 -c -o $@ $<)
 
-check: all check-c
-	$(PYTHON) test/parameters.py
-	cmdinfo chkdosfs.cmd
-
 clean:
+	$(RM) -r tests/work
 	$(RM) $(OBJECTS) chkdosfs.cmd
 
-check-c: all
-	$(PYTHON) test/check.py
-	$(PYTHON) test/safety.py
-	$(PYTHON) test/contiguous.py
-	$(PYTHON) test/directories.py
-	$(PYTHON) test/reads.py
-	$(PYTHON) test/reporting.py
-
 # Requires the local kernel and boot track; uses disposable images only.
-check-live: all
-	$(PYTHON) test/live.py
-	$(PYTHON) test/live.py --fat16
-	$(PYTHON) test/live.py --repair
-	$(PYTHON) test/live.py --fat16 --repair
-	$(PYTHON) test/live.py --recover
-	$(PYTHON) test/live.py --fat16 --recover
-	$(PYTHON) test/live.py --deleted
-	$(PYTHON) test/live.py --contiguous
-	$(PYTHON) test/live.py --fat16 --contiguous
-	$(PYTHON) test/live.py --directories
-	$(PYTHON) test/live.py --fat16 --directories
-	$(PYTHON) test/live.py --recover --read-test
-	$(PYTHON) test/live.py --fat16 --read-test
-	$(PYTHON) test/live.py --fat16 --directories --read-test
+
+KERNEL ?= ../../kernel/tests/work
+test: all $(KERNEL)/os.img
+	cmdinfo chkdosfs.cmd
+	mkdir -p tests/work
+	@set -e; trap '$(RM) -r tests/work' EXIT; \
+	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
+	python3 tests/test_parameters.py; \
+	python3 tests/test_check.py; \
+	python3 tests/test_safety.py; \
+	python3 tests/test_contiguous.py; \
+	python3 tests/test_directories.py; \
+	python3 tests/test_reads.py; \
+	python3 tests/test_reporting.py; \
+	python3 tests/test_live.py; \
+	python3 tests/test_live.py --fat16; \
+	python3 tests/test_live.py --repair; \
+	python3 tests/test_live.py --fat16 --repair; \
+	python3 tests/test_live.py --recover; \
+	python3 tests/test_live.py --fat16 --recover; \
+	python3 tests/test_live.py --deleted; \
+	python3 tests/test_live.py --contiguous; \
+	python3 tests/test_live.py --fat16 --contiguous; \
+	python3 tests/test_live.py --directories; \
+	python3 tests/test_live.py --fat16 --directories; \
+	python3 tests/test_live.py --recover --read-test; \
+	python3 tests/test_live.py --fat16 --read-test; \
+	python3 tests/test_live.py --fat16 --directories --read-test
