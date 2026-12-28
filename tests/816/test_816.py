@@ -1,6 +1,5 @@
 """Exercise the packaged CDOS RUN80 runtime on disposable PCE media."""
 import argparse
-import os
 import re
 from pathlib import Path
 import shutil
@@ -9,9 +8,12 @@ import sys
 import tempfile
 import time
 
+from test_pce import session
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 MEDIA = ROOT / "media"
+WORK = ROOT / "tests/work"
 
 
 def run(work, *args):
@@ -24,19 +26,13 @@ def twist(work, action, source, dest):
     run(work, sys.executable, ROOT / "tools/pack_floppy_order.py", action, source, dest)
 
 
-def prepare(work, cpu):
+def prepare(work, kernel, image):
     shutil.copy(MEDIA / "diskdefs", work)
-    shutil.copyfile(MEDIA.parent/'tests/work/os.img', work/'cdos86.img')
-    (work / "rom").symlink_to(MEDIA / "rom", target_is_directory=True)
-    config = (MEDIA / "cdos86.cfg").read_text()
-    # Override only the CPU in this disposable copy of the user's PCE config.
-    config, count = re.subn(r'(?m)(^cpu\s*\{\s*model\s*=\s*)"[^"]+"', rf'\g<1>"{cpu}"', config)
-    assert count == 1, "expected one CPU model in the PCE configuration"
-    (work / "test.cfg").write_text(config.replace('"sdl"', '"null"').replace('"sdl:lowpass=5000"', '"null"'))
-    twist(work, "untwist", (MEDIA.parent/'tests/work/data.img'), "tools.raw")
+    shutil.copyfile(image, work / "os.img")
+    twist(work, "untwist", WORK / "data.img", "tools.raw")
     run(work, "cpmcp", "-f", "ccpm86-320", "tools.raw", "0:run80.cmd", "run80.cmd")
     assert (work / "run80.cmd").read_bytes() == (ROOT / "commands/run80/run80.cmd").read_bytes()
-    twist(work, "untwist", (MEDIA.parent/'kernel/tests/work/blank.img'), "test.raw")
+    shutil.copyfile(kernel / "blank.raw", work / "test.raw")
 
     def install(filename):
         run(work, "cpmcp", "-f", "ccpm86-320", "test.raw", filename, "0:")
@@ -63,7 +59,7 @@ def prepare(work, cpu):
         install(name)
     # CONOWNER requests B:A.COM. A real, blocking guest exposes a stray child.
     run(work, "cpmcp", "-f", "ccpm86-320", "test.raw", "biosio.com", "0:a.com")
-    twist(work, "twist", "test.raw", "cdostools.img")
+    twist(work, "twist", "test.raw", "data.img")
 
 
 class Console:
@@ -210,23 +206,12 @@ def verify(c, cpu):
     c.command(args, "BASE PAGE OK")
 
 
-def check(work, cpu, pce):
-    prepare(work, cpu)
-    with (work / "monitor.log").open("w") as log, subprocess.Popen(
-        [pce, "-c", "test.cfg", "-t", "null", "-g", "vga"], cwd=work, stdin=subprocess.PIPE,
-        stdout=log, stderr=subprocess.STDOUT, text=True, env=dict(os.environ, SDL_AUDIODRIVER="dummy",
-                                                                   SDL_VIDEODRIVER="dummy")
-    ) as process:
-        try:
-            verify(Console(process, work), cpu)
-            process.stdin.write("q\n")
-            process.stdin.flush()
-            assert process.wait(timeout=10) == 0
-        finally:
-            if process.poll() is None:
-                process.kill()
+def check(work, cpu, pce, kernel, image):
+    prepare(work, kernel, image)
+    with session(work, kernel, cpu, pce) as process:
+        verify(Console(process, work), cpu)
     if cpu != "8088":
-        twist(work, "untwist", "cdostools.img", "after.raw")
+        twist(work, "untwist", "data.img", "after.raw")
         run(work, "cpmcp", "-f", "ccpm86-320", "after.raw", "0:output.dat", "readback")
         assert (work / "readback").read_bytes() == (work / "input.dat").read_bytes()
     print(f"PASS packaged CDOS RUN80 on {cpu}")
@@ -236,6 +221,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpu", choices=("8088", "v20", "v30"), default="v20")
     parser.add_argument("--pce", default="pce-ibmpc")
+    parser.add_argument("--kernel", type=Path, default=ROOT / "kernel/tests/work")
+    parser.add_argument("--image", type=Path, default=WORK / "os.img")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="run80-") as tmp:
-        check(Path(tmp), args.cpu, args.pce)
+    if args.image.name != "os.img":
+        parser.error("CDOS RUN80 requires the standard os.img")
+    with tempfile.TemporaryDirectory(prefix="run80-", dir=WORK) as tmp:
+        check(Path(tmp), args.cpu, args.pce, args.kernel, args.image)

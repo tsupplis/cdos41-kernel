@@ -89,9 +89,10 @@ work/fidd.ok: $(KERNEL)/fidd.img $(DRIVERS) work/fiddmem.com | work
 	@set -e; for records in missing 127 128 129 513; do $(PYTHON) test_confidd.py $$records; done
 	touch $@
 
-work/processors.ok: work/os.img work/data.img
-	@set -e; for cpu in 8088 v20 v30; do $(PYTHON) 816/test_816.py --pce "$(PCE)" --cpu $$cpu; done
-	touch $@
+RUN80_GUEST = 816/test_816.py
+RUN80_INPUTS = work/data.img ../kernel/sysgen/ccpm.sys ../kernel/con/squid.sym
+
+include 816/run80.mk
 
 work/disks.ok: work/os.img work/data.img
 	@set -e; for size in 360 720 1200 1440; do \

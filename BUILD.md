@@ -73,6 +73,15 @@ Shared command tests require `kernel/tests/work/os.img` and also exercise
 image for these tests. The dedicated FIDD validation boots `fidd.img` with
 a missing driver and four driver sizes. The suite uses its own memory probe.
 
+Root `make test` runs RUN80 on 8088, V20 and V30 with the standard
+`os.img` only. The [816 rules](tests/816/run80.mk) select the three cases.
+The [PCE runner](tests/816/test_pce.py) uses the kernel's `pce.cfg` and a
+private disk pair under `tests/work/` for each case. The 8088 checks the
+unsupported-CPU diagnostic. The NEC processors execute 8080 programs.
+The [guest checks](tests/816/test_816.py) verify RUN80 against the local
+build and use the standard system file and `kernel/con/squid.sym` to
+check console switching and guest counts.
+
 | Target | Scope |
 | --- | --- |
 | `make -C kernel test` | Build the kernel from prepared command inputs and verify CON, all three RSP directories, both system layouts and disk sizes. |
