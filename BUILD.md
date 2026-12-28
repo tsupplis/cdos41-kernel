@@ -98,6 +98,26 @@ When a suite has a nested Makefile, the parent runs its default build,
 `test` and `clean`, preserving a failing status. The root follows the same
 sequence for integration tests.
 
+### Shared integration rules
+
+The [integration Makefile](tests/Makefile) supplies the fixture lists,
+guest messages and case selections to [integration.mk](tests/integration.mk).
+The shared rules run the XIOS unit checks under emu2 before the live
+graphics cases. PCE uses the kernel configuration and a separate writable
+disk pair for each run. Make compares the physical disks after DCOPY and
+DCOMP. Only the dedicated FIDD test uses the alternate boot image.
+
+| Group | CDOS inputs and coverage |
+| --- | --- |
+| Graphics | Six adapters, three DOS 40-column cases and two Hercules cases on the standard system |
+| EXE loading | H00–H17 plus H18–H20 for the MZ last-page value 4, with a COM recovery check per batch |
+| WMENU | One-based window numbering and WMENU on a disposable FAT12 disk |
+| Disk commands | FAT12 copies at 360, 720, 1,200 and 1,440 KiB and separate DOS BIOS boundary probes |
+
+The command Makefile keeps the production build ordered. Its `test`
+target schedules one suite per directory, including PL/I INITDIR.
+The default is serial. Parallel jobs each start their own emulators.
+
 The root records checksums of the built commands, kernel files and private
 disks before running command and integration tests. A changed or missing
 file fails the suite and the comparison shows its path. The temporary

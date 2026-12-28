@@ -22,10 +22,10 @@ Run `make -C kernel/con xios.con`. Make stages sources and keeps assembler
 and linker logs in `kernel/con/.xios/xios/`. The published diagnostics are
 `squid.sym` and `squid.map`.
 
-Run `make -C kernel/con check-xios` to verify the fixed SYS-DATA, header and
+Run `make -C kernel/con test` to verify the fixed SYS-DATA, header and
 SETUP offsets in `abi.json`, the entry jumps and the published files.
 The check verifies that both UART input buffers fit inside reclaimable
-startup code and writes sizes and use factors to `.xios/xios/result.json`.
+startup code and prints a JSON record with sizes and assembler use factors.
 
 HARD8087 prevents emulator substitution; the published header preserves
 optional-NDP behaviour because XIOS probes hardware itself.

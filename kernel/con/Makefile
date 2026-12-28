@@ -76,7 +76,7 @@ $(addprefix $(XIOS)/,$(MODULES)): Makefile
 # its header and entry jumps have fixed offsets in the single loaded group.
 .xios/%/linked.con .xios/%/linked.sym .xios/%/linked.map: \
 	.xios/%/core.obj .xios/%/console.obj .xios/%/devices.obj Makefile
-	cd $(@D) && $(RM) linked.con linked.sym linked.map result.json
+	cd $(@D) && $(RM) linked.con linked.sym linked.map
 	cd $(@D) && $(LINK86) 'linked.con=core,console,devices[cod[ori[0]],dat[ori[0],max[0]],locals,map,hard8087]' > link.log 2>&1
 	@! grep -iE '$(XIOS_ERRORS)' $(@D)/link.log
 	cd $(@D) && test -s linked.con && test -s linked.sym && test -s linked.map
@@ -99,7 +99,7 @@ test: all xios/abi.json tests/test_xios.py
 	mkdir -p tests/work
 	@set -e; trap '$(RM) -r tests/work' EXIT; \
 	export TMPDIR="$(CURDIR)/tests/work" PYTHONDONTWRITEBYTECODE=1 PYTHONOPTIMIZE=0; \
-	python3 tests/test_xios.py xios.con squid.sym squid.map; \
+	python3 -B tests/test_xios.py --uart-buffers xios.con squid.sym squid.map; \
 	python3 ../../tests/test_cursor.py; \
 	set -e; for f in sup.con rtm.con cio.con mem.con sysdat.con bdos.con xios.con; do cmdinfo $$f; done; \
 	python3 ../../tests/test_cdos41_rtc_date.py

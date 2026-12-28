@@ -48,6 +48,10 @@
 !/base/*.exe
 !/base/*.com
 
+# Preserve the HEXCOM example alongside its 8080 source.
+!/commands/hexcom/hello.com
+!/commands/hexcom/hello.hex
+
 **/.*.swp
 **/.DS_Store
 
