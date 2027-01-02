@@ -60,12 +60,20 @@ blank input and Ctrl-U preserve the previous line. Ctrl-U clears with the
 historical #/newline echo, Ctrl-R retypes, and Ctrl-E continues on a new row.
 Return accepts the entire buffer, including the suffix right of the cursor.
 
+Only the text from the first changed byte is redrawn. `ESC f` and `ESC e`
+switch the cursor of a virtual console off for a repaint and for a move or
+erase of more than one cell. On Ctrl-C, PIN still resets the drives for a
+TMP prompt, then queues `^C` for a process reading with console mode
+`pcm_prompt` (0800h). Function 10 moves to the end of the text, echoes `^C`
+there and returns an empty line.
+
 Left/Right, Home/End, Delete and Up are translated by xchar.lib only while
 Function 10 owns the foreground console; Up is exactly Ctrl-W. Other input
 retains its 4.1 PC-mode/programmed-key processing. CCB flag 40h marks editor
 ownership and console.cio clears it on process termination. Cursor state
-uses ten bytes on the caller's stack; 16 recall slots occupy 4 KiB in CIO's
-code group. CCB, UDA and SYSDAT layouts are unchanged.
+uses twelve bytes on the caller's stack; one 256-byte recall slot per configured
+console, 1 KiB for the four standard consoles, is in CIO's code group. CCB,
+UDA and SYSDAT layouts are unchanged.
 
 ## XIOS: compact-keyboard console switching
 

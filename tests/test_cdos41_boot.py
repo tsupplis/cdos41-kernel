@@ -111,6 +111,74 @@ def check(video):
         save('sysdisk-off')
         type_command('b:sysdisk.cmd [on]\n')
         save('sysdisk-on')
+        # Ctrl-C at the prompt echoes ^C, discards the line and prompts again.
+        type_command('cls\n;abc')
+        key('ctrl-c')
+        save('break')
+        # From the first row of a two-row command the cursor first goes to
+        # the end: the text stays whole and the next prompt is below it.
+        wrapped = ';' + 'b' * 99
+        type_command(wrapped)
+        key('home')
+        key('ctrl-c')
+        commands.append('c 2000000')
+        save('break-wrapped')
+        # Ctrl-U and Ctrl-R leave the line the same way: '#' follows the whole
+        # text and the new row starts below it. Ctrl-R keeps the cursor.
+        type_command(wrapped)
+        key('home')
+        key('ctrl-u')
+        type_command(';u\n')
+        type_command(wrapped)
+        key('home')
+        key('ctrl-r')
+        type_command('x')
+        save('retype-wrapped')
+        type_command('\n')
+        # Ctrl-E continues below the whole text, from the first column.
+        type_command(wrapped)
+        key('home')
+        key('ctrl-e')
+        type_command('x')
+        save('continue-wrapped')
+        type_command('\n')
+        # Sample the hardware cursor while a key repaints or crosses a line.
+        # Each case gives the key and where it leaves the cursor, from the end.
+        line = ';' + 'a' * 99
+        watched = [('Home', 'Home', -100), ('insert', 'x', -99), ('Backspace', 'Backspace', -100),
+                   ('End', 'End', 0), ('kill', '+Ctrl x -Ctrl', -100)]
+        type_command(line)
+        commands.append('s video')
+        for _, chord, _ in watched:
+            commands.append('key ' + chord)
+            commands.extend(['c 3000', 's video'] * 200)
+        type_command('\n')
+        # A key rewrites only the cells from the first byte it changes, and
+        # a move to the right replays only the cells it crosses. Mark the
+        # cells of the line on the screen, press the key, and read back which
+        # marks the editor replaced, and with what. Each case: keys pressed
+        # first, cells marked, the key, marks kept from the left, text written.
+        mark = 0xB1
+        marked_text = ';abcdefgh'
+        marking = [('append', [], 9, 'i', 9, 'i'),
+                   ('Backspace at end', [], 10, 'backspace', 9, ' '),
+                   ('Home', [], 9, 'home', 9, ''),
+                   ('Right', [], 9, 'right', 0, ';'),
+                   ('insert after the first byte', [], 9, 'x', 1, 'xabcdefgh'),
+                   ('End', [], 10, 'end', 2, 'abcdefgh'),
+                   ('Left', [], 10, 'left', 10, ''),
+                   ('insert in the middle', ['left', 'left'], 10, 'y', 7, 'yfgh'),
+                   ('Delete in the middle', [], 11, 'delete', 8, 'gh ')]
+        type_command('cls\n' + marked_text)
+        save('mark-line')
+        for index, (_, before, marked, chord, _, _) in enumerate(marking):
+            for moved in before:
+                key(moved)
+            # After cls the prompt is A> in the first row; the text follows it.
+            commands.extend(f'e b800:{2 * cell:x} {mark:x}' for cell in range(2, 2 + marked))
+            key(chord)
+            save(f'mark-{index}')
+        type_command('\n')
         # No Return between filling the field and the program's next read.
         for case in ('append', 'insert'):
             type_command('cls\nb:field\n')
@@ -141,6 +209,40 @@ def check(video):
         for name, expected in switches:
             actual = (folder / name).read_bytes()
             assert actual == bytes([expected]), (name, expected, actual)
+        rows = [row.rstrip() for row in text['break'].splitlines()[:24] if row.strip()]
+        assert rows[-2:] == ['A>;abc^C', 'A>'], text['break']
+        rows = [row.rstrip() for row in text['break-wrapped'].splitlines()[:24] if row.strip()]
+        assert rows[-4:] == ['A>;abc^C', 'A>' + wrapped[:78], wrapped[78:] + '^C', 'A>'], text['break-wrapped']
+        print('PASS: Ctrl-C cancels the prompt line', flush=True)
+        rows = [row.rstrip() for row in text['retype-wrapped'].splitlines()[:24] if row.strip()]
+        assert rows[-7:] == ['A>' + wrapped[:78], wrapped[78:] + '#', '  ;u',
+                             'A>' + wrapped[:78], wrapped[78:] + '#',
+                             '  x' + wrapped[:77], wrapped[77:]], text['retype-wrapped']
+        rows = [row.rstrip() for row in text['continue-wrapped'].splitlines()[:24] if row.strip()]
+        assert rows[-4:] == ['A>' + wrapped[:78], wrapped[78:],
+                             ('x' + wrapped)[:80], ('x' + wrapped)[80:]], text['continue-wrapped']
+        print('PASS: Ctrl-U, Ctrl-R and Ctrl-E leave a two-row line from its end', flush=True)
+        # A repaint or a move of several cells happens with the cursor off.
+        # It shows where the key found it and where the key leaves it. One
+        # more cell allows for a sample between the two position registers.
+        reports = [[int(value, 16) for value in crt.replace('-', ' ').split()] for crt in
+                   re.findall(r'CRT=\[([0-9A-F -]+)\]', (folder / 'pce.log').read_text(errors='replace'))]
+        assert len(reports) == 1 + 200 * len(watched), len(reports)
+        cells = [None if crt[10] & 0x20 or (crt[14] << 8 | crt[15]) >= 2000 else crt[14] << 8 | crt[15]
+                 for crt in reports]
+        for index, (case, _, after) in enumerate(watched):
+            seen = []
+            for cell in cells[1 + 200 * index:201 + 200 * index]:
+                if cell is not None and cell not in seen[-1:]:
+                    seen.append(cell)
+            assert seen[-1] == cells[0] + after and len(seen) <= 3, (case, seen, cells[0] + after)
+        print('PASS: hidden repaint, Home, End and kill', flush=True)
+        assert text['mark-line'].splitlines()[0].rstrip() == 'A>' + marked_text, text['mark-line']
+        for index, (case, _, marked, _, kept, written) in enumerate(marking):
+            wanted = (bytes([mark]) * kept + written.encode()).ljust(marked, bytes([mark]))
+            shown = (folder / f'mark-{index}.bin').read_bytes()[4:4 + 2 * len(wanted):2]
+            assert shown == wanted, (case, shown, wanted)
+        print('PASS: each key rewrites only from its first changed byte', flush=True)
         prompt = lambda s: bool(re.search(r'^A>\s*$', s, re.M))
         assert 'Concurrent DOS 4.1' in text['boot'] and prompt(text['boot']), text['boot']
         assert 'PIP' in text['dir'].upper() and 'ERA' in text['dir'].upper() and prompt(text['dir']), text['dir']

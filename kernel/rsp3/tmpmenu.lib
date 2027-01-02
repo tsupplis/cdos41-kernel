@@ -107,6 +107,7 @@ C_DELIMIT	equ	110
 C_ATTACHC	equ	146
 C_DETACHC	equ	147
 C_SETNUM	equ	148
+PCM_PROMPT	equ	0800h	; function 109 mode bit, pcm_prompt in kernel/con/pd.def
 
 L_SETNUM	equ	160		; list device functions
 L_GETNUM	equ	164
@@ -2018,7 +2019,7 @@ IF TMP
 	call ccpm
 	push ax
 	mov dx,ax
-	or dx,0800h
+	or dx,PCM_PROMPT
 	mov cl,109
 	call ccpm
 	mov dx,offset read_buf
